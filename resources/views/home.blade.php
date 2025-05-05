@@ -106,134 +106,124 @@
       border-radius: 0.375rem;
     }
 
-.custom-search-button {
-  height: 38px;
-  padding: 6px 12px;
-  font-size: 1rem;
-  line-height: 1.5;
-  border-radius: 0.375rem;
-}
-/* Make the carousel container have space around it */
-#carouselExampleIndicators {
-  margin: 20px 50px 0 50px; /* top, right, bottom, left */
-  border-radius: 20px;
-  overflow: hidden;
-}
+    .custom-search-button {
+      height: 38px;
+      padding: 6px 12px;
+      font-size: 1rem;
+      line-height: 1.5;
+      border-radius: 0.375rem;
+    }
+    /* Make the carousel container have space around it */
+    #carouselExampleIndicators {
+      margin: 20px 50px 0 50px; /* top, right, bottom, left */
+      border-radius: 20px;
+      overflow: hidden;
+    }
 
-/* Make sure the images respect the rounded corners */
-.carousel-item img {
-  height: 300px; /* Keep consistent height */
-  width: 100%;
-  object-fit: cover;
-  border-radius: 20px;
-}
+    /* Make sure the images respect the rounded corners */
+    .carousel-item img {
+      height: 300px; /* Keep consistent height */
+      width: 100%;
+      object-fit: cover;
+      border-radius: 20px;
+    }
 
-/* Optional: apply inner padding to the slide content */
-.carousel-item {
-  padding: 10px;
-}
-.containerKategori {
-  background: #FFFFFF;
-  border-radius: 20px;
-  border: 1px;
-  padding: 20px;
-  box-shadow: 0 15px 20px rgba(0, 0, 0, 0.1);
-  margin: 20px 60px 0 60px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-.containerRekomendasi {
-  background: #FFFFFF;
-  border-radius: 20px;
-  border: 1px;
-  padding: 20px;
-  box-shadow: 0 15px 20px rgba(0, 0, 0, 0.1);
-  margin: 20px 60px 0 60px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-.kategori-card {
-  width: 150px;
-  height: 150px;
-  border-radius: 12px;
-  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
-  overflow: hidden;
-  transition: transform 0.2s;
-  background-color: #ffffff;
-}
+    /* Optional: apply inner padding to the slide content */
+    .carousel-item {
+      padding: 10px;
+    }
+    .containerKategori {
+      background: #FFFFFF;
+      border-radius: 20px;
+      border: 1px;
+      padding: 20px;
+      box-shadow: 0 15px 20px rgba(0, 0, 0, 0.1);
+      margin: 20px 60px 0 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .containerRekomendasi {
+      background: #FFFFFF;
+      border-radius: 20px;
+      border: 2px solid;
+      padding: 20px;
+      box-shadow: 0 15px 20px rgba(0, 0, 0, 0.1);
+      margin: -60px 60px 0 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .kategori-card {
+      width: 150px;
+      height: 150px;
+      border-radius: 12px;
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      transition: transform 0.2s;
+      background-color: #ffffff;
+    }
 
-.kategori-card:hover {
-  transform: translateY(-5px);
-}
+    .kategori-card:hover {
+      transform: translateY(-5px);
+    }
 
-.kategori-img {
-  height: 90px;
-  object-fit: contain;
-  margin-top: 5px;
-  padding: 0;
-}
+    .kategori-img {
+      height: 90px;
+      object-fit: contain;
+      margin-top: 5px;
+      padding: 0;
+    }
 
-.kategori-card .card-title {
-  margin-top: 2px;
-  font-size: 14px;
-}
+    .kategori-card .card-title {
+      margin-top: 2px;
+      font-size: 14px;
+    }
 
-.custom-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 20px;
-}
-.custom-grid .card {
-  width: 100%;
-}
-
-
+    .custom-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 20px;
+    }
+    .custom-grid .card {
+      width: 100%;
+    }
   </style>
   <!-- Font Awesome for icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
 <div class="backgroundHome">
-<nav class="navbar navbar-light" style="background-color: #ffffff; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
-  <div class="container-fluid d-flex align-items-center justify-content-between px-3 px-md-5 py-2">
-    <!-- Left: Logo -->
-    <div class="d-flex align-items-center" style="margin-left: 100px;">
-      <img src="{{ asset('images/logo.png') }}" alt="logo" class="logo" style="height: 40px;" />
-    </div>
-    <form class="d-flex align-items-center" role="search">
-      <input class="form-control me-2 custom-search-input" type="search" placeholder="Search" aria-label="Search">
-      <button class="btn btn-outline-success custom-search-button" type="submit">Search</button>
-    </form>
-        <!-- Right: Cart + Profile + Refo -->
-    <div class="d-flex align-items-center" style="margin-right: 100px;">
-      <i class="bi bi-cart-fill me-4" style="font-size: 1.75rem; color: #003c1f;"></i>
-     <!-- Refo Section -->
-    <div class="d-flex align-items-center gap-2" id="refoContainer" style="position: relative;">
-      <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" />
-      <span class="fw-bold d-none d-sm-inline" id="refoName" style="cursor: pointer;">Refo</span>
-
-      <!-- Modal (Positioned Below but Floating Over Content) -->
-      <div id="refoModal" class="position-absolute top-100 start-0 p-3" style="z-index: 1050; display: none; width: 300px; margin-top: 10px; margin-left: -70px;">
-        <div class="bg-white border rounded shadow p-3">
-          <h5 class="mb-2"><strong>Poin Pembeli</strong></h5>
-          <h5 class="mb-2" style="color: #016839"><strong>2000</strong></h5>
-          <hr style="border: 1px solid #ccc; width: 100%; margin: 20px auto;">
-          <p style="color: #016839; cursor: pointer;" onclick="window.location.href='#';"><strong>Pengaturan</strong></p>
-          <p style="color: #016839; cursor: pointer;" onclick="window.location.href='#';"><strong>Pesanan</strong></p>
-          <div class="d-flex justify-content-end">
-            <button class="btn btn-sm btn-danger" onclick="toggleRefoModal()">Close <i class="bi bi-box-arrow-right"></i></button>
+  <nav class="navbar navbar-light" style="background-color: #ffffff; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+    <div class="container-fluid d-flex align-items-center justify-content-between px-3 px-md-5 py-2">
+      <div class="d-flex align-items-center" style="margin-left: 100px;">
+        <img src="{{ asset('images/logo.png') }}" alt="logo" class="logo" style="height: 40px;" />
+      </div>
+      <form class="d-flex align-items-center" role="search">
+        <input class="form-control me-2 custom-search-input" type="search" placeholder="Search" aria-label="Search">
+        <button class="btn btn-outline-success custom-search-button" type="submit">Search</button>
+      </form>
+      <div class="d-flex align-items-center" style="margin-right: 100px;">
+        <i class="bi bi-cart-fill me-4" style="font-size: 1.75rem; color: #003c1f;"></i>
+        <div class="d-flex align-items-center gap-2" id="refoContainer" style="position: relative;">
+          <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" />
+          <span class="fw-bold d-none d-sm-inline" id="refoName" style="cursor: pointer;">Refo</span>
+          <div id="refoModal" class="position-absolute top-100 start-0 p-3" style="z-index: 1050; display: none; width: 300px; margin-top: 10px; margin-left: -70px;">
+            <div class="bg-white border rounded shadow p-3">
+              <h5 class="mb-2"><strong>Poin Pembeli</strong></h5>
+              <h5 class="mb-2" style="color: #016839"><strong>2000</strong></h5>
+              <hr style="border: 1px solid #ccc; width: 100%; margin: 20px auto;">
+              <p style="color: #016839; cursor: pointer;" onclick="window.location.href='#';"><strong>Pengaturan</strong></p>
+              <p style="color: #016839; cursor: pointer;" onclick="window.location.href='#';"><strong>Pesanan</strong></p>
+              <div class="d-flex justify-content-end">
+                <button class="btn btn-sm btn-danger" onclick="toggleRefoModal()">Close <i class="bi bi-box-arrow-right"></i></button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </div>
-
-
-
-    </div>
-  </div>
-</nav>
+  </nav>
   <div id="carouselExampleIndicators" class="carousel slide">
     <div class="carousel-indicators">
       <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>
@@ -260,219 +250,84 @@
       <span class="visually-hidden">Next</span>
     </button>
   </div>
-  <div class="containerKategori d-flex justify-content-start align-items-center">
-  <p class="fw-bold mb-3 text-black">Kategori</p>
-  <div class="d-flex flex-row gap-3">
-    <div class="card kategori-card">
-      <img src="{{ asset('images/gadget.png') }}" class="card-img-top kategori-img" alt="...">
-      <div class="card-body text-center p-2">
-        <p class="card-title mb-1">Gadget & Elektronik</p>
-      </div>
+    @php
+    $categories = [
+      ['image' => 'images/gadget.png', 'title' => 'Gadget & Elektronik'],
+      ['image' => 'images/baju.png', 'title' => 'Pakaian & Aksesoris'],
+      ['image' => 'images/rumah.png', 'title' => 'Perabotan Rumah Tangga'],
+      ['image' => 'images/buku.png', 'title' => 'Buku, Alat Tulis & Peralatan Sekolah'],
+      ['image' => 'images/ps.png', 'title' => 'Hobi, Mainan, & Koleksi'],
+      ['image' => 'images/bayi.png', 'title' => 'Perlengkapan Bayi & Anak'],
+      ['image' => 'images/car.png', 'title' => 'Otomotif & Aksesoris'],
+      ['image' => 'images/gadget.png', 'title' => 'Gadget dan Elektronik'],
+    ];
+  @endphp
+    <div class="containerKategori d-flex justify-content-start align-items-center">
+        <p class="fw-bold mb-3 text-black">Kategori</p>
+        <div class="d-flex flex-row gap-3">
+            @foreach ($categories as $category)
+                <div class="card kategori-card">
+                    <img src="{{ asset($category['image']) }}" class="card-img-top kategori-img" alt="...">
+                    <div class="card-body text-center p-2">
+                        <p class="card-title mb-1">{{ $category['title'] }}</p>
+                    </div>
+                </div>
+            @endforeach
+        </div>
     </div>
-    <div class="card kategori-card">
-      <img src="{{ asset('images/baju.png') }}" class="card-img-top kategori-img" alt="...">
-      <div class="card-body text-center p-2">
-        <p class="card-title mb-1">Pakaian & Aksesoris</p>
-      </div>
-    </div>
-    <div class="card kategori-card">
-      <img src="{{ asset('images/rumah.png') }}" class="card-img-top kategori-img" alt="...">
-      <div class="card-body text-center p-2">
-        <p class="card-title mb-1">Perabotan Rumah Tangga</p>
-      </div>
-    </div>
-    <div class="card kategori-card">
-      <img src="{{ asset('images/buku.png') }}" class="card-img-top kategori-img" alt="...">
-      <div class="card-body text-center p-2">
-        <p class="card-title mb-1">Buku, Alat Tulis & Peralatan Sekolah</p>
-      </div>
-    </div>
-    <div class="card kategori-card">
-      <img src="{{ asset('images/ps.png') }}" class="card-img-top kategori-img" alt="...">
-      <div class="card-body text-center p-2">
-        <p class="card-title mb-1">Hobi, Mainan, & Koleksi</p>
-      </div>
-    </div>
-    <div class="card kategori-card">
-      <img src="{{ asset('images/bayi.png') }}" class="card-img-top kategori-img" alt="...">
-      <div class="card-body text-center p-2">
-        <p class="card-title mb-1">Perlengkapan Bayi & Anak</p>
-      </div>
-    </div>
-    <div class="card kategori-card">
-      <img src="{{ asset('images/car.png') }}" class="card-img-top kategori-img" alt="...">
-      <div class="card-body text-center p-2">
-        <p class="card-title mb-1">Otomotif & Aksesoris</p>
-      </div>
-    </div>
-    <div class="card kategori-card">
-      <img src="{{ asset('images/gadget.png') }}" class="card-img-top kategori-img" alt="...">
-      <div class="card-body text-center p-2">
-        <p class="card-title mb-1">Gadget dan Elektronik</p>
-      </div>
-    </div>
-  </div>
   </div>
   <div class="containerRekomendasi d-flex justify-content-start align-items-center">
     <p class="fw-bold mb-3 text-black">Rekomendasi</p>
   </div>
-  <div class="custom-grid mx-auto mt-4 mb-2" style="margin: 0 60px;">
-    <div class="card">
-      <img src="{{ asset('images/samsung.png') }}" class="card-img-top" alt="...">
-      <div class="card-body p-2">
-        <h6 class="card-title mb-1">Smartphone Samsung</h6>
-        <p class="card-text mb-0"><strong>Rp2.000.000</strong></p>
-      </div>
+    @php
+    $productGroups = [
+      [
+        ['image' => 'images/samsung.png', 'title' => 'Smartphone Samsung', 'price' => 'Rp2.000.000'],
+        ['image' => 'images/ikatpinggang.png', 'title' => 'Ikat Pinggang LV', 'price' => 'Rp200.000'],
+        ['image' => 'images/mejabelajar.png', 'title' => 'Meja Belajar IKEA', 'price' => 'Rp1.000.000'],
+        ['image' => 'images/kursijati.png', 'title' => 'Kursi Jati', 'price' => 'Rp2.000.000'],
+        ['image' => 'images/lemari.png', 'title' => 'Lemari Zoka', 'price' => 'Rp2.500.000'],
+      ],
+      [
+        ['image' => 'images/rakbuku.png', 'title' => 'Rak Buku 3 Tingkat', 'price' => 'Rp1.200.000'],
+        ['image' => 'images/lampuphilips.png', 'title' => 'Lampu Philips', 'price' => 'Rp500.000'],
+        ['image' => 'images/novel.png', 'title' => 'Novel Tere Liye', 'price' => 'Rp100.000'],
+        ['image' => 'images/pensil.png', 'title' => 'Pensil ABC', 'price' => 'Rp75.000'],
+        ['image' => 'images/binder.png', 'title' => 'Binder Dolphin', 'price' => 'Rp30.000'],
+      ],
+      [
+        ['image' => 'images/penghapus.png', 'title' => 'Penghapus Snowman', 'price' => 'Rp15.000'],
+        ['image' => 'images/laptop.png', 'title' => 'Laptop Vivo', 'price' => 'Rp15.000.000'],
+        ['image' => 'images/pensilPilot.png', 'title' => 'Pensil Pilot', 'price' => 'Rp20.000'],
+        ['image' => 'images/tamia.png', 'title' => 'Mobil Tamia', 'price' => 'Rp300.000'],
+        ['image' => 'images/jumanji.png', 'title' => 'Puzzle Jumanji', 'price' => 'Rp150.000'],
+      ],
+      [
+        ['image' => 'images/teddy.png', 'title' => 'Boneka Teddy', 'price' => 'Rp200.000'],
+        ['image' => 'images/ironman.png', 'title' => 'Action Figure IronMan', 'price' => 'Rp350.000'],
+        ['image' => 'images/kuromi.png', 'title' => 'Set Peralatan Lukis Kuromi', 'price' => 'Rp250.000'],
+        ['image' => 'images/jaketBayi.png', 'title' => 'Jaket Bayi HnM', 'price' => 'Rp200.000'],
+        ['image' => 'images/binder.png', 'title' => 'Binder Dolphin', 'price' => 'Rp30.000'],
+      ],
+    ];
+  @endphp
+  @foreach ($productGroups as $index => $products)
+    <div class="custom-grid mt-4 mb-2 {{ $index > 1 ? 'hidden-group d-none' : '' }}" style="margin: 0 50px 0 70px;">
+      @foreach ($products as $product)
+        <div class="card" style="width: 14rem; margin: 5px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); border-radius: 8px;">
+          <img src="{{ asset($product['image']) }}" class="card-img-top" alt="..." style="height: 180px; object-fit: cover; border-top-left-radius: 8px; border-top-right-radius: 8px;">
+          <div class="card-body p-2" style="padding: 10px;">
+            <h6 class="card-title mb-1" style="font-size: 14px; font-weight: bold;">{{ $product['title'] }}</h6>
+            <p class="card-text mb-0" style="font-size: 12px;"><strong>{{ $product['price'] }}</strong></p>
+          </div>
+        </div>
+      @endforeach
     </div>
-    <div class="card">
-      <img src="{{ asset('images/ikatpinggang.png') }}" class="card-img-top" alt="...">
-      <div class="card-body p-2">
-        <h6 class="card-title mb-1">Ikat Pinggang LV</h6>
-        <p class="card-text mb-0"><strong>Rp200.000</strong></p>
-      </div>
-    </div>
-    <div class="card">
-      <img src="{{ asset('images/mejabelajar.png') }}" class="card-img-top" alt="...">
-      <div class="card-body p-2">
-        <h6 class="card-title mb-1">Meja Belajar IKEA</h6>
-        <p class="card-text mb-0"><strong>Rp1.000.000</strong></p>
-      </div>
-    </div>
-    <div class="card">
-      <img src="{{ asset('images/kursijati.png') }}" class="card-img-top" alt="...">
-      <div class="card-body p-2">
-        <h6 class="card-title mb-1">Kursi Jati</h6>
-        <p class="card-text mb-0"><strong>Rp2.000.000</strong></p>
-      </div>
-    </div>
-    <div class="card">
-      <img src="{{ asset('images/lemari.png') }}" class="card-img-top" alt="...">
-      <div class="card-body p-2">
-        <h6 class="card-title mb-1">Lemari Zoka</h6>
-        <p class="card-text mb-0"><strong>Rp2.500.000</strong></p>
-      </div>
-    </div>
+  @endforeach
+  <div class="text-center mt-3">
+    <button id="showMoreBtn" class="btn btn-success" style="width: 300px; margin-bottom: 20px; margin-top: 20px">Show More</button>
   </div>
-
-  <div class="custom-grid mx-auto mt-4 mb-2" style="margin: 0 60px;">
-    <div class="card">
-      <img src="{{ asset('images/rakbuku.png') }}" class="card-img-top" alt="...">
-      <div class="card-body p-2">
-        <h6 class="card-title mb-1">Rak Buku 3 Tingkat</h6>
-        <p class="card-text mb-0"><strong>Rp1.200.000</strong></p>
-      </div>
-    </div>
-    <div class="card">
-      <img src="{{ asset('images/lampuphilips.png') }}" class="card-img-top" alt="...">
-      <div class="card-body p-2">
-        <h6 class="card-title mb-1">Lampu Philips</h6>
-        <p class="card-text mb-0"><strong>Rp500.000</strong></p>
-      </div>
-    </div>
-    <div class="card">
-      <img src="{{ asset('images/novel.png') }}" class="card-img-top" alt="...">
-      <div class="card-body p-2">
-        <h6 class="card-title mb-1">Novel Tere Liye</h6>
-        <p class="card-text mb-0"><strong>Rp100.000</strong></p>
-      </div>
-    </div>
-    <div class="card">
-      <img src="{{ asset('images/pensil.png') }}" class="card-img-top" alt="...">
-      <div class="card-body p-2">
-        <h6 class="card-title mb-1">Pensil ABC</h6>
-        <p class="card-text mb-0"><strong>Rp75.000</strong></p>
-      </div>
-    </div>
-    <div class="card">
-      <img src="{{ asset('images/binder.png') }}" class="card-img-top" alt="...">
-      <div class="card-body p-2">
-        <h6 class="card-title mb-1">Binder Dolphin</h6>
-        <p class="card-text mb-0"><strong>Rp30.000</strong></p>
-      </div>
-    </div>
-  </div>
-
-  <div class="custom-grid mx-auto mt-4 mb-2" style="margin: 0 60px;">
-    <div class="card">
-      <img src="{{ asset('images/penghapus.png') }}" class="card-img-top" alt="...">
-      <div class="card-body p-2">
-        <h6 class="card-title mb-1">Penghapus Snowman</h6>
-        <p class="card-text mb-0"><strong>Rp15.000</strong></p>
-      </div>
-    </div>
-    <div class="card">
-      <img src="{{ asset('images/laptop.png') }}" class="card-img-top" alt="...">
-      <div class="card-body p-2">
-        <h6 class="card-title mb-1">Laptop Vivo</h6>
-        <p class="card-text mb-0"><strong>Rp15.000.000</strong></p>
-      </div>
-    </div>
-    <div class="card">
-      <img src="{{ asset('images/pensilPilot.png') }}" class="card-img-top" alt="...">
-      <div class="card-body p-2">
-        <h6 class="card-title mb-1">Pensil Pilot</h6>
-        <p class="card-text mb-0"><strong>Rp20.000</strong></p>
-      </div>
-    </div>
-    <div class="card">
-      <img src="{{ asset('images/tamia.png') }}" class="card-img-top" alt="...">
-      <div class="card-body p-2">
-        <h6 class="card-title mb-1">Mobil Tamia</h6>
-        <p class="card-text mb-0"><strong>Rp300.000</strong></p>
-      </div>
-    </div>
-    <div class="card">
-      <img src="{{ asset('images/jumanji.png') }}" class="card-img-top" alt="...">
-      <div class="card-body p-2">
-        <h6 class="card-title mb-1">Puzzle Jumanji</h6>
-        <p class="card-text mb-0"><strong>Rp150.000</strong></p>
-      </div>
-    </div>
-  </div>
-
-  <div class="custom-grid mx-auto mt-4 mb-2" style="margin: 0 60px;">
-    <div class="card">
-      <img src="{{ asset('images/teddy.png') }}" class="card-img-top" alt="...">
-      <div class="card-body p-2">
-        <h6 class="card-title mb-1">Boneka Teddy</h6>
-        <p class="card-text mb-0"><strong>Rp200.000</strong></p>
-      </div>
-    </div>
-    <div class="card">
-      <img src="{{ asset('images/ironman.png') }}" class="card-img-top" alt="...">
-      <div class="card-body p-2">
-        <h6 class="card-title mb-1">Action Figure IronMan</h6>
-        <p class="card-text mb-0"><strong>Rp350.000</strong></p>
-      </div>
-    </div>
-    <div class="card">
-      <img src="{{ asset('images/kuromi.png') }}" class="card-img-top" alt="...">
-      <div class="card-body p-2">
-        <h6 class="card-title mb-1">Set Peralatan Lukis Kuromi</h6>
-        <p class="card-text mb-0"><strong>Rp250.000</strong></p>
-      </div>
-    </div>
-    <div class="card">
-      <img src="{{ asset('images/jaketBayi.png') }}" class="card-img-top" alt="...">
-      <div class="card-body p-2">
-        <h6 class="card-title mb-1">Jaket Bayi HnM</h6>
-        <p class="card-text mb-0"><strong>Rp200.000</strong></p>
-      </div>
-    </div>
-    <div class="card">
-      <img src="{{ asset('images/binder.png') }}" class="card-img-top" alt="...">
-      <div class="card-body p-2">
-        <h6 class="card-title mb-1">Binder Dolphin</h6>
-        <p class="card-text mb-0"><strong>Rp30.000</strong></p>
-      </div>
-    </div>
-  </div>
-
 </div>
-
-
-
-
   <!-- Footer -->
   <footer>
     <div class="footer-container">
@@ -509,6 +364,15 @@
     }
   });
 </script>
+<script>
+  document.getElementById('showMoreBtn').addEventListener('click', function () {
+    document.querySelectorAll('.hidden-group').forEach(function (el) {
+      el.classList.remove('d-none');
+    });
+    this.style.display = 'none'; // Sembunyikan tombol setelah diklik
+  });
+</script>
+
 
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js" integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq" crossorigin="anonymous"></script>
