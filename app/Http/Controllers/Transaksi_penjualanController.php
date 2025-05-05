@@ -1,0 +1,88 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\TransaksiPenjualan;
+use Illuminate\Http\Request;
+
+class TransaksiPenjualanController extends Controller
+{
+    // Display a listing of the resource
+    public function index()
+    {
+        $transaksi = TransaksiPenjualan::with(['pembeli', 'pegawai'])->get();
+        return response()->json($transaksi);
+    }
+
+    // Store a newly created resource in storage
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'id_pembeli' => 'required|exists:pembeli,id_pembeli',
+            'id_pegawai' => 'required|exists:pegawai,id_pegawai',
+            'tanggal_pesan' => 'required|date',
+            'tanggal_lunas' => 'nullable|date',
+            'tanggal_kirim_ambil' => 'nullable|date',
+            'metode_pengiriman' => 'required|string|max:255',
+            'alamat_pengiriman' => 'required|string|max:255',
+            'total_harga_barang' => 'required|numeric',
+            'ongkos_kirim' => 'required|numeric',
+            'total_harga' => 'required|numeric',
+            'potongan_poin' => 'nullable|numeric',
+            'total_setelah_poin' => 'required|numeric',
+            'bukti_transfer' => 'nullable|string|max:255',
+            'poin_pesanan' => 'nullable|integer',
+            'total_poin' => 'nullable|integer',
+            'status_transaksi' => 'required|string|max:255',
+        ]);
+
+        $transaksi = TransaksiPenjualan::create($validated);
+
+        return response()->json($transaksi, 201);
+    }
+
+    // Display the specified resource
+    public function show($id)
+    {
+        $transaksi = TransaksiPenjualan::with(['pembeli', 'pegawai'])->findOrFail($id);
+        return response()->json($transaksi);
+    }
+
+    // Update the specified resource in storage
+    public function update(Request $request, $id)
+    {
+        $transaksi = TransaksiPenjualan::findOrFail($id);
+
+        $validated = $request->validate([
+            'id_pembeli' => 'sometimes|required|exists:pembeli,id_pembeli',
+            'id_pegawai' => 'sometimes|required|exists:pegawai,id_pegawai',
+            'tanggal_pesan' => 'sometimes|required|date',
+            'tanggal_lunas' => 'nullable|date',
+            'tanggal_kirim_ambil' => 'nullable|date',
+            'metode_pengiriman' => 'sometimes|required|string|max:255',
+            'alamat_pengiriman' => 'sometimes|required|string|max:255',
+            'total_harga_barang' => 'sometimes|required|numeric',
+            'ongkos_kirim' => 'sometimes|required|numeric',
+            'total_harga' => 'sometimes|required|numeric',
+            'potongan_poin' => 'nullable|numeric',
+            'total_setelah_poin' => 'sometimes|required|numeric',
+            'bukti_transfer' => 'nullable|string|max:255',
+            'poin_pesanan' => 'nullable|integer',
+            'total_poin' => 'nullable|integer',
+            'status_transaksi' => 'sometimes|required|string|max:255',
+        ]);
+
+        $transaksi->update($validated);
+
+        return response()->json($transaksi);
+    }
+
+    // Remove the specified resource from storage
+    public function destroy($id)
+    {
+        $transaksi = TransaksiPenjualan::findOrFail($id);
+        $transaksi->delete();
+
+        return response()->json(['message' => 'Transaksi penjualan deleted successfully']);
+    }
+}
