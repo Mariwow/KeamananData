@@ -163,10 +163,10 @@
           <a class="nav-link active" style="color: #016839;" aria-current="page" href="#"><strong>Profile</strong></a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" style="color: #016839;" href="#"><strong>Alamat</strong></a>
+          <a class="nav-link" style="color: #016839;" href="{{ route('alamat') }}"><strong>Alamat</strong></a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" style="color: #016839;" href="#"><strong>Pesanan</strong></a>
+          <a class="nav-link" style="color: #016839;" href="{{ route('pesanan') }}"><strong>Pesanan</strong></a>
         </li>
       </ul>
       <hr style="border: 2px solid #; width: 100%; margin-top: 10px;">
