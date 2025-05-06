@@ -1,0 +1,27 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Penitip extends Model
+{
+    protected $table = 'penitip';
+    protected $primaryKey = 'id_penitip';
+    public $incrementing = false;
+    protected $keyType = 'string';
+    public $timestamps = false;
+
+    protected $fillable = [
+        'id_penitip',
+        'nama_penitip',
+        'email_penitip',
+        'password_penitip',
+        'telp_penitip',
+        'rating_penitip',
+        'poin_penitip',
+        'badge_penitip',
+    ];
+}
