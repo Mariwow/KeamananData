@@ -221,7 +221,7 @@
           <h5 class="mb-2" style="color: #016839"><strong>2000</strong></h5>
           <hr style="border: 1px solid #ccc; width: 100%; margin: 20px auto;">
           <p style="color: #016839; cursor: pointer;" onclick="window.location.href='#';"><strong>Pengaturan</strong></p>
-          <p style="color: #016839; cursor: pointer;" onclick="window.location.href='#';"><strong>Pesanan</strong></p>
+          <p style="color: #016839; cursor: pointer;" onclick="window.location.href='{{ route('pesanan') }}';"><strong>Pesanan</strong></p>
           <div class="d-flex justify-content-end">
             <button class="btn btn-sm btn-danger" onclick="toggleRefoModal()">Close <i class="bi bi-box-arrow-right"></i></button>
           </div>

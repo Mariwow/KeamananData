@@ -3,7 +3,7 @@
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('profile');
+    return view('home');
 });
 
 Route::get('/login', function () {
@@ -13,3 +13,19 @@ Route::get('/login', function () {
 Route::get('/register', function () {
     return view('register'); // pastikan ada resources/views/login.blade.php
 });
+
+Route::get('/profile', function () {
+    return view('profile');
+})->name('profile');
+
+Route::get('/alamat', function () {
+    return view('alamat');
+})->name('alamat');
+
+Route::get('/pesanan', function () {
+    return view('pesanan');
+})->name('pesanan');
+
+Route::get('/', function () {
+    return view('home');
+})->name('home');

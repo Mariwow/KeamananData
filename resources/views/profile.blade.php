@@ -150,17 +150,17 @@
     <p style="font-size: 10px; text-align: center; margin: 0;"><strong>Unduh aplikasi untuk menukarkan poin dengan merchandise menarik!</strong></p>
   </div>
   <div class="container-profile" style="display: flex; flex-direction: column;gap: 6px; padding: 10px; box-sizing: border-box; margin-left: 20px;">
-    <ul class="nav nav-underline">
-      <li class="nav-item">
-        <a class="nav-link active" style="color: #016839;" aria-current="page" href="#"><strong>Profile</strong></a>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link" style="color: #016839;"href="#"><strong>Alamat</strong></a>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link" style="color: #016839;" href="#"><strong>Pesanan</strong></a>
-      </li>
-    </ul>
+  <ul class="nav nav-underline">
+    <li class="nav-item">
+        <a class="nav-link active" style="color: #016839;" aria-current="page" href="{{ route('profile') }}"><strong>Profile</strong></a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" style="color: #016839;" href="{{ route('alamat') }}"><strong>Alamat</strong></a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" style="color: #016839;" href="{{ route('pesanan') }}"><strong>Pesanan</strong></a>
+    </li>
+  </ul>
   </div>
 </div>
 
