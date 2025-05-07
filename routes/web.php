@@ -3,7 +3,7 @@
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('home');
+    return view('homeAdmin');
 });
 
 Route::get('/login', function () {
@@ -29,3 +29,15 @@ Route::get('/pesanan', function () {
 Route::get('/', function () {
     return view('home');
 })->name('home');
+
+Route::get('/kelolaOrganisasi', function () {
+    return view('kelolaOrganisasi'); // pastikan ada resources/views/login.blade.php
+});
+
+Route::get('/kelolaPegawai', function () {
+    return view('kelolaPegawai'); // pastikan ada resources/views/login.blade.php
+});
+
+Route::get('/kelolaMerchandise', function () {
+    return view('kelolaMerchandise'); // pastikan ada resources/views/login.blade.php
+});
