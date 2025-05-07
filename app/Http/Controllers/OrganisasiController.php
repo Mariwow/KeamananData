@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Organisasi;
+use Illuminate\Http\Request;
+
+class OrganisasiController extends Controller
+{
+    // Display a listing of the resource
+    public function index()
+    {
+        $organisasi = Organisasi::all();
+        return response()->json($organisasi);
+    }
+
+    // Store a newly created resource in storage
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'id_organisasi' => 'required|unique:organisasi,id_organisasi',
+            'nama_organisasi' => 'required|string|max:255',
+            'alamat_organisasi' => 'required|string|max:255',
+            'email_organisasi' => 'required|email|max:255',
+            'password_organisasi' => 'required|string|min:6',
+            'telp_organisasi' => 'required|string|max:20',
+        ]);
+
+        $organisasi = Organisasi::create($validated);
+
+        return response()->json($organisasi, 201);
+    }
+
+    // Display the specified resource
+    public function show($id)
+    {
+        $organisasi = Organisasi::findOrFail($id);
+        return response()->json($organisasi);
+    }
+
+    // Update the specified resource in storage
+    public function update(Request $request, $id)
+    {
+        $organisasi = Organisasi::findOrFail($id);
+
+        $validated = $request->validate([
+            'nama_organisasi' => 'sometimes|required|string|max:255',
+            'alamat_organisasi' => 'sometimes|required|string|max:255',
+            'email_organisasi' => 'sometimes|required|email|max:255',
+            'password_organisasi' => 'sometimes|required|string|min:6',
+            'telp_organisasi' => 'sometimes|required|string|max:20',
+        ]);
+
+        $organisasi->update($validated);
+
+        return response()->json($organisasi);
+    }
+
+    // Remove the specified resource from storage
+    public function destroy($id)
+    {
+        $organisasi = Organisasi::findOrFail($id);
+        $organisasi->delete();
+
+        return response()->json(['message' => 'Organisasi deleted successfully']);
+    }
+}

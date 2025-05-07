@@ -194,31 +194,34 @@
 </head>
 <body>
 <div class="backgroundHome">
-  <nav class="navbar navbar-light" style="background-color: #ffffff; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
-    <div class="container-fluid d-flex align-items-center justify-content-between px-3 px-md-5 py-2">
-      <div class="d-flex align-items-center" style="margin-left: 100px;">
-        <img src="{{ asset('images/logo.png') }}" alt="logo" class="logo" style="height: 40px;" />
-      </div>
-      <form class="d-flex align-items-center" role="search">
-        <input class="form-control me-2 custom-search-input" type="search" placeholder="Search" aria-label="Search">
-        <button class="btn btn-outline-success custom-search-button" type="submit">Search</button>
-      </form>
-      <div class="d-flex align-items-center" style="margin-right: 100px;">
-        <i class="bi bi-cart-fill me-4" style="font-size: 1.75rem; color: #003c1f;"></i>
-        <div class="d-flex align-items-center gap-2" id="refoContainer" style="position: relative;">
-          <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" />
-          <span class="fw-bold d-none d-sm-inline" id="refoName" style="cursor: pointer;">Refo</span>
-          <div id="refoModal" class="position-absolute top-100 start-0 p-3" style="z-index: 1050; display: none; width: 300px; margin-top: 10px; margin-left: -70px;">
-            <div class="bg-white border rounded shadow p-3">
-              <h5 class="mb-2"><strong>Poin Pembeli</strong></h5>
-              <h5 class="mb-2" style="color: #016839"><strong>2000</strong></h5>
-              <hr style="border: 1px solid #ccc; width: 100%; margin: 20px auto;">
-              <p style="color: #016839; cursor: pointer;" onclick="window.location.href='#';"><strong>Pengaturan</strong></p>
-              <p style="color: #016839; cursor: pointer;" onclick="window.location.href='#';"><strong>Pesanan</strong></p>
-              <div class="d-flex justify-content-end">
-                <button class="btn btn-sm btn-danger" onclick="toggleRefoModal()">Close <i class="bi bi-box-arrow-right"></i></button>
-              </div>
-            </div>
+<nav class="navbar navbar-light" style="background-color: #ffffff; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+  <div class="container-fluid d-flex align-items-center justify-content-between px-3 px-md-5 py-2">
+    <!-- Left: Logo -->
+    <div class="d-flex align-items-center" style="margin-left: 100px;">
+      <img src="{{ asset('images/logo.png') }}" alt="logo" class="logo" style="height: 40px;" />
+    </div>
+    <form class="d-flex align-items-center" role="search">
+      <input class="form-control me-2 custom-search-input" type="search" placeholder="Search" aria-label="Search">
+      <button class="btn btn-outline-success custom-search-button" type="submit">Search</button>
+    </form>
+        <!-- Right: Cart + Profile + Refo -->
+    <div class="d-flex align-items-center" style="margin-right: 100px;">
+      <i class="bi bi-cart-fill me-4" style="font-size: 1.75rem; color: #003c1f;"></i>
+     <!-- Refo Section -->
+    <div class="d-flex align-items-center gap-2" id="refoContainer" style="position: relative;">
+      <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" />
+      <span class="fw-bold d-none d-sm-inline" id="refoName" style="cursor: pointer;">Refo</span>
+
+      <!-- Modal (Positioned Below but Floating Over Content) -->
+      <div id="refoModal" class="position-absolute top-100 start-0 p-3" style="z-index: 1050; display: none; width: 300px; margin-top: 10px; margin-left: -70px;">
+        <div class="bg-white border rounded shadow p-3">
+          <h5 class="mb-2"><strong>Poin Pembeli</strong></h5>
+          <h5 class="mb-2" style="color: #016839"><strong>2000</strong></h5>
+          <hr style="border: 1px solid #ccc; width: 100%; margin: 20px auto;">
+          <p style="color: #016839; cursor: pointer;" onclick="window.location.href='#';"><strong>Pengaturan</strong></p>
+          <p style="color: #016839; cursor: pointer;" onclick="window.location.href='{{ route('pesanan') }}';"><strong>Pesanan</strong></p>
+          <div class="d-flex justify-content-end">
+            <button class="btn btn-sm btn-danger" onclick="toggleRefoModal()">Close <i class="bi bi-box-arrow-right"></i></button>
           </div>
         </div>
       </div>
