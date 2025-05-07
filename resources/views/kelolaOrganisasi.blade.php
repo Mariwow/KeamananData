@@ -201,15 +201,15 @@
           <span class="fw-bold d-none d-sm-inline" id="adminName" style="cursor: pointer;">Admin</span>
           <div id="adminModal" class="position-absolute top-100 start-0 p-3" style="z-index: 1050; display: none; width: 300px; margin-top: 10px; margin-left: -70px;">
             <div class="bg-white border rounded shadow p-3">
-              <p style="color: #016839; cursor: pointer;" onclick="window.location.href='#';"><strong>Pengaturan</strong></p>
+            <p style="color: #016839; cursor: pointer;" onclick="window.location.href='#';"><strong>Pengaturan</strong></p>
               <hr style="border: 1px solid #ccc; width: 100%; margin: 20px auto;">
-              <p style="color: #016839; cursor: pointer;" onclick="window.location.href='#';"><strong>Kelola Organisasi</strong></p>
+              <p style="color: #016839; cursor: pointer;" onclick="window.location.href='/kelolaOrganisasi';"><strong>Kelola Organisasi</strong></p>
               <hr style="border: 1px solid #ccc; width: 100%; margin: 20px auto;">
-              <p style="color: #016839; cursor: pointer;" onclick="window.location.href='#';"><strong>Kelola Merchandise</strong></p>
+              <p style="color: #016839; cursor: pointer;" onclick="window.location.href='/kelolaMerchandise';"><strong>Kelola Merchandise</strong></p>
               <hr style="border: 1px solid #ccc; width: 100%; margin: 20px auto;">
-              <p style="color: #016839; cursor: pointer;" onclick="window.location.href='#';"><strong>Kelola Pegawai</strong></p>
+              <p style="color: #016839; cursor: pointer;" onclick="window.location.href='/kelolaPegawai';"><strong>Kelola Pegawai</strong></p>
               <hr style="border: 1px solid #ccc; width: 100%; margin: 20px auto;">
-              <p style="color: #016839; cursor: pointer;" onclick="window.location.href='#';"><strong>Kelola Jabatan</strong></p>
+              <p style="color: #016839; cursor: pointer;" onclick="window.location.href='/kelolaJabatan';"><strong>Kelola Jabatan</strong></p>
               <div class="d-flex justify-content-end">
                 <button class="btn btn-sm btn-danger" onclick="toggleAdminModal()">Close <i class="bi bi-box-arrow-right"></i></button>
               </div>
@@ -232,7 +232,7 @@
                 <a class="nav-link" id="tab-pegawai" onclick="window.location.href='/kelolaPegawai';"><strong>Pegawai</strong></a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" id="tab-jabatan" href="#"><strong>Jabatan</strong></a>
+                <a class="nav-link" id="tab-jabatan" onclick="window.location.href='/kelolaPenitip';"><strong>Penitip</strong></a>
             </li>
         </ul>
     </div>

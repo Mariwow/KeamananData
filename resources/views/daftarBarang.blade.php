@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login Page</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+  <style>
+    body, html {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: sans-serif;
+      overflow-x: hidden;
+    }
+    .backgroundHome {
+      min-height: 100vh;
+      background: #EFEFEF; /* perbaikan warna */
+      display: flex;
+      flex-direction: column;
+    }
+    .content-wrapper {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .container-poinPenitip{
+        background: #FFFFFF;
+        border-radius: 10px;
+        display: flex;
+        flex-direction: column; 
+        align-items: center; 
+        justify-content: center; 
+        gap: 6px; 
+        width : 200px;
+        height: 200px; 
+        border: 1px solid #ccc; 
+        padding: 10px; 
+        box-sizing: border-box;
+        margin: 35px 0px 0px 20px;
+    }
+    .container-saldo{
+        background: #FFFFFF;
+        border-radius: 10px;
+        display: flex;
+        flex-direction: column; 
+        align-items: center; 
+        justify-content: center; 
+        gap: 6px; 
+        width : 200px;
+        height: 200px; 
+        border: 1px solid #ccc; 
+        padding: 10px; 
+        box-sizing: border-box;
+        margin: 10px 0px 0px 20px;
+    }
+    .container-profile {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid #ccc;
+      margin: 30px 0px 0px 20px;
+      height: 550px;
+      width: 1200px;
+    }
+    .container-daftarBarang{
+      background:rgb(255, 255, 255);
+      border-radius: 20px;
+      border: 1px solid;
+      padding: 40px;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+      display: flex;
+      align-items: center;
+      gap: 40px;
+      margin-top: 15px;
+      width: auto;
+      height: auto;
+    }
+    .fox-img {
+      height: 300px;
+      width: auto;
+    }
+    .logo {
+      width: 100px;
+      align-self: center;
+    }
+    .form-control {
+      font-family: 'Lato';
+      width: 100%;
+      height: 40px;
+      margin-top: -10px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      padding: 0 10px;
+      font-size: 16px;
+      border: 1px solid #113C23;
+      box-sizing: border-box;
+    }
+    footer {
+      background-color: #1a1a1a;
+      color: #fff;
+      padding: 30px 20px;
+      width: 100%;
+      border-radius: 10px 10px 0 0;
+      margin-top: auto;
+    }
+    .footer-container {
+      width: 100%;
+      max-width: 1100px;
+      margin: auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 30px;
+    }
+    .footer-links, .footer-social {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .footer-links a, .footer-social a {
+      color: #fff;
+      text-decoration: none;
+      font-size: 14px;
+    }
+    .custom-tabs .nav-link {
+        color: black;
+        border-bottom: 2px solid transparent;
+    }
+
+    .custom-tabs .nav-link.active {
+        color: #147b4c; /* Warna hijau seperti pada gambar */
+        border-bottom: 3px solid #147b4c;
+    }
+
+    .custom-tabs .nav-link:hover {
+        color: #147b4c;
+    }
+
+    .custom-tabs {
+        border-bottom: 2px solid #ccc;
+    }
+    .search-container {
+        position: relative;
+        width: 600px;
+        margin-top: 10px;
+        margin-left: -20px;
+    }
+    .search-container input {
+        width: 100%;
+        padding: 10px 40px 10px 15px; /* padding kanan untuk ikon */
+        border: 1px solid #ccc;
+        border-radius: 8px;
+    }
+    .search-container button {
+        position: absolute;
+        top: 50%;
+        right: 10px;
+        transform: translateY(-50%);
+        border: none;
+        background: none;
+        padding: 0;
+        color: #888;
+        cursor: pointer;
+    }
+    .btn-status {
+        background-color: white;
+        color: #555;
+        border: 1px solid #ccc;
+        border-radius: 10px;
+        padding: 6px 18px;
+        font-size: 14px;
+        margin-right: 6px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-status:hover {
+        background-color: #e6f2ec;
+        color: #016839;
+        border-color: #016839;
+    }
+
+    .btn-status.active {
+        background-color: #e6f2ec;
+        color: #016839;
+        border: 1px solid #016839;
+    }
+  </style>
+  <!-- Font Awesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+<div class="backgroundHome">
+  <nav class="navbar navbar-light" style="background-color: #ffffff; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+    <div class="container-fluid d-flex align-items-center justify-content-between px-3 px-md-5 py-2">
+        <div class="d-flex align-items-center" style="margin-left: 100px;">
+          <img src="{{ asset('images/logo.png') }}" alt="logo" class="logo" style="height: 40px;" />
+        </div>
+        <form class="d-flex align-items-center" role="search">
+          <input class="form-control me-2 custom-search-input" type="search" placeholder="Search" aria-label="Search">
+          <button class="btn btn-outline-success custom-search-button" type="submit">Search</button>
+        </form>
+        <div class="d-flex align-items-center" style="margin-right: 100px;">
+          <i class="bi bi-cart-fill me-4" style="font-size: 1.75rem; color: #003c1f;"></i>
+        <div class="d-flex align-items-center gap-2" id="penitipContainer" style="position: relative;">
+          <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" />
+          <span class="fw-bold d-none d-sm-inline" id="penitipName" style="cursor: pointer;">Penitip</span>
+        </div>
+      </div>
+    </div>
+  </nav>
+  <div style="display: flex; gap: 20px;">
+    <div style="display: flex; flex-direction: column; gap: 16px;">
+        <div class="container-poinPenitip">
+            <p style="font-size: 18px; margin: 0;"><strong>Poin Reward🪙</strong></p>
+            <p style="font-size: 18px; color: #016839; margin: 4px 0;"><strong>2000</strong></p>
+            <p style="font-size: 10px; text-align: center; margin: 0;"><strong>Unduh aplikasi untuk menukarkan poin dengan merchandise menarik!</strong></p>
+        </div>
+
+        <div class="container-saldo">
+            <p style="font-size: 18px; margin: 0;"><strong>Saldo 💸</strong></p>
+            <p style="font-size: 18px; color: #016839; margin: 4px 0;"><strong>Rp 200.000</strong></p>
+            <p style="font-size: 10px; text-align: center; margin: 0;"><strong>Ayo tingkatkan lagi penjualanmu !</strong></p>
+        </div>
+    </div>
+    <div class="container-profile"style="flex-direction: column; align-items: stretch;">
+    <div>
+        <ul class="nav nav-underline custom-tabs" style="margin-top: -30px; margin-left: -20px;">
+            <li class="nav-item" style="margin-right: 20px;">
+                <a class="nav-link" id="tab-profilePenitip" onclick="window.location.href='/profilePenitip';"><strong>Profile</strong></a>
+            </li>
+            <li class="nav-item" style="margin-right: 20px;">
+                <a class="nav-link" id="tab-daftarBarang" onclick="window.location.href='/daftarBarang';"><strong>Daftar Barang</strong></a>
+            </li>
+            <li class="nav-item" style="margin-right: 20px;">
+                <a class="nav-link" id="tab-penjualan" onclick="window.location.href='/penjualan';"><strong>Penjualan</strong></a>
+            </li>
+        </ul>
+    </div>
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <form class="search-container" onsubmit="return handleSearch(event)" style="display: flex; align-items: center; gap: 5px;">
+                <input type="text" placeholder="Cari Barang Anda" name="search" />
+                <button type="submit">
+                    <i class="bi bi-search"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+    <div class="status-filter px-4 mt-3">
+        <div class="d-flex flex-wrap gap-2">
+            <label class="fw-bold me-2 mt-1">Status</label>
+            <button type="button" class="btn btn-status active">Semua</button>
+            <button type="button" class="btn btn-status">Belum Terjual</button>
+            <button type="button" class="btn btn-status">Diambil</button>
+            <button type="button" class="btn btn-status">Didonasikan</button>
+            <button type="button" class="btn btn-status">Perlu Tindakan</button>
+        </div>
+    </div>
+    <div class="container-daftarBarang">
+        <img src="{{ asset('images/ikatpinggang.png') }}" alt=""  style="height: 44px; width: 44px;"/>
+        <div class="container text-center">
+            <div class="row">
+                <div class="col">
+                    <strong>Ikat Pinggang LV</strong><br>
+                    <span style="color: #016839; font-weight: bold;">Rp 200.000</span>
+                </div>
+                <div class="col">
+                    <strong>Status</strong><br>
+                    <span style="color: #016839; font-weight: bold;">Belum Terjual</span>
+                </div>
+                <div class="col">
+                    <strong>Masa Penjualan</strong><br>
+                    <span style="color: #016839; font-weight: bold;">02 Mei 2025</span>
+                </div>
+            </div>
+        </div>
+        <span class="badge text-bg-success">Success</span>
+    </div>
+    <div class="container-daftarBarang">
+        <img src="{{ asset('images/ikatpinggang.png') }}" alt=""  style="height: 44px; width: 44px;"/>
+        <div class="container text-center">
+            <div class="row">
+                <div class="col">
+                    <strong>Ikat Pinggang LV</strong><br>
+                    <span style="color: #016839; font-weight: bold;">Rp 200.000</span>
+                </div>
+                <div class="col">
+                    <strong>Status</strong><br>
+                    <span style="color: #dc3545; font-weight: bold;">Belum Terjual</span>
+                </div>
+                <div class="col">
+                    <strong>Masa Penjualan</strong><br>
+                    <span style="color: #dc3545; font-weight: bold;">02 Mei 2025</span>
+                </div>
+            </div>
+        </div>
+        <div style="align-self: flex-end; text-align: right;">
+            <p style="margin: 0;">Apakah ingin melakukan perpanjangan?</p>
+            <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                <button type="button" class="btn btn-success"><strong>YA</strong></button>
+                <button type="button" class="btn btn-danger"><strong>TIDAK</strong></button>
+            </div>
+        </div>
+    </div>
+  </div>
+</div>
+  <!-- Footer -->
+  <footer>
+    <div class="footer-container">
+      <div>
+        <p>&copy; 2025 MyWebsite. All rights reserved.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#">Home</a>
+        <a href="#">About</a>
+        <a href="#">Services</a>
+        <a href="#">Contact</a>
+      </div>
+      <div class="footer-social">
+        <a href="#"><i class="fab fa-facebook-f"></i></a>
+        <a href="#"><i class="fab fa-twitter"></i></a>
+        <a href="#"><i class="fab fa-instagram"></i></a>
+      </div>
+    </div>
+  </footer>
+    <!-- Script Bootstrap -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js" integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"crossorigin="anonymous"></script>
+  <script>
+    document.querySelectorAll('.fa-eye-slash').forEach(function(icon) {
+      icon.addEventListener('click', function() {
+        const input = this.previousElementSibling;
+        const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
+        input.setAttribute('type', type);
+
+        this.classList.toggle('fa-eye');
+        this.classList.toggle('fa-eye-slash');
+      });
+    });
+  </script>
+  <script>
+        // Mendapatkan path URL saat ini
+        const path = window.location.pathname;
+        // Logika tab aktif berdasarkan path
+        if (path.includes("profilePenitip")) {
+            document.getElementById("tab-profilePenitip").classList.add("active");
+        } else if (path.includes("daftarBarang")) {
+            document.getElementById("tab-daftarBarang").classList.add("active");
+        } else if (path.includes("penjualan")) {
+            document.getElementById("tab-pennjualan").classList.add("active");
+        }
+    </script>
+</div>

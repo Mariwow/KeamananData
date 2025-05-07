@@ -3,11 +3,11 @@
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('homeAdmin');
+    return view('profilePenitip');
 });
 
 Route::get('/login', function () {
-    return view('login'); // pastikan ada resources/views/login.blade.php
+    return view('login');
 });
 
 Route::get('/register', function () {
@@ -21,6 +21,18 @@ Route::get('/profile', function () {
 Route::get('/alamat', function () {
     return view('alamat');
 })->name('alamat');
+
+Route::get('/profilePenitip', function () {
+    return view('profilePenitip');
+})->name('profilePenitip');
+
+Route::get('/daftarBarang', function () {
+    return view('daftarBarang');
+})->name('daftarBarang');
+
+Route::get('/penjualan', function () {
+    return view('penjualan');
+})->name('penjualan');
 
 Route::get('/pesanan', function () {
     return view('pesanan');
@@ -41,3 +53,5 @@ Route::get('/kelolaPegawai', function () {
 Route::get('/kelolaMerchandise', function () {
     return view('kelolaMerchandise'); // pastikan ada resources/views/login.blade.php
 });
+
+
