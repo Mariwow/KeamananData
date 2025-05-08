@@ -29,7 +29,7 @@
       padding: 0px;
       width: 100%;
       align-items: center;
-      display:flex;;
+      display:flex;
     }
     nav{
       width: 100%;

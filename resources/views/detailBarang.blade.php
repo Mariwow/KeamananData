@@ -165,25 +165,8 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
-<div class="backgroundHome">
-  <nav class="navbar navbar-light" style="background-color: #ffffff; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
-    <div class="container-fluid d-flex align-items-center justify-content-between px-3 px-md-5 py-2">
-        <div class="d-flex align-items-center" style="margin-left: 100px;">
-          <img src="{{ asset('images/logo.png') }}" alt="logo" class="logo" style="height: 40px;" />
-        </div>
-        <form class="d-flex align-items-center" role="search">
-          <input class="form-control me-2 custom-search-input" type="search" placeholder="Search" aria-label="Search">
-          <button class="btn btn-outline-success custom-search-button" type="submit">Search</button>
-        </form>
-        <div class="d-flex align-items-center" style="margin-right: 100px;">
-          <i class="bi bi-cart-fill me-4" style="font-size: 1.75rem; color: #003c1f;"></i>
-        <div class="d-flex align-items-center gap-2" id="refoContainer" style="position: relative;">
-          <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" />
-          <span class="fw-bold d-none d-sm-inline" id="refoName" style="cursor: pointer;">Refo</span>
-        </div>
-      </div>
-    </div>
-  </nav>
+  @include('navbar')
+<div class="backgroundHome" style="margin-top: 50px;">
   <div class="container-bg">
     <div style="flex: 1">
       <div style="align-self: flex-start; margin-left: 10px;">
