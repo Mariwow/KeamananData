@@ -29,3 +29,7 @@ Route::get('/pesanan', function () {
 Route::get('/', function () {
     return view('home');
 })->name('home');
+
+Route::get('/kelolaorganisasi', function () {
+    return view('kelolaorganisasi');
+})->name('kelolaorganisasi');

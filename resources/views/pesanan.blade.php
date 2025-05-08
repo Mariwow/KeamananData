@@ -55,37 +55,6 @@
       height: auto;
       width: 1200px;
     }
-    .fox-img {
-      height: 300px;
-      width: auto;
-    }
-
-    .logo {
-      width: 100px;
-      align-self: center;
-    }
-
-    .form-control {
-      font-family: sans-serif;
-      width: 100%;
-      height: 40px;
-      border-radius: 10px;
-      padding: 0 10px;
-      font-size: 16px;
-      border: 1.5px solid #898989;
-      box-sizing: border-box;
-    }
-
-    .form-control2 {
-      font-family: sans-serif;
-      width: 100%;
-      height: 40px;
-      border-radius: 10px;
-      padding: 4px 5px 5px 5px;
-      font-size: 16px;
-      border: 1.5px solid #898989;
-      box-sizing: border-box;
-    }
 
     footer {
       background-color: #1a1a1a;
@@ -149,8 +118,10 @@
     .fox{
         width: 250px;
     }
+    main{
+        margin-top: 40px;
+    }
 
-    <style>
         .star {
             font-size: 24px;
             color: #ccc;
@@ -159,37 +130,15 @@
         .star.filled {
             color: orange;
         }
-    </style>
 
     </style>
     <!-- Font Awesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
+    @include('navbar')
+    <main></main>
     <div class="backgroundHome">
-    <nav class="navbar navbar-light" style="background-color: #ffffff; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
-            <div class="container-fluid d-flex align-items-center justify-content-between px-3 py-2">
-                <!-- Left: Logo -->
-                <div class="d-flex align-items-center" style="margin-left: 200px;">
-                    <a href="{{ route('home') }}">
-                        <img src="{{ asset('images/logo.png') }}" alt="logo" class="logo" style="height: 40px;" />
-                    </a>
-                </div>
-                <form class="d-flex align-items-center position-relative" role="search">
-                    <i class="bi bi-search position-absolute" style="left: 10px;  color: gray;"></i>
-                    <input class="form-control custom-search-input ps-5" type="search" placeholder="Apa yang kau mau..." aria-label="Search">
-                </form>
-                <!-- Right: Cart + Profile + Refo -->
-                <div class="d-flex align-items-center" style="margin-right: 200px;">
-                    <i class="bi bi-cart-fill me-4" style="font-size: 1.75rem; color: #003c1f;"></i>
-                    <!-- Refo Section -->
-                    <div class="d-flex align-items-center gap-2" id="refoContainer" style="position: relative;">
-                        <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" />
-                        <span class="fw-bold d-none d-sm-inline" id="refoName" style="cursor: pointer;">Refo</span>
-                    </div>
-                </div>
-            </div>
-        </nav>
         <div style="display: flex; gap: 20px;">
             <div class="container-poin" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; height: 200px; border: 1px solid #ccc; padding: 10px; box-sizing: border-box;">
                 <p style="font-size: 18px; margin: 0;"><strong>Poin Pembeli</strong></p>
