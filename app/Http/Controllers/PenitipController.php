@@ -4,21 +4,21 @@ namespace App\Http\Controllers;
 
 use App\Models\Penitip;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class PenitipController extends Controller
 {
-    // Display a listing of the resource
     public function index()
     {
         $penitip = Penitip::all();
         return response()->json($penitip);
     }
 
-    // Store a newly created resource in storage
-    public function store(Request $request)
+    public function register(Request $request)
     {
         $validated = $request->validate([
-            'id_penitip' => 'required|unique:penitip,id_penitip',
             'nama_penitip' => 'required|string|max:255',
             'email_penitip' => 'required|email|max:255',
             'password_penitip' => 'required|string|min:6',
@@ -28,19 +28,50 @@ class PenitipController extends Controller
             'badge_penitip' => 'nullable|string|max:100',
         ]);
 
-        $penitip = Penitip::create($validated);
+        $penitip = Penitip::create([
+            'id_penitip' => Str::uuid(),
+            'nama_penitip' => $request->nama_penitip,
+            'email_penitip' => $request->email_penitip,
+            'password_penitip' => Hash::make($request->password_penitip),
+            'telp_penitip' => $request->telp_penitip,
+            'rating_penitip' => $request->rating_penitip,
+            'poin_penitip' => $request->poin_penitip,
+            'badge_penitip' => $request->badge_penitip,
+        ]);
 
-        return response()->json($penitip, 201);
+        return response()->json([
+            'penitip' => $penitip,
+            'message' => 'Penitip registered successfully'
+        ], 201);
     }
 
-    // Display the specified resource
+    public function login(Request $request)
+    {
+        $validated = $request->validate([
+            'email_penitip' => 'required|string|email_penitip',
+            'password_penitip' => 'required|string',
+        ]);
+
+        $penitip = Penitip::where('email_penitip', $request->email_penitip)->first();
+
+        if (!$penitip || !Hash::check($request->password_penitip, $penitip->password_penitip)) {
+            return response()->json(['message' => 'Invalid credentials'], 401);
+        }
+
+        $token = $penitip->createToken('Personal Access Token')->plainTextToken;
+
+        return response()->json([
+            'detail' => $penitip,
+            'token' => $token
+        ]);
+    }
+
     public function show($id)
     {
         $penitip = Penitip::findOrFail($id);
         return response()->json($penitip);
     }
 
-    // Update the specified resource in storage
     public function update(Request $request, $id)
     {
         $penitip = Penitip::findOrFail($id);
@@ -60,7 +91,6 @@ class PenitipController extends Controller
         return response()->json($penitip);
     }
 
-    // Remove the specified resource from storage
     public function destroy($id)
     {
         $penitip = Penitip::findOrFail($id);

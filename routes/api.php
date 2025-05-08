@@ -22,6 +22,12 @@ use App\Http\Controllers\TopSellerController;
 use App\Http\Controllers\TransaksiPenitipanController;
 use App\Http\Controllers\TransaksiPenjualanController;
 
+Route::post('/pembeli/register', [PembeliController::class, 'register']);
+Route::post('/pembeli/login', [PembeliController::class, 'login']);
+
+Route::post('/penitip/register', [PenitipController::class, 'register']);
+Route::post('/penitip/login', [PenitipController::class, 'login']);
+
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', function (Request $request) {
         return $request->user();
@@ -88,12 +94,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/pegawai/delete/{id}', [PegawaiController::class, 'destroy']);
 
     Route::get('/pembeli', [PembeliController::class, 'index']);
-    Route::post('/pembeli/create', [PembeliController::class, 'store']);
+    Route::get('/pembeli/show/{id}', [PembeliController::class, 'show']);
     Route::post('/pembeli/update/{id}', [PembeliController::class, 'update']);
     Route::delete('/pembeli/delete/{id}', [PembeliController::class, 'destroy']);
 
     Route::get('/penitip', [PenitipController::class, 'index']);
-    Route::post('/penitip/create', [PenitipController::class, 'store']);
+    Route::get('/penitip/show/{id}', [PembeliController::class, 'show']);
     Route::post('/penitip/update/{id}', [PenitipController::class, 'update']);
     Route::delete('/penitip/delete/{id}', [PenitipController::class, 'destroy']);
 

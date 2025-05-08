@@ -4,18 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Pembeli;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 class PembeliController extends Controller
 {
-    // Display a listing of the resource
-    public function index()
-    {
-        $pembeli = Pembeli::all();
-        return response()->json($pembeli);
-    }
-
-    // Store a newly created resource in storage
-    public function store(Request $request)
+    public function register(Request $request)
     {
         $validated = $request->validate([
             'id_pembeli' => 'required|unique:pembeli,id_pembeli',
@@ -26,9 +20,39 @@ class PembeliController extends Controller
             'poin_pembeli' => 'nullable|integer',
         ]);
 
-        $pembeli = Pembeli::create($validated);
+        $pembeli = Pembeli::create([
+            'nama_pembeli' => $request->nama_pembeli,
+            'email_pembeli' => $request->email_pembeli,
+            'password_pembeli' => Hash::make($request->password_pembeli),
+            'telp_pembeli' => $request->telp_pembeli,
+            'poin_pembeli' => $request->poin_pembeli,
+        ]);
 
-        return response()->json($pembeli, 201);
+        return response()->json([
+            'pembeli' => $pembeli,
+            'message' => 'Pembeli registered successfully'
+        ], 201);
+    }
+
+    public function login(Request $request)
+    {
+        $validated = $request->validate([
+            'email_pembeli' => 'required|string|email_pembeli',
+            'password_pembeli' => 'required|string',
+        ]);
+
+        $pembeli = Pembeli::where('email_pembeli', $request->email_pembeli)->first();
+
+        if (!$pembeli || !Hash::check($request->password_pembeli, $pembeli->password_pembeli)) {
+            return response()->json(['message' => 'Invalid credentials'], 401);
+        }
+
+        $token = $pembeli->createToken('Personal Access Token')->plainTextToken;
+
+        return response()->json([
+            'detail' => $pembeli,
+            'token' => $token
+        ]);
     }
 
     // Display the specified resource
