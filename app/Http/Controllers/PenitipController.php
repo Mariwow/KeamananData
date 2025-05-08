@@ -6,7 +6,6 @@ use App\Models\Penitip;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 class PenitipController extends Controller
 {
@@ -19,6 +18,7 @@ class PenitipController extends Controller
     public function register(Request $request)
     {
         $validated = $request->validate([
+            'id_penitip' => 'required|unique:penitip,id_penitip',
             'nama_penitip' => 'required|string|max:255',
             'email_penitip' => 'required|email|max:255',
             'password_penitip' => 'required|string|min:6',
@@ -29,7 +29,6 @@ class PenitipController extends Controller
         ]);
 
         $penitip = Penitip::create([
-            'id_penitip' => Str::uuid(),
             'nama_penitip' => $request->nama_penitip,
             'email_penitip' => $request->email_penitip,
             'password_penitip' => Hash::make($request->password_penitip),

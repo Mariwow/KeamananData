@@ -11,9 +11,9 @@ use Illuminate\Notifications\Notifiable;
 class Penitip extends Model
 {
     use HasApiTokens, HasFactory, Notifiable;
-
     protected $table = 'penitip';
     protected $primaryKey = 'id_penitip';
+    public $incrementing = false;
     protected $keyType = 'string';
     public $timestamps = false;
 
