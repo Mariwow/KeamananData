@@ -110,44 +110,26 @@
       line-height: 1.5;
       border-radius: 0.375rem;
     }
+    main{
+        margin-top: 40px;
+    }
 
   </style>
   <!-- Font Awesome for icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
+    @include('navbar')
+    <main></main>
     <div class="backgroundHome">
-        <nav class="navbar navbar-light" style="background-color: #ffffff; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
-            <div class="container-fluid d-flex align-items-center justify-content-between px-3 py-2">
-                <!-- Left: Logo -->
-                <div class="d-flex align-items-center" style="margin-left: 200px;">
-                    <a href="{{ route('home') }}">
-                        <img src="{{ asset('images/logo.png') }}" alt="logo" class="logo" style="height: 40px;" />
-                    </a>
-                </div>
-                <form class="d-flex align-items-center position-relative" role="search">
-                    <i class="bi bi-search position-absolute" style="left: 10px;  color: gray;"></i>
-                    <input class="form-control custom-search-input ps-5" type="search" placeholder="Apa yang kau mau..." aria-label="Search">
-                </form>
-                <!-- Right: Cart + Profile + Refo -->
-                <div class="d-flex align-items-center" style="margin-right: 200px;">
-                    <i class="bi bi-cart-fill me-4" style="font-size: 1.75rem; color: #003c1f;"></i>
-                    <!-- Refo Section -->
-                    <div class="d-flex align-items-center gap-2" id="refoContainer" style="position: relative;">
-                        <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" />
-                        <span class="fw-bold d-none d-sm-inline" id="refoName" style="cursor: pointer;">Refo</span>
-                    </div>
-                </div>
-            </div>
-        </nav>
         <div style="display: flex; gap: 20px;">
             <div class="container-poin" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; height: 200px; border: 1px solid #ccc; padding: 10px; box-sizing: border-box;">
                 <p style="font-size: 18px; margin: 0;"><strong>Poin Pembeli</strong></p>
                 <p style="font-size: 18px; color: #016839; margin: 4px 0;"><strong>2000</strong></p>
                 <p style="font-size: 10px; text-align: center; margin: 0;"><strong>Unduh aplikasi untuk menukarkan poin dengan merchandise menarik!</strong></p>
             </div>
-            <div class="container-alamat" style="display: flex; flex-direction: column;gap: 6px; padding: 10px; box-sizing: border-box; margin-left: 20px;">
-            <ul class="nav nav-underline">
+            <div class="container-alamat" style=" justify-content: center; align-items: center; display: flex; flex-direction: column; gap: 6px; padding: 40px; box-sizing: border-box; margin-left: 20px; align-items: flex-start;">
+            <ul class="nav nav-underline" style="margin-left: 21px; display: flex; gap: 30px; margin-top: -3px">
                 <li class="nav-item">
                     <a class="nav-link" style="color: #016839;" href="{{ route('profile') }}"><strong>Profile</strong></a>
                 </li>
@@ -158,17 +140,17 @@
                     <a class="nav-link" style="color: #016839;" href="{{ route('pesanan') }}"><strong>Pesanan</strong></a>
                 </li>
                 </ul>
-                <hr style="border: 2px solid #; width: 100%; margin-top: 10px;">
+                <hr style="border: 2px solid; width: 100%; margin-top: 10px;">
                 <form class="d-flex align-items-center position-relative" role="search">
                     <i class="bi bi-search position-absolute" style="left: 10px;  color: gray;"></i>
-                    <input class="form-control me-5 custom-search-input ps-5" type="search" placeholder="Cari Alamat" aria-label="Cari Alamat">
-                    <button class="btn d-flex align-items-center px-4 py-2" type="button" style="background-color: #016839; color: white; border-radius: 10px; font-weight: bold;" data-bs-toggle="modal" data-bs-target="#addAddressModal">
+                    <input class="form-control me-5 custom-search-input ps-5" type="search" style="width: 100%; max-width: 900px;"placeholder="Cari Alamat" aria-label="Cari Alamat">
+                    <button class="btn  px-4 py-2" type="button" style="background-color: #016839; color: white; border-radius: 10px; font-weight: bold; width: 100%" data-bs-toggle="modal" data-bs-target="#addAddressModal">
                         <i class="bi bi-plus-lg me-2"></i>Tambah alamat baru
                     </button>
                 </form>
                 <div class="align-items-center mt-4 w-75">
                     <!-- Example Address Card -->
-                    <div class="border rounded p-3 mb-3 d-flex justify-content-between align-items-center" style="box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+                    <div class="border rounded p-3 mb-3 d-flex justify-content-between align-items-center" style="box-shadow: 0 2px 5px rgba(0,0,0,0.1); width: 1100px ">
                         <div>
                             <p class="mb-0">Jl. Babarsari No.43, Janti, Caturtunggal, Kec. Depok,<br>
                                 Kabupaten Sleman, Daerah Istimewa Yogyakarta 55281</p>
@@ -185,7 +167,7 @@
                 </div>
                 <div class="align-items-center mt-2 w-75">
                     <!-- Example Address Card -->
-                    <div class="border rounded p-3 mb-3 d-flex justify-content-between align-items-center" style="box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+                    <div class="border rounded p-3 mb-3 d-flex justify-content-between align-items-center" style="box-shadow: 0 2px 5px rgba(0,0,0,0.1); width: 1100px">
                         <div>
                             <p class="mb-0">Jl. Babarsari No.43, Janti, Caturtunggal, Kec. Depok,<br>
                                 Kabupaten Sleman, Daerah Istimewa Yogyakarta 55281</p>
@@ -202,7 +184,7 @@
                 </div>
                 <div class="align-items-center mt-2 w-75">
                     <!-- Example Address Card -->
-                    <div class="border rounded p-3 mb-3 d-flex justify-content-between align-items-center" style="box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+                    <div class="border rounded p-3 mb-3 d-flex justify-content-between align-items-center" style="box-shadow: 0 2px 5px rgba(0,0,0,0.1); width: 1100px">
                         <div>
                             <p class="mb-0">Jl. Babarsari No.43, Janti, Caturtunggal, Kec. Depok,<br>
                                 Kabupaten Sleman, Daerah Istimewa Yogyakarta 55281</p>
@@ -254,7 +236,7 @@
                     <textarea class="form-control h-100" id="addAlamat" rows="3">Isi alamat</textarea>
                 </div>
                 <div class="modal-footer border-0 justify-content-center">
-                    <button type="button" class="btn btn-success px-5 py-2 fw-bold rounded-3 w-75" style="background-color: #016839;">Simpan</button>
+                    <button type="button" class="btn btn-success px-5 py-2 fw-bold rounded-3 w-75" style="background-color: #016839; color:white">Simpan</button>
                 </div>
             </div>
         </div>
