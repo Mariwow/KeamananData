@@ -169,6 +169,23 @@
         <div class="d-flex align-items-center gap-2" id="penitipContainer" style="position: relative;">
           <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" />
           <span class="fw-bold d-none d-sm-inline" id="penitipName" style="cursor: pointer;">Penitip</span>
+          <div id="penitipModal" class="position-absolute top-100 start-0 p-3" style="z-index: 1050; display: none; width: 300px; margin-top: 10px; margin-left: -70px;">
+            <div style="background: white; border: 1px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); padding: 16px; display: flex; justify-content: space-between; align-items: flex-start; width: 300px; font-family: sans-serif;">
+                <div>
+                    <p style="margin: 0; font-weight: bold;">Poin Reward 🪙</p>
+                    <p style="margin: 0; color: #016839; font-weight: bold;">2000</p>
+                    <p style="margin: 16px 0 0 0; font-weight: bold;">Saldo 💸</p>
+                    <p style="margin: 0; color: #016839; font-weight: bold;">Rp 200.000</p>
+                </div>
+                <div style="border-left: 1px solid #ccc; padding-left: 12px;">
+                    <p style="margin: 0 0 8px 0; color: #333; cursor: pointer;" onclick="window.location.href='/profilePenitip';">Profil</p>
+                    <p style="margin: 0 0 8px 0; color: #333; cursor: pointer;" onclick="window.location.href='/penjualan';">Penjualan</p>
+                    <button class="btn btn-danger" style="margin-top: 12px; font-weight: bold; cursor: pointer;" onclick="togglePenitipModal()">
+                        Keluar <i class="bi bi-box-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -273,6 +290,23 @@
         this.classList.toggle('fa-eye');
         this.classList.toggle('fa-eye-slash');
       });
+    });
+  </script>
+  <script>
+    function togglePenitipModal() {
+      const modal = document.getElementById("penitipModal");
+      modal.style.display = modal.style.display === "none" ? "block" : "none";
+    }
+
+    document.getElementById("penitipName").addEventListener("click", togglePenitipModal);
+
+    // Optional: Click outside to close the modal
+    document.addEventListener("click", function(event) {
+      const container = document.getElementById("penitipContainer");
+      const modal = document.getElementById("penitipModal");
+      if (!container.contains(event.target)) {
+        modal.style.display = "none";
+      }
     });
   </script>
   <script>

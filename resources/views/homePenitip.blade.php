@@ -218,7 +218,7 @@
                 </div>
                 <div style="border-left: 1px solid #ccc; padding-left: 12px;">
                     <p style="margin: 0 0 8px 0; color: #333; cursor: pointer;" onclick="window.location.href='/profilePenitip';">Profil</p>
-                    <p style="margin: 0 0 8px 0; color: #333; cursor: pointer;" onclick="window.location.href='/kelolaPegawai';">Penjualan</p>
+                    <p style="margin: 0 0 8px 0; color: #333; cursor: pointer;" onclick="window.location.href='/penjualan';">Penjualan</p>
                     <button class="btn btn-danger" style="margin-top: 12px; font-weight: bold; cursor: pointer;" onclick="togglePenitipModal()">
                         Keluar <i class="bi bi-box-arrow-right"></i>
                     </button>
