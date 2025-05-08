@@ -61,3 +61,7 @@ Route::get('/detailBarang', function () {
 Route::get('/homeAdmin', function () {
     return view('homeAdmin'); // pastikan ada resources/views/login.blade.php
 });
+
+Route::get('/diskusi', function () {
+    return view('diskusi'); // pastikan ada resources/views/login.blade.php
+});

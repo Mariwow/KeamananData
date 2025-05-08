@@ -40,7 +40,6 @@
       height : 60px;
       position: fixed;
       z-index: 1000;
-      margin-bottom: 100px;
     }
     .navbar-profil {
       cursor: pointer;
