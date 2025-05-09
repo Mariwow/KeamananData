@@ -142,10 +142,11 @@
     .custom-tabs .nav-link {
         color: black;
         border-bottom: 2px solid transparent;
+        cursor: pointer;
     }
 
     .custom-tabs .nav-link.active {
-        color: #147b4c; /* Warna hijau seperti pada gambar */
+        color: #147b4c; 
         border-bottom: 3px solid #147b4c;
     }
 
@@ -184,41 +185,8 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
-<div class="backgroundHome">
-<nav class="navbar navbar-light" style="background-color: #ffffff; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
-    <div class="container-fluid d-flex align-items-center justify-content-between px-3 px-md-5 py-2">
-      <div class="d-flex align-items-center" style="margin-left: 100px;">
-        <img src="{{ asset('images/logo.png') }}" alt="logo" class="logo" style="height: 40px;" />
-      </div>
-      <form class="d-flex align-items-center" role="search">
-        <input class="form-control me-2 custom-search-input" type="search" placeholder="Search" aria-label="Search">
-        <button class="btn btn-outline-success custom-search-button" type="submit">Search</button>
-      </form>
-      <div class="d-flex align-items-center" style="margin-right: 100px;">
-        <i class="bi bi-cart-fill me-4" style="font-size: 1.75rem; color: #003c1f;"></i>
-        <div class="d-flex align-items-center gap-2" id="adminContainer" style="position: relative;">
-          <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" />
-          <span class="fw-bold d-none d-sm-inline" id="adminName" style="cursor: pointer;">Admin</span>
-          <div id="adminModal" class="position-absolute top-100 start-0 p-3" style="z-index: 1050; display: none; width: 300px; margin-top: 10px; margin-left: -70px;">
-            <div class="bg-white border rounded shadow p-3">
-            <p style="color: #016839; cursor: pointer;" onclick="window.location.href='#';"><strong>Pengaturan</strong></p>
-              <hr style="border: 1px solid #ccc; width: 100%; margin: 20px auto;">
-              <p style="color: #016839; cursor: pointer;" onclick="window.location.href='/kelolaOrganisasi';"><strong>Kelola Organisasi</strong></p>
-              <hr style="border: 1px solid #ccc; width: 100%; margin: 20px auto;">
-              <p style="color: #016839; cursor: pointer;" onclick="window.location.href='/kelolaMerchandise';"><strong>Kelola Merchandise</strong></p>
-              <hr style="border: 1px solid #ccc; width: 100%; margin: 20px auto;">
-              <p style="color: #016839; cursor: pointer;" onclick="window.location.href='/kelolaPegawai';"><strong>Kelola Pegawai</strong></p>
-              <hr style="border: 1px solid #ccc; width: 100%; margin: 20px auto;">
-              <p style="color: #016839; cursor: pointer;" onclick="window.location.href='/kelolaJabatan';"><strong>Kelola Jabatan</strong></p>
-              <div class="d-flex justify-content-end">
-                <button class="btn btn-sm btn-danger" onclick="toggleAdminModal()">Close <i class="bi bi-box-arrow-right"></i></button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </nav>
+@include('navbar')  
+<div class="backgroundHome" style="margin-top: 50px;">
   <div class="container-kelola2" style="flex-direction: column; align-items: stretch;">
     <div>
         <ul class="nav nav-underline custom-tabs" style="margin-top: -30px; margin-left: -20px;">
@@ -232,7 +200,7 @@
                 <a class="nav-link" id="tab-pegawai" onclick="window.location.href='/kelolaPegawai';"><strong>Pegawai</strong></a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" id="tab-jabatan" onclick="window.location.href='/kelolaPenitip';"><strong>Penitip</strong></a>
+                <a class="nav-link" id="tab-jabatan" onclick="window.location.href='/kelolaPenitip';"><strong>Jabatan</strong></a>
             </li>
         </ul>
     </div>
@@ -248,15 +216,15 @@
                 <i class="bi bi-sort-alpha-up" style="font-size: 20px"></i>
             </button>
         </div>
-        <div style="display: flex; align-items: center; gap: 10px; margin-left: auto; margin-top: -20px">
-            <button type="button" class="btn btn-danger" style="width: 100px; height: 40px;"><strong>Hapus</strong></button>
-            <button type="button" class="btn btn-success" style="width: 250px; height: 40px;">
-                <strong><i class="bi bi-plus-square-fill" style="font-size: 20px"></i> Tambah Merchandise</strong>
+        <div style="display: flex; align-items: center; gap: 10px;  margin-top: -20px;">
+            <button type="button" class="btn btn-danger" style="width: 100px; height: 40px; color:white;"><strong>Hapus</strong></button>
+            <button type="button" class="btn btn-success" style="width: 250px; height: 40px; color:white;">
+                <strong><i class="fa-solid fa-plus" style="font-size: 18px;"></i> Tambah Merchandise</strong>
             </button>
         </div>
     </div>
     <div class="container text-center" style="margin-top: -20px;">
-        <div class="row align-items-start">
+        <div class="row align-items-start" style="margin-right: 20px;">
             <div class="col">
                 <input id="selectAllCheckbox" class="form-check-input" style="border: 1px solid; margin-right: 5px;" type="checkbox" aria-label="Checkbox for following text input" onclick="toggleSelectAll()">
                 Pilih Semua
@@ -267,10 +235,10 @@
             <div class="col">
                 <strong>Stock</strong>
             </div>
-            <div class="col">
+            <div class="col" style="margin-right: 35px;">
                 <strong>Poin</strong>
             </div>
-            <div class="col-auto">
+            <div class="col-auto" style="margin-right: 10px;">
                 <strong>Edit</strong>
             </div>
         </div>
@@ -300,7 +268,7 @@
     <div class="container-kolomMerchandise py-2">
         <div class="container" style="font-size: 14px;">
             @foreach ($merchandiseList as $index => $org)
-            <div class="row align-items-start mb-3 border-bottom pb-2" style="margin-left: 20px">
+            <div class="row align-items-centermb-3 border-bottom pb-2" style="margin-left: 20px">
                 <div class="col d-flex align-items-start">
                     <input class="form-check-input" style="border: 1px solid; margin-left: 35px; margin-right: 30px; margin-top: 20px;" type="checkbox">
                     <img src="{{ asset($org['foto']) }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" />
@@ -308,10 +276,10 @@
                 <div class="col d-flex align-items-start">
                     <span class="mt-2">{{ $org['nama'] }}</span>
                 </div>
-                <div class="col d-flex align-items-start">
+                <div class="col d-flex align-items-start" style="margin-left:70px">
                     <span class="mt-2">{{ $org['stock'] }}</span>
                 </div>
-                <div class="col d-flex align-items-start" style="margin-left:120px">
+                <div class="col d-flex align-items-start" >
                     <span class="mt-2">{{ $org['poin'] }}</span>
                 </div>
                 <div class="col-auto d-flex align-items-start justify-content-end ms-auto">
@@ -348,8 +316,8 @@
                                         <input type="email" class="form-control" value="{{ $org['poin'] }}" style="margin-top: 2px">
                                     </div>
                                     <div class="d-flex justify-content-between">
-                                        <button type="button" class="btn btn-danger me-2" style="width: 100px;"><strong>Hapus</strong></button>
-                                        <button type="button" class="btn btn-success fw-bold px-4" style="background-color: #016839;">Simpan</button>
+                                        <button type="button" class="btn btn-danger me-2" style="width: 100px; color:white;"><strong>Hapus</strong></button>
+                                        <button type="button" class="btn btn-success fw-bold px-4" style="background-color: #016839; color:white;">Simpan</button>
                                     </div>
                                 </div>
                             </div>
