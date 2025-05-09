@@ -54,4 +54,14 @@ Route::get('/kelolaMerchandise', function () {
     return view('kelolaMerchandise'); // pastikan ada resources/views/login.blade.php
 });
 
+Route::get('/laporan', function () {
+    return view('laporan');
+})->name('laporan');
 
+Route::get('/request', function () {
+    return view('request');
+})->name('request');
+
+Route::get('/donasi', function () {
+    return view('donasi');
+})->name('donasi');
