@@ -65,3 +65,15 @@ Route::get('/homeAdmin', function () {
 Route::get('/diskusi', function () {
     return view('diskusi'); // pastikan ada resources/views/login.blade.php
 });
+
+Route::get('/laporan', function () {
+    return view('laporan');
+})->name('laporan');
+
+Route::get('/request', function () {
+    return view('request');
+})->name('request');
+
+Route::get('/donasi', function () {
+    return view('donasi');
+})->name('donasi');
