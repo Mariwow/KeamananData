@@ -29,3 +29,15 @@ Route::get('/pesanan', function () {
 Route::get('/', function () {
     return view('home');
 })->name('home');
+
+Route::get('/laporan', function () {
+    return view('laporan');
+})->name('laporan');
+
+Route::get('/request', function () {
+    return view('request');
+})->name('request');
+
+Route::get('/donasi', function () {
+    return view('donasi');
+})->name('donasi');
