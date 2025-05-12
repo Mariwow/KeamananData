@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PembeliController;
 use App\Http\Controllers\PegawaiController;
+use App\Http\Controllers\BarangController;
 
 Route::get('/', function () {
     return view('profilePenitip');
@@ -97,3 +98,25 @@ Route::get('/kelolaPenitip', function () {
 
 Route::post('/pembeli/login', [PembeliController::class, 'login']);
 Route::post('/pegawai/login', [PegawaiController::class, 'login']);
+
+Route::get('/laporan', function () {
+    return view('laporan');
+})->name('laporan');
+
+Route::get('/request', function () {
+    return view('request');
+})->name('request');
+
+Route::get('/donasi', function () {
+    return view('donasi');
+})->name('donasi');
+
+Route::get('/umum', [BarangController::class, 'index'])->name('umum');
+
+Route::get('/about', function () {
+    return view('about');
+})->name('about');
+
+Route::get('/Terms', function () {
+    return view('Terms');
+})->name('Terms');
