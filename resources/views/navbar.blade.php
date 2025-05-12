@@ -112,8 +112,7 @@
       <i class="bi bi-cart-fill me-4" style="font-size: 1.75rem; color: #003c1f;"></i>
       <div class="navbar-profil"id="refoContainer" style="position: relative;">
         <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" />
-        <span class="fw-bold d-none d-sm-inline" id="refoName" style="cursor: pointer;">{{ session('nama_pembeli', 'Refo') }}</span>
-        
+        <span class="fw-bold d-none d-sm-inline" id="refoName" style="cursor: pointer;">{{ session('nama_pembeli', 'Refo') }}</span>  
         <!-- modal -->
         <div id="refoModal">
           <div class="refo-modal-content">

@@ -24,8 +24,14 @@ use App\Http\Controllers\TransaksiPenjualanController;
 
 Route::post('/pembeli/register', [PembeliController::class, 'register']);
 
+Route::post('/pembeli/login', [PembeliController::class, 'login']);
+
+Route::post('/pembeli/register-form', [PembeliController::class, 'registerFromForm']);
+
+Route::post('/penitip/register', [PenitipController::class, 'register']);
 
 Route::post('/pegawai/register', [PegawaiController::class, 'register']);
+
 Route::post('/penitip/login', [PenitipController::class, 'login']);
 
 Route::middleware('auth:sanctum')->group(function () {
@@ -122,4 +128,4 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/transaksi-penjualan/create', [TransaksiPenjualanController::class, 'store']);
     Route::post('/transaksi-penjualan/update/{id}', [TransaksiPenjualanController::class, 'update']);
     Route::delete('/transaksi-penjualan/delete/{id}', [TransaksiPenjualanController::class, 'destroy']);
-});
+});     

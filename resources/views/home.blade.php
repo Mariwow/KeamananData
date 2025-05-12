@@ -59,18 +59,6 @@
       width: 100px;
       align-self: center;
     }
-    .form-control {
-      font-family: 'Lato';
-      width: 100%;
-      height: 40px;
-      margin-top: -10px;
-      margin-bottom: 10px;
-      border-radius: 10px;
-      padding: 0 10px;
-      font-size: 16px;
-      border: 1px solid #113C23;
-      box-sizing: border-box;
-    }
     footer {
       background-color: #1a1a1a;
       color: #fff;
@@ -187,6 +175,9 @@
     }
     .custom-grid .card {
       width: 100%;
+    }
+    main{
+      padding-top: 40px;
     }
   </style>
   <!-- Font Awesome for icons -->

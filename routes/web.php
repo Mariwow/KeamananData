@@ -53,6 +53,14 @@ Route::get('/pesanan', function () {
     return view('pesanan');
 })->name('pesanan');
 
+Route::get('/home', function () {
+    return view('home');
+})->name('home');
+
+Route::get('/homeCs', function () {
+    return view('homeCs');
+})->name('homeCs');
+
 Route::get('/kelolaOrganisasi', function () {
     return view('kelolaOrganisasi'); // pastikan ada resources/views/login.blade.php
 });
@@ -65,11 +73,27 @@ Route::get('/kelolaMerchandise', function () {
     return view('kelolaMerchandise'); // pastikan ada resources/views/login.blade.php
 });
 
+Route::get('/detailBarang', function () {
+    return view('detailBarang'); // pastikan ada resources/views/login.blade.php
+});
+
+Route::get('/homeAdmin', function () {
+    return view('homeAdmin');
+})->name('homeAdmin');
+
+Route::get('/diskusi', function () {
+    return view('diskusi'); // pastikan ada resources/views/login.blade.php
+});
+
+Route::post('/register', function () {
+    return view('register'); // pastikan ada resources/views/login.blade.php
+});
+
+Route::post('/pembeli/register', [PembeliController::class, 'register']);
+
 Route::get('/kelolaPenitip', function () {
     return view('kelolaPenitip'); // pastikan ada resources/views/login.blade.php
 });
 
 Route::post('/pembeli/login', [PembeliController::class, 'login']);
 Route::post('/pegawai/login', [PegawaiController::class, 'login']);
-
-

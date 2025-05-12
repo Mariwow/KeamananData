@@ -66,26 +66,6 @@
       width: 300px;
       height: 400px;
     }
-    .fox-img {
-      height: 300px;
-      width: auto;
-    }
-    .logo {
-      width: 100px;
-      align-self: center;
-    }
-    .form-control {
-      font-family: 'Lato';
-      width: 100%;
-      height: 40px;
-      margin-top: -10px;
-      margin-bottom: 10px;
-      border-radius: 10px;
-      padding: 0 10px;
-      font-size: 16px;
-      border: 1px solid #113C23;
-      box-sizing: border-box;
-    }
     footer {
       background-color: #1a1a1a;
       color: #fff;
@@ -127,6 +107,9 @@
       line-height: 1.5;
       border-radius: 0.375rem;
     }
+    main{
+        margin-top: 40px;
+    }
   </style>
   <!-- Font Awesome for icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -134,7 +117,7 @@
 <body>
 @include('navbar')
 <div class="backgroundHome" style="margin-top: 50px;">
-  <div style="display: flex; gap: 20px;">
+<div style="display: flex; gap: 20px;">
     <div class="container-poin" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; height: 200px; border: 1px solid #ccc; padding: 10px; box-sizing: border-box;">
       <p style="font-size: 18px; margin: 0;"><strong>Poin Pembeli</strong></p>
       <p style="font-size: 18px; color: #016839; margin: 4px 0;"><strong>{{ session('poin_pembeli', '0') }}</strong></p>
@@ -152,7 +135,7 @@
           <a class="nav-link" style="color: #016839;" href="{{ route('pesanan') }}"><strong>Pesanan</strong></a>
         </li>
       </ul>
-      <hr style="border: 2px solid #; width: 100%; margin-top: 10px;">
+      <hr style="border: 2px solid; width: 100%; margin-top: 10px;">
       <div style="flex: 1; display: flex; flex-direction: row; gap: 20px; margin-top: -20px;">
         <div class="container-2" style="border: 1px solid #ccc; position: relative;">
           <img src="{{ asset('images/fotoprofil.png') }}" alt="" class="d-block" style="width: 100%; margin-top: -120px;" />

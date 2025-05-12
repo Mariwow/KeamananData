@@ -15,8 +15,8 @@ class Pembeli extends Model
 
     protected $table = 'pembeli';
     protected $primaryKey = 'id_pembeli';
-    public $incrementing = false;
-    protected $keyType = 'string';
+    public $incrementing = true;
+    protected $keyType = 'int';
     public $timestamps = false;
 
     protected $fillable = [
@@ -27,4 +27,10 @@ class Pembeli extends Model
         'telp_pembeli',
         'poin_pembeli',
     ];
+    public function alamats()
+{
+    return $this->hasMany(Alamat::class, 'id_pembeli');
 }
+}
+
+
