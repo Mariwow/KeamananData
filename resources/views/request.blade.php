@@ -78,7 +78,6 @@
         align-self: center;
     }
     .form-control {
-        font-family: 'Lato';
         width: 100%;
         height: 40px;
         margin-top: -10px;
@@ -100,6 +99,20 @@
         border: 1.5px solid #898989;
         box-sizing: border-box;
     }
+
+    .form-control3 {
+        width: 77%;
+        height: 30px;
+        padding: 0 10px;
+        font-size: 16px;
+        border-radius: 1px;
+        border: 1px solid #113C23;
+        box-sizing: border-box;
+        margin: 10px 3px 10px 3px;
+        text-align: center;
+        font-weight: bold;
+    }
+
     footer {
         background-color: #1a1a1a;
         color: #fff;
@@ -164,6 +177,25 @@
     .modal-content {
         border-radius: 20px;
         border: none;
+    }
+
+    .form-controlReq {
+      font-family: sans-serif;
+      width: 100%;
+      max-width: 1000px;
+      height: 40px;
+      border-radius: 5px;
+      padding-left: 10px;
+      font-size: 16px;
+      border: 1.5px solid #898989;
+      box-sizing: border-box;
+      padding-left: 45px;
+    }
+    .input-textReq{
+      padding: 0px;
+      width: 100%;
+      align-items: center;
+      display:flex;
     }
 
     </style>
@@ -237,6 +269,24 @@
                                 'tanggal' => '20/12/2004',
                                 'foto' => 'images/fotoprofil.png'
                             ],
+                            [
+                                'nama' => 'Palang ABC',
+                                'request' => 'lemari, kulkas, baju, bekas, absba, asjbajbsjbas, asbjabs, ajsbja, , asubs',
+                                'tanggal' => '20/12/2004',
+                                'foto' => 'images/fotoprofil.png'
+                            ],
+                            [
+                                'nama' => 'Palang ABC',
+                                'request' => 'lemari, kulkas, baju, bekas, absba, asjbajbsjbas, asbjabs, ajsbja, , asubs',
+                                'tanggal' => '20/12/2004',
+                                'foto' => 'images/fotoprofil.png'
+                            ],
+                            [
+                                'nama' => 'Palang ABC',
+                                'request' => 'lemari, kul',
+                                'tanggal' => '20/12/2004',
+                                'foto' => 'images/fotoprofil.png'
+                            ],
                         ];
                     @endphp
 
@@ -246,14 +296,13 @@
                                 <!-- Left: Logo + Org Name -->
                                 <div class="d-flex align-items-center" style="min-width: 400px;">
                                     <img src="{{ $req['foto'] }}" alt="profile" class="rounded-circle px-3" style="height: 55px; min-width: px;" />
-                                    <div class="fw-bold px-3">{{ $req['nama'] }}</div>
+                                    <div class="fw-bold px-3"><strong></strong> {{ $req['nama'] }}</div>
                                 </div>
 
                                 <!-- Middle: Request -->
                                 <div class="text-center" style="min-width: 240px; max-width: 240px; word-break: break-word; overflow-wrap: break-word; white-space: normal;">
                                     {{ $req['request'] }}
                                 </div>
-
 
                                 <!-- Middle Right: Date -->
                                 <div class="text-center" style="min-width: 500px;">
@@ -263,34 +312,132 @@
                                 <!-- Right: Buttons -->
                                 <div class="d-flex gap-2">
                                     <button class="btn btn-danger" style="width:120px; height:50px;">Hapus</button>
-                                    <button class="btn btn-success" style="width:200px; background-color:#016839;" data-bs-toggle="modal" data-bs-target="#donasiModal">
+                                    <button class="btn btn-success" style="width:200px; background-color:#016839;" data-bs-toggle="modal" data-bs-target="#editRequest{{ $index }}">
                                         <span class="px-1 rounded">Donasi</span>kan
                                     </button>
                                 </div>
-                        </div>
-                        
-                    @endforeach
+                            </div>
+                            <div class="modal fade" id="editRequest{{ $index }}" tabindex="-1" aria-labelledby="editRequest{{ $index }}Label" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered" style="max-width: 800px;">
+                                    <div class="modal-content rounded-4 p-4">
+                                        <div class="modal-body">
+                                            <div style="display: flex; gap: 20px;">
+                                                <div style="border: 1px solid #ccc; width: 300px; text-align: center; border-radius: 10px;">
+                                                    <img src="{{ asset('images/fotoprofil.png') }}" alt="Foto Profil" style="width: 250px; height: auto; margin: 20px auto 10px;" />
+                                                    <input type="text" class="form-control3" value="{{ $req['nama'] }}" readonly>
+                                                </div>
+                                                <div style="flex: 1;">
+                                                    <div class="mb-2">
+                                                        <label class="form-label"><strong>Request</strong></label>
+                                                        <input type="text" class="form-control" value="{{ $req['request'] }}">
+                                                    </div>
+                                                    <div style="max-height: 260px; overflow-y: auto; border: 1px solid #ccc; border-radius: 10px; padding: 10px;">
+                                                        @foreach ($requestList as $item)
+                                                            <div style="display: flex; align-items: center; padding: 10px; border: 1px solid #ddd; border-radius: 10px; margin-bottom: 10px;">
+                                                                <img src="{{ asset($item['foto']) }}" alt="foto" style="width: 60px; height: 60px; object-fit: cover; border-radius: 5px; margin-right: 15px;">
+                                                                <div>
+                                                                    <strong style="font-size: 16px;">{{ $item['nama'] }}</strong><br>
+                                                                    <span style="color: gray;">{{ $item['tanggal'] }}</span>
+                                                                </div>
+                                                            </div>
+                                                        @endforeach
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <!-- Modal -->
+                                            <div class="my-2"><strong>Barang Donasi</strong></div>
+
+                                            <div style="align-items: center; justify-content: space-between; display: flex; max-width: 800px;">
+                                                <form class="input-textReq" role="search">
+                                                    <i class="bi bi-search position-absolute" style="margin-left: 15px; color:#898989;"></i>
+                                                    <input class="form-controlReq"  placeholder="Apa yang kau mau..." aria-label="Search">
+                                                </form>
+                                            </div>
+
+                                            <div class="row mb-4">
+                                                <div class="col-md-6">
+                                                    <label class="form-label"><strong>Tanggal Diterima</strong></label>
+                                                    <input type="date" class="form-control" style="border-radius: 10px;">
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label"><strong>Nama Penerima</strong></label>
+                                                    <input type="text" class="form-control" style="border-radius: 10px;">
+                                                </div>
+                                            </div>
+
+                                            <div class="d-flex justify-content-end">
+                                                <button type="button" class="btn btn-outline-success me-2" data-bs-dismiss="modal" style="font-weight: bold;">BATAL</button>
+                                                <button class="btn btn-success" style="width:200px; background-color:#016839;">
+                                                    <span class="px-1 rounded"><strong>Donasikan</strong> 
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
                     </div>
                 </div>
             </div>
         </div>
         <!-- Footer -->
-        <footer>
-            <div class="footer-container">
-                <div>
-                    <p>&copy; 2025 MyWebsite. All rights reserved.</p>
+        <footer class="pt-4 px-5">
+            <div class="row">
+                <div class="col-4 col-md">
+                    <h5 class="bold mb-4 mt-4">Reusemart</h5>
+                    <ul class="list-unstyled text-small">
+                        <li>
+                            <p class="m-0 mb-3 bold" style="color: #016839;">Contact us</p>
+                        </li>
+                        <li>
+                            <p class="m-0 mb-2"> reusemart@gmail.com</p>
+                        </li>
+                        <li>
+                            <p class="m-0 mb-2">+62-2345-6789</p>
+                        </li>
+                        <li>
+                            <p class="m-0 mb-2" style="width: 16rem;">Jalan Tambakbayan No.88, Babarsari, Depok,
+                                Sleman</p>
+                        </li>
+                    </ul>
                 </div>
-                <div class="footer-links">
-                    <a href="#">Home</a>
-                    <a href="#">About</a>
-                    <a href="#">Services</a>
-                    <a href="#">Contact</a>
+                <div class="col-4 col-md">
+                    <ul class="ms-5 list-unstyled text-small">
+                        <li><a href="{{ url('about') }}" class="text-decoration-none">
+                                <p class="bold mb-0" style="color:rgb(255, 255, 255); margin-top: 70px;">About</p>
+                            </a></li>
+                        <li><a href="{{ url('Terms') }}" class="text-decoration-none">
+                                <p class="bold mt-2" style="color:rgb(255, 255, 255);">Terms & Condition</p>
+                            </a></li>
+                        <li>
+                            <p class="bold mt-4" style="color:rgb(255, 255, 255);">Follow Us</p>
+                        </li>
+                        <li>
+                            <ul class="list-unstyled d-flex">
+                                <li><a class="link-light" href="https://facebook.com"><i
+                                            class="fa-brands fa-square-facebook fa-2x"></i></a></li>
+                                <li class="ms-3"><a class="link-light" href="https://instagram.com"><i
+                                            class="fa-brands fa-square-instagram fa-2x"></i></a></li>
+                                <li class="ms-3"><a class="link-light" href="https://x.com"><i
+                                            class="fa-brands fa-square-x-twitter fa-2x"></i></a></li>
+                                <li class="ms-3"><a class="link-light" href="https://linkedin.com"><i
+                                            class="fa-brands fa-linkedin fa-2x"></i></a></li>
+                            </ul>
+                        </li>
+                    </ul>
                 </div>
-                <div class="footer-social">
-                    <a href="#"><i class="fab fa-facebook-f"></i></a>
-                    <a href="#"><i class="fab fa-twitter"></i></a>
-                    <a href="#"><i class="fab fa-instagram"></i></a>
+
+                <div class="col-md-4">
+                    <h5 class="mt-5 text-center text-white bold">Get In Touch</h5>
+                    <h2 class="text-center text-white bold">Join Our Newsletter</p>
+                        <form class="d-flex mt-5">
+                            <input type="email" class="form-control" placeholder="Your email">
+                            <button type="submit" class="btn btn-dark ms-4 rounded-pill">Subscribe</button>
+                        </form>
                 </div>
+            </div>
+            <div class="text-center mt-5">
+                <p class="text-white pb-3 m-0"> Reusemart Copyright © 2025. All rights reserved.</p>
             </div>
         </footer>
         <!-- Script Bootstrap -->
@@ -307,57 +454,5 @@
             });
         </script>
     </div>
-    <!-- Donasi Modal -->
-    <div class="modal fade" id="donasiModal" tabindex="-1" aria-labelledby="donasiModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-centered">
-            <div class="modal-content p-4 rounded-4">
-            <div class="d-flex gap-4">
-                <!-- Left Side: Profile and Request Info -->
-                <div class="text-center">
-                <img src="https://cdn-icons-png.flaticon.com/512/620/620851.png" alt="Fox" class="rounded-circle mb-2" width="120">
-                <h5 class="fw-bold">Palang Merah Indonesia</h5>
-                <div class="text-start mt-3">
-                    <label class="fw-bold">Request</label>
-                    <input type="text" class="form-control mb-3" value="Kursi Kayu" disabled>
-                    <label class="fw-bold">Riwayat</label>
-                    <div class="border p-2 rounded" style="height: 150px; overflow-y: auto;">
-                    <!-- Dummy Riwayat List -->
-                    <div class="d-flex align-items-center gap-2 border rounded p-2 mb-2">
-                        <img src="https://cdn-icons-png.flaticon.com/512/2747/2747583.png" width="30">
-                        <div>
-                        <div class="fw-bold">Kursi Jati</div>
-                        <small>2025-04-05</small>
-                        </div>
-                    </div>
-                    <!-- Repeat this div if needed -->
-                    </div>
-                </div>
-                </div>
-
-                <!-- Right Side: Donation Form -->
-                <div class="w-100 ps-4">
-                <label class="fw-bold">Barang Donasi</label>
-                <input type="text" class="form-control mb-3" placeholder="Barang yang didonasikan">
-
-                <div class="row mb-3">
-                    <div class="col">
-                    <label class="fw-bold">Tanggal Diterima</label>
-                    <input type="date" class="form-control">
-                    </div>
-                    <div class="col">
-                    <label class="fw-bold">Nama Penerima</label>
-                    <input type="text" class="form-control">
-                    </div>
-                </div>
-
-                <div class="text-end mt-4">
-                    <button class="btn btn-outline-secondary me-2" data-bs-dismiss="modal">Batal</button>
-                    <button class="btn btn-success px-4">Donasikan</button>
-                </div>
-                </div>
-            </div>
-            </div>
-        </div>
-    </div>
-
 </body>
+</html>

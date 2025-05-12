@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\BarangController;
 
 Route::get('/', function () {
     return view('profilePenitip');
@@ -38,7 +39,7 @@ Route::get('/pesanan', function () {
     return view('pesanan');
 })->name('pesanan');
 
-Route::get('/', function () {
+Route::get('/home', function () {
     return view('home');
 })->name('home');
 
@@ -77,3 +78,13 @@ Route::get('/request', function () {
 Route::get('/donasi', function () {
     return view('donasi');
 })->name('donasi');
+
+Route::get('/umum', [BarangController::class, 'index'])->name('umum');
+
+Route::get('/about', function () {
+    return view('about');
+})->name('about');
+
+Route::get('/Terms', function () {
+    return view('Terms');
+})->name('Terms');
