@@ -285,7 +285,6 @@
                         </li>
                     </ul>
                 </div>
-
                 <div class="col-md-4">
                     <h5 class="mt-5 text-center text-white bold">Get In Touch</h5>
                     <h2 class="text-center text-white bold">Join Our Newsletter</p>

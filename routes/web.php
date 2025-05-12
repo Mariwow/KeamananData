@@ -120,3 +120,16 @@ Route::get('/about', function () {
 Route::get('/Terms', function () {
     return view('Terms');
 })->name('Terms');
+
+Route::get('/homeOrganisasi', function () {
+    return view('homeOrganisasi');
+})->name('homeOrganisasi');
+
+Route::get('/requestDonasi', function () {
+    return view('requestDonasi');
+})->name('requestDonasi');
+
+Route::get('/homeOwner', function () {
+    return view('homeOwner');
+})->name('homeOwner');
+

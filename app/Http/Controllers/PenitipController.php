@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Penitip;
 use Auth;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+// use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
 class PenitipController extends Controller
@@ -44,22 +44,22 @@ class PenitipController extends Controller
         ], 201);
     }
 
-    public function logoout(Request $request)
-        $penitip = Penitip::create([
-            'nama_penitip' => $request->nama_penitip,
-            'email_penitip' => $request->email_penitip,
-            'password_penitip' => Hash::make($request->password_penitip),
-            'telp_penitip' => $request->telp_penitip,
-            'rating_penitip' => $request->rating_penitip,
-            'poin_penitip' => $request->poin_penitip,
-            'badge_penitip' => $request->badge_penitip,
-        ]);
+    // public function logoout(Request $request)
+    //     $penitip = Penitip::create([
+    //         'nama_penitip' => $request->nama_penitip,
+    //         'email_penitip' => $request->email_penitip,
+    //         'password_penitip' => Hash::make($request->password_penitip),
+    //         'telp_penitip' => $request->telp_penitip,
+    //         'rating_penitip' => $request->rating_penitip,
+    //         'poin_penitip' => $request->poin_penitip,
+    //         'badge_penitip' => $request->badge_penitip,
+    //     ]);
 
-        return response()->json([
-            'penitip' => $penitip,
-            'message' => 'Penitip registered successfully'
-        ], 201);
-    }
+    //     return response()->json([
+    //         'penitip' => $penitip,
+    //         'message' => 'Penitip registered successfully'
+    //     ], 201);
+    // }
 
     public function login(Request $request)
     {
@@ -91,11 +91,11 @@ class PenitipController extends Controller
         return request()->json(['message' => 'Not Logged in'], 401);
     }
 
-    public function index()
-    {
-        $penitip = Penitip::all();
-        return response()->json($penitip);
-    }
+    // public function index()
+    // {
+    //     $penitip = Penitip::all();
+    //     return response()->json($penitip);
+    // }
 
     // public function store(Request $request)
     // {
@@ -153,4 +153,5 @@ class PenitipController extends Controller
 
     //     return response()->json(['message' => 'Penitip deleted successfully']);
     // }
+    }
 }
