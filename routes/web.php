@@ -1,6 +1,8 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\PembeliController;
+use App\Http\Controllers\PegawaiController;
 
 Route::get('/', function () {
     return view('profilePenitip');
@@ -9,6 +11,19 @@ Route::get('/', function () {
 Route::get('/login', function () {
     return view('login');
 });
+
+Route::get('/homeAdmin', function () {
+    return view('homeAdmin');
+})->name('homeAdmin');
+
+Route::get('/homeCs', function () {
+    return view('homeCs');
+})->name('homeCs');
+
+Route::get('/home', function () {
+    return view('home');
+})->name('home');
+
 
 Route::get('/register', function () {
     return view('register'); // pastikan ada resources/views/login.blade.php
@@ -38,10 +53,6 @@ Route::get('/pesanan', function () {
     return view('pesanan');
 })->name('pesanan');
 
-Route::get('/', function () {
-    return view('home');
-})->name('home');
-
 Route::get('/kelolaOrganisasi', function () {
     return view('kelolaOrganisasi'); // pastikan ada resources/views/login.blade.php
 });
@@ -53,5 +64,12 @@ Route::get('/kelolaPegawai', function () {
 Route::get('/kelolaMerchandise', function () {
     return view('kelolaMerchandise'); // pastikan ada resources/views/login.blade.php
 });
+
+Route::get('/kelolaPenitip', function () {
+    return view('kelolaPenitip'); // pastikan ada resources/views/login.blade.php
+});
+
+Route::post('/pembeli/login', [PembeliController::class, 'login']);
+Route::post('/pegawai/login', [PegawaiController::class, 'login']);
 
 

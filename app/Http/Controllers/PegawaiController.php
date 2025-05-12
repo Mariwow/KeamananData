@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Pegawai;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 class PegawaiController extends Controller
 {
@@ -14,22 +16,81 @@ class PegawaiController extends Controller
         return response()->json($pegawai);
     }
 
-    // Store a newly created resource in storage
-    public function store(Request $request)
+    public function register(Request $request)
     {
         $validated = $request->validate([
             'id_pegawai' => 'required|unique:pegawai,id_pegawai',
-            'id_jabatan' => 'required|exists:jabatan,id_jabatan',
+            'id_jabatan' => 'required|exists:jabatan,id_jabatan', // Menyesuaikan dengan relasi jabatan
             'nama_pegawai' => 'required|string|max:255',
             'email_pegawai' => 'required|email|max:255',
             'password_pegawai' => 'required|string|min:6',
             'telp_pegawai' => 'required|string|max:20',
         ]);
 
-        $pegawai = Pegawai::create($validated);
+        $pegawai = Pegawai::create([
+            'id_pegawai' => $request->id_pegawai,
+            'id_jabatan' => $request->id_jabatan,
+            'nama_pegawai' => $request->nama_pegawai,
+            'email_pegawai' => $request->email_pegawai,
+            'password_pegawai' => Hash::make($request->password_pegawai),
+            'telp_pegawai' => $request->telp_pegawai,
+        ]);
 
-        return response()->json($pegawai, 201);
+        return response()->json([
+            'pegawai' => $pegawai,
+            'message' => 'Pegawai registered successfully'
+        ], 201);
     }
+
+    public function login(Request $request)
+{
+    $validated = $request->validate([
+        'email_pegawai' => 'required|email',
+        'password_pegawai' => 'required',
+    ]);
+
+    $pegawai = Pegawai::where('email_pegawai', $request->email_pegawai)->first();
+
+    if (!$pegawai || !Hash::check($request->password_pegawai, $pegawai->password_pegawai)) {
+        return back()->withErrors(['email_pegawai' => 'Email atau password salah'])->withInput();
+    }
+
+    // Simpan data pegawai ke session
+    session([
+        'id_pegawai' => $pegawai->id_pegawai,
+        'id_jabatan' => $pegawai->id_jabatan,
+        'nama_pegawai' => $pegawai->nama_pegawai,
+        'email_pegawai' => $pegawai->email_pegawai,
+        'telp_pegawai' => $pegawai->telp_pegawai,
+    ]);
+
+    // Cek jabatan dan arahkan ke halaman yang sesuai
+    if ($pegawai->id_jabatan === '3') {
+        return redirect('/homeAdmin');
+    } elseif ($pegawai->id_jabatan === '2') {
+        return redirect('/homeCs');
+    } else {
+        return redirect('/home'); // Default redirect jika jabatan lainnya
+    }
+}
+
+
+    // // Store a newly created resource in storage
+    // public function store(Request $request)
+    // {
+    //     $validated = $request->validate([
+    //         'id_pegawai' => 'required|unique:pegawai,id_pegawai',
+    //         'id_jabatan' => 'required|exists:jabatan,id_jabatan',
+    //         'nama_pegawai' => 'required|string|max:255',
+    //         'email_pegawai' => 'required|email|max:255',
+    //         'password_pegawai' => 'required|string|min:6',
+    //         'telp_pegawai' => 'required|string|max:20',
+    //     ]);
+
+    //     $pegawai = Pegawai::create($validated);
+
+    //     return response()->json($pegawai, 201);
+    // }
 
     // Display the specified resource
     public function show($id)

@@ -26,5 +26,6 @@ class Penitip extends Model
         'rating_penitip',
         'poin_penitip',
         'badge_penitip',
+        'foto_ktp'
     ];
 }

@@ -37,22 +37,27 @@ class PembeliController extends Controller
     public function login(Request $request)
     {
         $validated = $request->validate([
-            'email_pembeli' => 'required|string|email_pembeli',
-            'password_pembeli' => 'required|string',
+            'email_pembeli' => 'required|email',
+            'password_pembeli' => 'required',
         ]);
 
         $pembeli = Pembeli::where('email_pembeli', $request->email_pembeli)->first();
 
         if (!$pembeli || !Hash::check($request->password_pembeli, $pembeli->password_pembeli)) {
-            return response()->json(['message' => 'Invalid credentials'], 401);
+            return back()->withErrors(['email_pembeli' => 'Email atau password salah'])->withInput();
         }
 
-        $token = $pembeli->createToken('Personal Access Token')->plainTextToken;
-
-        return response()->json([
-            'detail' => $pembeli,
-            'token' => $token
+        // Simpan data pembeli ke session
+        session([
+            'nama_pembeli' => $pembeli->nama_pembeli,
+            'email_pembeli' => $pembeli->email_pembeli,
+            'password_pembeli' => $pembeli->password_pembeli,
+            'telp_pembeli' => $pembeli->telp_pembeli,
+            'poin_pembeli' => $pembeli->poin_pembeli,
         ]);
+
+        // Redirect ke halaman home
+        return redirect('/home');
     }
 
     // Display the specified resource

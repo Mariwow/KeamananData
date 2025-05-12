@@ -16,7 +16,7 @@
     }
     .backgroundHome {
       min-height: 100vh;
-      background: #EFEFEF; /* perbaikan warna */
+      background:rgb(255, 255, 255); /* perbaikan warna */
       display: flex;
       flex-direction: column;
     }
@@ -30,7 +30,7 @@
       margin: 0 auto;
     }
     .container-poin {
-      background: FFFFFF;
+      background: #FFFFFF;
       border-radius: 20px;
       padding: 40px;
       box-shadow: 0 10px 20px rgba(0,0,0,0.1);
@@ -42,7 +42,7 @@
       height:200px;
     }
     .container-profile {
-      background: FFFFFF;
+      background: #FFFFFF;
       border-radius: 20px;
       padding: 40px;
       box-shadow: 0 10px 20px rgba(0,0,0,0.1);
@@ -132,29 +132,12 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
-<div class="backgroundHome">
-  <nav class="navbar navbar-light" style="background-color: #ffffff; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
-    <div class="container-fluid d-flex align-items-center justify-content-between px-3 px-md-5 py-2">
-        <div class="d-flex align-items-center" style="margin-left: 100px;">
-          <img src="{{ asset('images/logo.png') }}" alt="logo" class="logo" style="height: 40px;" />
-        </div>
-        <form class="d-flex align-items-center" role="search">
-          <input class="form-control me-2 custom-search-input" type="search" placeholder="Search" aria-label="Search">
-          <button class="btn btn-outline-success custom-search-button" type="submit">Search</button>
-        </form>
-        <div class="d-flex align-items-center" style="margin-right: 100px;">
-          <i class="bi bi-cart-fill me-4" style="font-size: 1.75rem; color: #003c1f;"></i>
-        <div class="d-flex align-items-center gap-2" id="refoContainer" style="position: relative;">
-          <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" />
-          <span class="fw-bold d-none d-sm-inline" id="refoName" style="cursor: pointer;">Refo</span>
-        </div>
-      </div>
-    </div>
-  </nav>
+@include('navbar')
+<div class="backgroundHome" style="margin-top: 50px;">
   <div style="display: flex; gap: 20px;">
     <div class="container-poin" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; height: 200px; border: 1px solid #ccc; padding: 10px; box-sizing: border-box;">
       <p style="font-size: 18px; margin: 0;"><strong>Poin Pembeli</strong></p>
-      <p style="font-size: 18px; color: #016839; margin: 4px 0;"><strong>2000</strong></p>
+      <p style="font-size: 18px; color: #016839; margin: 4px 0;"><strong>{{ session('poin_pembeli', '0') }}</strong></p>
       <p style="font-size: 10px; text-align: center; margin: 0;"><strong>Unduh aplikasi untuk menukarkan poin dengan merchandise menarik!</strong></p>
     </div>
     <div class="container-profile" style=" justify-content: center; align-items: center; display: flex; flex-direction: column; gap: 6px; padding: 10px; box-sizing: border-box; margin-left: 20px; align-items: flex-start;">
@@ -185,7 +168,7 @@
         <div style="display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 20px; margin-top: 20px; text-align: center; margin-left: 150px;">
           <div style="display: flex; flex-direction: row; justify-content: space-between; align-items: center; width: 500px; padding: 0 20px;">
             <p><strong>Nama</strong></p>
-            <p style="flex-grow: 1; text-align: center;">Refo</p>
+            <p style="flex-grow: 1; text-align: center;">{{ session('nama_pembeli', 'Refo') }}</p>
             <button class="btn w-25" style="background-color: #016839; color: white; font-weight: bold; border-radius: 10px;" data-bs-toggle="modal" data-bs-target="#ubahNama">
               <i class="bi bi-pencil-fill me-2"></i>Ubah
             </button>
@@ -210,7 +193,7 @@
           </div>
           <div style="display: flex; flex-direction: row; justify-content: space-between; align-items: center; width: 500px; padding: 0 20px;">
             <p><strong>Email</strong></p>
-            <p style="flex-grow: 1; text-align: center;">refo@gmail.com</p>
+            <p style="flex-grow: 1; text-align: center;">{{ session('email_pembeli', 'Refo') }}</p>
             <button class="btn w-25" style="background-color: #016839; color: white; font-weight: bold; border-radius: 10px;" data-bs-toggle="modal" data-bs-target="#ubahEmail">
               <i class="bi bi-pencil-fill me-2"></i>Ubah
             </button>
@@ -235,7 +218,7 @@
           </div>
           <div style="display: flex; flex-direction: row; justify-content: space-between; align-items: center; width: 500px; padding: 0 20px;">
             <p><strong>Nomor HP</strong></p>
-            <p style="flex-grow: 1; text-align: center;">085471256394</p>
+            <p style="flex-grow: 1; text-align: center;">{{ session('telp_pembeli', 'Refo') }}</p>
             <button class="btn w-25" style="background-color: #016839; color: white; font-weight: bold; border-radius: 10px;" data-bs-toggle="modal" data-bs-target="#ubahNoHp">
               <i class="bi bi-pencil-fill me-2"></i>Ubah
             </button>

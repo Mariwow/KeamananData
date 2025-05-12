@@ -23,9 +23,9 @@ use App\Http\Controllers\TransaksiPenitipanController;
 use App\Http\Controllers\TransaksiPenjualanController;
 
 Route::post('/pembeli/register', [PembeliController::class, 'register']);
-Route::post('/pembeli/login', [PembeliController::class, 'login']);
 
-Route::post('/penitip/register', [PenitipController::class, 'register']);
+
+Route::post('/pegawai/register', [PegawaiController::class, 'register']);
 Route::post('/penitip/login', [PenitipController::class, 'login']);
 
 Route::middleware('auth:sanctum')->group(function () {
