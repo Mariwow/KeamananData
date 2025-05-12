@@ -1,6 +1,8 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\PembeliController;
+use App\Http\Controllers\PegawaiController;
 use App\Http\Controllers\BarangController;
 
 Route::get('/', function () {
@@ -10,6 +12,19 @@ Route::get('/', function () {
 Route::get('/login', function () {
     return view('login');
 });
+
+Route::get('/homeAdmin', function () {
+    return view('homeAdmin');
+})->name('homeAdmin');
+
+Route::get('/homeCs', function () {
+    return view('homeCs');
+})->name('homeCs');
+
+Route::get('/home', function () {
+    return view('home');
+})->name('home');
+
 
 Route::get('/register', function () {
     return view('register'); // pastikan ada resources/views/login.blade.php
@@ -43,6 +58,10 @@ Route::get('/home', function () {
     return view('home');
 })->name('home');
 
+Route::get('/homeCs', function () {
+    return view('homeCs');
+})->name('homeCs');
+
 Route::get('/kelolaOrganisasi', function () {
     return view('kelolaOrganisasi'); // pastikan ada resources/views/login.blade.php
 });
@@ -60,12 +79,25 @@ Route::get('/detailBarang', function () {
 });
 
 Route::get('/homeAdmin', function () {
-    return view('homeAdmin'); // pastikan ada resources/views/login.blade.php
-});
+    return view('homeAdmin');
+})->name('homeAdmin');
 
 Route::get('/diskusi', function () {
     return view('diskusi'); // pastikan ada resources/views/login.blade.php
 });
+
+Route::post('/register', function () {
+    return view('register'); // pastikan ada resources/views/login.blade.php
+});
+
+Route::post('/pembeli/register', [PembeliController::class, 'register']);
+
+Route::get('/kelolaPenitip', function () {
+    return view('kelolaPenitip'); // pastikan ada resources/views/login.blade.php
+});
+
+Route::post('/pembeli/login', [PembeliController::class, 'login']);
+Route::post('/pegawai/login', [PegawaiController::class, 'login']);
 
 Route::get('/laporan', function () {
     return view('laporan');

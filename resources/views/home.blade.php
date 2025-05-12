@@ -185,11 +185,7 @@
 </head>
 <body>
   @include('navbar')
-  <main>
-
-  </main>
-<div class="backgroundHome">
-  
+<div class="backgroundHome" style="margin-top: 50px;">
   <div id="carouselExampleIndicators" class="carousel slide">
     <div class="carousel-indicators">
       <button type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide-to="0" class="active" aria-current="true" aria-label="Slide 1"></button>

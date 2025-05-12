@@ -214,19 +214,20 @@
             <p style="font-size: 10px; text-align: center; margin: 0;"><strong>Ayo tingkatkan lagi penjualanmu !</strong></p>
         </div>
     </div>
-    <div class="container-profile" style=" justify-content: center; align-items: center; display: flex; flex-direction: column; gap: 6px; padding: 10px; box-sizing: border-box; margin-left: 20px; align-items: flex-start;">
-      <ul class="nav nav-underline" style="margin-left: 50px; display: flex; gap: 30px;">
-        <li class="nav-item">
-          <a class="nav-link active" style="color: #016839;" aria-current="page" href="#"><strong>Profile</strong></a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" style="color: #016839;" href="{{ route('daftarBarang') }}"><strong>Daftar Barang</strong></a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" style="color: #016839;" href="{{ route('penjualan') }}"><strong>Penjualan</strong></a>
-        </li>
-      </ul>
-      <hr style="border: 2px solid #; width: 100%; margin-top: 10px;">
+    <div class="container-profile"style="flex-direction: column; align-items: stretch;">
+      <div>
+          <ul class="nav nav-underline custom-tabs" style="margin-top: -30px; margin-left: -20px;">
+              <li class="nav-item" style="margin-right: 20px;">
+                  <a class="nav-link" id="tab-profilePenitip" onclick="window.location.href='/profilePenitip';"><strong>Profile</strong></a>
+              </li>
+              <li class="nav-item" style="margin-right: 20px;">
+                  <a class="nav-link" id="tab-daftarBarang" onclick="window.location.href='/daftarBarang';"><strong>Daftar Barang</strong></a>
+              </li>
+              <li class="nav-item" style="margin-right: 20px;">
+                  <a class="nav-link" id="tab-penjualan" onclick="window.location.href='/penjualan';"><strong>Penjualan</strong></a>
+              </li>
+          </ul>
+      </div>
       <div style="flex: 1; display: flex; flex-direction: row; gap: 20px; margin-top: -20px;">
           <div class="container-2" style="border: 1px solid #ccc; position: relative;">
             <img src="{{ asset('images/fotoprofil.png') }}" alt="" class="d-block" style="width: 100%; margin-top: -120px;" />

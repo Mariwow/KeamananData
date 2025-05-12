@@ -108,23 +108,26 @@
         <div class="container2">
           <img src="{{ asset('images/logo.png') }}" alt="logo" class="logo"/>
           <p style="font-weight: bold; font-family: 'Lato'; font-size: 20px; margin-top: 5px; color: #016839;">LOGIN</p>
-          <input type="email" class="form-control" id="email" placeholder="Masukkan  Email Anda">
-          <input type="password" class="form-control" id="password" placeholder="Masukkan Password Anda">
-          <div style="align-self: flex-start; margin-top: -5px; margin-bottom: 10px;">
-            <button onclick="window.location.href='#';"
-              style="background: none; border: none; padding: 0; font-weight: bold; font-family: 'Lato'; font-size: 14px; color: #016839; text-decoration: underline; cursor: pointer;">
-              Lupa Password?
-            </button>
-          </div>
-          <div style="display: grid; gap: 10px;">
-            <button type="button" style="width: 300px; height: 30px; background-color: #016839; color: white; font-size: 16px; font-weight: bold; border: none; border-radius: 10px; cursor: pointer;">
-              Login
-            </button>
-          </div>
-          <button onclick="window.location.href='/register';" style="background: none; border: none; padding: 0; font-weight: bold; font-family: 'Lato'; font-size: 14px; color: black; cursor: pointer;">
-            Tidak Memiliki Akun? 
-            <span style="color: #016839; text-decoration: underline; cursor: pointer;" onclick="window.location.href='#';">Daftar</span>
-          </button>
+          <form method="POST" action="/pembeli/login">
+            @csrf
+            <input type="email" class="form-control" id="email" name="email_pembeli" placeholder="Masukkan Email Anda" required>
+            <input type="password" class="form-control" id="password" name="password_pembeli" placeholder="Masukkan Password Anda" required>
+
+            <div style="align-self: flex-start; margin-top: -5px; margin-bottom: 10px;">
+              <a href="/lupa-password" style="font-weight: bold; font-family: 'Lato'; font-size: 14px; color: #016839; text-decoration: underline;">Lupa Password?</a>
+            </div>
+
+            <div style="display: grid; gap: 10px;">
+              <button type="submit" style="width: 300px; height: 30px; background-color: #016839; color: white; font-size: 16px; font-weight: bold; border: none; border-radius: 10px; cursor: pointer;">
+                Login
+              </button>
+            </div>
+
+            <a href="/register" style="font-weight: bold; font-family: 'Lato'; font-size: 14px; color: black;">
+              Tidak Memiliki Akun? 
+              <span style="color: #016839; text-decoration: underline;">Daftar</span>
+            </a>
+          </form>
         </div>
       </div>
     </div>

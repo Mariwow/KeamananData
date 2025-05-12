@@ -5,13 +5,18 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Laravel\Sanctum\HasApiTokens;
+use Illuminate\Notifications\Notifiable;
+
 
 class Pembeli extends Model
 {
+    use HasApiTokens, HasFactory, Notifiable;
+
     protected $table = 'pembeli';
     protected $primaryKey = 'id_pembeli';
-    public $incrementing = false;
-    protected $keyType = 'string';
+    public $incrementing = true;
+    protected $keyType = 'int';
     public $timestamps = false;
 
     protected $fillable = [
@@ -22,4 +27,10 @@ class Pembeli extends Model
         'telp_pembeli',
         'poin_pembeli',
     ];
+    public function alamats()
+{
+    return $this->hasMany(Alamat::class, 'id_pembeli');
 }
+}
+
+

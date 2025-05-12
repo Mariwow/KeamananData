@@ -5,9 +5,12 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Laravel\Sanctum\HasApiTokens;
+use Illuminate\Notifications\Notifiable;
 
 class Penitip extends Model
 {
+    use HasApiTokens, HasFactory, Notifiable;
     protected $table = 'penitip';
     protected $primaryKey = 'id_penitip';
     public $incrementing = false;
@@ -23,5 +26,6 @@ class Penitip extends Model
         'rating_penitip',
         'poin_penitip',
         'badge_penitip',
+        'foto_ktp'
     ];
 }

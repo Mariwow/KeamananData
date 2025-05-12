@@ -9,7 +9,7 @@
       margin: 0;
       padding: 0;
       height: 100%;
-      font-family: sans-serif;
+      font-family: poppins, sans-serif;
       overflow-x: hidden;
     }
     .background {
@@ -99,6 +99,10 @@
       text-decoration: none;
       font-size: 14px;
     }
+    label {
+      cursor: pointer;
+    }
+
   </style>
   <!-- Font Awesome for icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -108,29 +112,68 @@
     <div class="content-wrapper">
       <div class="containerReg">
         <div class="containerRegister">
-            <p style="font-weight: bold; font-family: 'Lato'; font-size: 20px; margin-top: 5px; color: #016839;">DAFTAR SEKARANG</p>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; width: 100%;">
-                <!-- Baris 1: Nama & Email -->
-                <input type="text" class="form-controlRegister" placeholder="Masukkan Nama/Organisasi">
-                <input type="email" class="form-controlRegister" placeholder="Masukkan Email">
-                <!-- Baris 2: Nomor Telepon & Password -->
-                <input type="tel" class="form-controlRegister" id="no_telp" placeholder="Masukkan Nomor Telepon">
-                <input type="password" class="form-controlRegister" id="password" placeholder="Masukkan Password">
-                <!-- Baris 3: Alamat & Konfirmasi Password -->
-                <textarea class="form-controlRegister" placeholder="Masukkan Alamat" style="height: 160px;"></textarea>
-                <input type="password" class="form-controlRegister" id="konfirmasiPassword" placeholder="Masukkan Ulang Password">
-                <!-- Baris 4: Kosong kiri & tombol + link kanan -->
-                <div></div>
-                <div style="display: flex; flex-direction: column; gap: 10px; margin-top: -105px;">
-                    <button type="button" style="width: 100%; height: 40px; background-color: #016839; color: white; font-size: 16px; font-weight: bold; border: none; border-radius: 10px; cursor: pointer;">
-                    Register
-                    </button>
-                    <button onclick="window.location.href='/login';" style="background: none; border: none; padding: 0; font-weight: bold; font-family: 'Lato'; font-size: 14px; color: black; cursor: pointer;">
-                    Punya Akun?
-                    <span style="color: #016839; text-decoration: underline;">Masuk</span>
-                    </button>
-                </div>
-            </div>
+            <p style="font-weight: bold; font-size: 20px; margin-top: 5px; color: #016839;">DAFTAR SEKARANG</p>
+            <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+            <script>
+                @if ($errors->any())
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Gagal Mendaftar!',
+                        html: `{!! implode('<br>', $errors->all()) !!}`,
+                        confirmButtonColor: '#016839'
+                    });
+                @endif
+
+                @if (session('success'))
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Registrasi Berhasil!',
+                        text: '{{ session('success') }}',
+                        confirmButtonText: 'OK',
+                        confirmButtonColor: '#016839'
+                    }).then(() => {
+                        window.location.href = '/login';
+                    });
+                @endif
+            </script>
+            <form action="/pembeli/register" method="POST">
+              @csrf 
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; width: 100%;">
+                  <!-- Baris 1: Nama & Email -->
+                  <input type="text" name="nama_pembeli" value="{{ old('nama_pembeli') }}" class="form-controlRegister" placeholder="Masukkan Nama/Organisasi">
+                  <!-- Email --><div style="grid-row: span 2;">
+                    <p style="margin-top: -8px; color: #016839; font-family:poppins; font-weight: bold;">Daftar sebagai</p>
+                    <label>
+                        <input type="radio" name="jenis_akun" value="pembeli" checked> Pembeli
+                    </label>
+                    <label style="margin-left: 20px;">
+                        <input type="radio" name="jenis_akun" value="organisasi"> Organisasi
+                    </label>
+                  </div>
+                  <input type="email" name="email_pembeli" value="{{ old('email_pembeli') }}" class="form-controlRegister" placeholder="Masukkan Email">
+                  <!-- Baris 2: Nomor Telepon & Password -->
+                 <!-- No Telp -->
+                  <input type="tel" name="telp_pembeli" value="{{ old('telp_pembeli') }}" class="form-controlRegister" placeholder="Masukkan Nomor Telepon">
+                  <!-- Password -->
+                  <input type="password" name="password_pembeli" class="form-controlRegister" placeholder="Masukkan Password">
+                  
+                  <!-- Alamat -->
+                  <textarea name="alamat" class="form-controlRegister" placeholder="Masukkan Alamat" style="height: 160px;">{{ old('alamat') }}</textarea>
+                  <!-- Konfirmasi Password -->
+
+                  <input type="password" name="password_pembeli_confirmation" class="form-controlRegister" placeholder="Masukkan Ulang Password">
+                    
+                  <!-- Baris 4: Tombol -->
+                  <div></div>
+                  <div style="display: flex; flex-direction: column; gap: 10px; margin-top: -105px;">
+                      <button type="submit" style="width: 100%; height: 40px; background-color: #016839; color: white; font-size: 16px; font-weight: bold; border: none; border-radius: 10px; cursor: pointer;">Register</button>
+                      <button type="button" onclick="window.location.href='/login';" style="background: none; border: none; padding: 0; font-weight: bold; font-family: 'Lato'; font-size: 14px; color: black; cursor: pointer">
+                          Punya Akun? <span style="color: #016839; text-decoration: underline">Masuk</span>
+                      </button>
+                  </div>
+              </div>
+          </form>
+          <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
             </div>
         </div>
     </div>

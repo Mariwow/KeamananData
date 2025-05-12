@@ -112,17 +112,16 @@
       <i class="bi bi-cart-fill me-4" style="font-size: 1.75rem; color: #003c1f;"></i>
       <div class="navbar-profil"id="refoContainer" style="position: relative;">
         <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" />
-        <span class="fw-bold d-none d-sm-inline" id="refoName" style="cursor: pointer;">Refo</span>
-        
+        <span class="fw-bold d-none d-sm-inline" id="refoName" style="cursor: pointer;">{{ session('nama_pembeli', 'Refo') }}</span>  
         <!-- modal -->
         <div id="refoModal">
           <div class="refo-modal-content">
             <div class="refo-left">
               <h5 class="mb-2"><strong>Poin Pembeli 🪙</strong></h5>
-              <h5 class="mb-2" style="color: #016839"><strong>2000</strong></h5>
+              <h5 class="mb-2" style="color: #016839"><strong>{{ session('poin_pembeli', 'Refo') }}</strong></h5>
             </div>
             <div class="refo-right">
-              <p onclick="window.location.href='#';"><strong>Pengaturan</strong></p>
+              <p onclick="window.location.href='{{ route('profile') }}';"><strong>Pengaturan</strong></p>
               <p  onclick="window.location.href='{{ route('pesanan') }}';"><strong>Pesanan</strong></p>
               <button class="log-out" onclick="toggleRefoModal()">Log out <i class="bi bi-box-arrow-right" style="color: white; font-weight: bold;"></i></button>
             </div>
