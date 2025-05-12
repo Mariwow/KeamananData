@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Pembeli;
 use App\Models\Alamat;
 use Illuminate\Http\Request;
-use App\Models\Organisasi;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
@@ -59,13 +58,13 @@ class PembeliController extends Controller
         return redirect()->back()->with('success', 'Registrasi berhasil! Silakan login.');
     }
 
-     public function login(Request $request)
+    public function login(Request $request)
     {
         $validated = $request->validate([
             'email_pembeli' => 'required|email',
             'password_pembeli' => 'required',
         ]);
-
+      
         $pembeli = Pembeli::where('email_pembeli', $request->email_pembeli)->first();
 
         if (!$pembeli || !Hash::check($request->password_pembeli, $pembeli->password_pembeli)) {

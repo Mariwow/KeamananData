@@ -332,6 +332,23 @@
     });
   </script>
   <script>
+    function togglePenitipModal() {
+      const modal = document.getElementById("penitipModal");
+      modal.style.display = modal.style.display === "none" ? "block" : "none";
+    }
+
+    document.getElementById("penitipName").addEventListener("click", togglePenitipModal);
+
+    // Optional: Click outside to close the modal
+    document.addEventListener("click", function(event) {
+      const container = document.getElementById("penitipContainer");
+      const modal = document.getElementById("penitipModal");
+      if (!container.contains(event.target)) {
+        modal.style.display = "none";
+      }
+    });
+  </script>
+  <script>
         // Mendapatkan path URL saat ini
         const path = window.location.pathname;
         // Logika tab aktif berdasarkan path
@@ -340,7 +357,7 @@
         } else if (path.includes("daftarBarang")) {
             document.getElementById("tab-daftarBarang").classList.add("active");
         } else if (path.includes("penjualan")) {
-            document.getElementById("tab-pennjualan").classList.add("active");
+            document.getElementById("tab-penjualan").classList.add("active");
         }
     </script>
 </div>
