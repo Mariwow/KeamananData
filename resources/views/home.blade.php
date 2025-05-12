@@ -291,24 +291,65 @@
   </div>
 </div>
   <!-- Footer -->
-  <footer>
-    <div class="footer-container">
-      <div>
-        <p>&copy; 2025 MyWebsite. All rights reserved.</p>
-      </div>
-      <div class="footer-links">
-        <a href="#">Home</a>
-        <a href="#">About</a>
-        <a href="#">Services</a>
-        <a href="#">Contact</a>
-      </div>
-      <div class="footer-social">
-        <a href="#"><i class="fab fa-facebook-f"></i></a>
-        <a href="#"><i class="fab fa-twitter"></i></a>
-        <a href="#"><i class="fab fa-instagram"></i></a>
-      </div>
-    </div>
-  </footer>
+  <footer class="pt-4 px-5">
+            <div class="row">
+                <div class="col-4 col-md">
+                    <h5 class="bold mb-4 mt-4">Reusemart</h5>
+                    <ul class="list-unstyled text-small">
+                        <li>
+                            <p class="m-0 mb-3 bold" style="color: #016839;">Contact us</p>
+                        </li>
+                        <li>
+                            <p class="m-0 mb-2"> reusemart@gmail.com</p>
+                        </li>
+                        <li>
+                            <p class="m-0 mb-2">+62-2345-6789</p>
+                        </li>
+                        <li>
+                            <p class="m-0 mb-2" style="width: 16rem;">Jalan Tambakbayan No.88, Babarsari, Depok,
+                                Sleman</p>
+                        </li>
+                    </ul>
+                </div>
+                <div class="col-4 col-md">
+                    <ul class="ms-5 list-unstyled text-small">
+                        <li><a href="{{ url('about') }}" class="text-decoration-none">
+                                <p class="bold mb-0" style="color:rgb(255, 255, 255); margin-top: 70px;">About</p>
+                            </a></li>
+                        <li><a href="{{ url('Terms') }}" class="text-decoration-none">
+                                <p class="bold mt-2" style="color:rgb(255, 255, 255);">Terms & Condition</p>
+                            </a></li>
+                        <li>
+                            <p class="bold mt-4" style="color:rgb(255, 255, 255);">Follow Us</p>
+                        </li>
+                        <li>
+                            <ul class="list-unstyled d-flex">
+                                <li><a class="link-light" href="https://facebook.com"><i
+                                            class="fa-brands fa-square-facebook fa-2x"></i></a></li>
+                                <li class="ms-3"><a class="link-light" href="https://instagram.com"><i
+                                            class="fa-brands fa-square-instagram fa-2x"></i></a></li>
+                                <li class="ms-3"><a class="link-light" href="https://x.com"><i
+                                            class="fa-brands fa-square-x-twitter fa-2x"></i></a></li>
+                                <li class="ms-3"><a class="link-light" href="https://linkedin.com"><i
+                                            class="fa-brands fa-linkedin fa-2x"></i></a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="col-md-4">
+                    <h5 class="mt-5 text-center text-white bold">Get In Touch</h5>
+                    <h2 class="text-center text-white bold">Join Our Newsletter</p>
+                        <form class="d-flex mt-5">
+                            <input type="email" class="form-control" placeholder="Your email">
+                            <button type="submit" class="btn btn-dark ms-4 rounded-pill">Subscribe</button>
+                        </form>
+                </div>
+            </div>
+            <div class="text-center mt-5">
+                <p class="text-white pb-3 m-0"> Reusemart Copyright © 2025. All rights reserved.</p>
+            </div>
+        </footer>
   <script>
     function toggleRefoModal() {
       const modal = document.getElementById("refoModal");
@@ -336,4 +377,5 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js" integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq" crossorigin="anonymous"></script>
 </div>
-</body
+</body>
+</html>

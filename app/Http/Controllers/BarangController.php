@@ -7,13 +7,13 @@ use Illuminate\Http\Request;
 
 class BarangController extends Controller
 {
-    // Display a listing of the resource
     public function index()
     {
-        $barang = Barang::with(['pegawai', 'penitip', 'kategori'])->get();
-        return response()->json($barang);
+        $barang = Barang::with(['pegawai', 'penitip', 'kategori', 'image'])->get();
+        return view('umum', compact('barang'));
     }
-
+   
+   
     // Store a newly created resource in storage
     public function store(Request $request)
     {
@@ -27,9 +27,25 @@ class BarangController extends Controller
             'deskripsi_barang' => 'nullable|string',
             'harga_barang' => 'required|numeric',
             'garansi' => 'nullable|string|max:100',
+            'foto_barang.*' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ]);
 
+        if (!$request->hasFile('foto_barang') || count($request->file('foto_barang')) < 2) {
+            return response()->json(['error' => 'Minimal 2 foto harus diunggah'], 422);
+        }
+
         $barang = Barang::create($validated);
+
+        foreach ($request->file('foto_barang') as $foto) {
+            // Pakai nama asli tanpa timestamp (bisa menimpa file yang sudah ada)
+            $imageName = $foto->getClientOriginalName();
+            $foto->move(public_path('gambarBarang'), $imageName);
+
+            BarangPhoto::create([
+                'barang_id' => $barang->id_barang,
+                'directory' => 'gambarBarang/' . $imageName,
+            ]);
+        }
 
         return response()->json($barang, 201);
     }
