@@ -236,7 +236,7 @@
     </div>
     <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
         <div style="display: flex; align-items: center; gap: 10px;">
-            <form class="search-container" onsubmit="return handleSearch(event)" style="display: flex; align-items: center; gap: 5px;">
+            <form class="search-container" action="{{ route('penitip.search') }}" method="GET" style="display: flex; align-items: center; gap: 5px;">
                 <input type="text" placeholder="Cari Penitip" name="search" />
                 <button type="submit">
                     <i class="bi bi-search"></i>
@@ -255,51 +255,54 @@
                 <div class="modal-dialog modal-xl">
                     <div class="modal-content rounded-4 p-4">
                         <div class="modal-body">
-                            <div style="display: flex; gap: 20px;">
-                                <div style="border: 1px solid #ccc; width: 200px; text-align: center;">
-                                    <img src="{{ asset('images/fotoprofil.png') }}" alt="Foto Profil" style="width: 150px; height: auto; margin: 20px auto 10px;" />
-                                    <button type="button" class="btn btn-outline-light" style="border: 2px solid #ccc; color: #000000; width: 150px; padding: 8px 0; margin: 10px auto;">
-                                        <strong>Pilih Foto</strong>
-                                    </button>
-                                    <small style="color: #555; font-size: 10px; display: block; margin-bottom: 10px;">
-                                        Besar file: maksimum 10 MB.<br>Ekstensi file: JPG, JPEG, PNG
-                                    </small>
+                            <form action="{{ route('penitip.register') }}" method="POST" enctype="multipart/form-data">
+                                @csrf
+                                <div style="display: flex; gap: 20px;">
+                                    <div style="border: 1px solid #ccc; width: 200px; text-align: center;">
+                                        <img src="{{ asset('images/fotoprofil.png') }}" alt="Foto Profil" style="width: 150px; height: auto; margin: 20px auto 10px;" />
+                                        <button type="button" class="btn btn-outline-light" style="border: 2px solid #ccc; color: #000000; width: 150px; padding: 8px 0; margin: 10px auto;">
+                                            <strong>Pilih Foto</strong>
+                                        </button>
+                                        <small style="color: #555; font-size: 10px; display: block; margin-bottom: 10px;">
+                                            Besar file: maksimum 10 MB.<br>Ekstensi file: JPG, JPEG, PNG
+                                        </small>
+                                    </div>
+                                    <div style="flex: 1;">
+                                        <div class="mb-2">
+                                            <label class="form-label"><strong>Nama</strong></label>
+                                            <input type="text" name="nama_penitip" class="form-control">
+                                        </div>
+                                        <div class="mb-2">
+                                            <label class="form-label"><strong>Email</strong></label>
+                                            <input type="email" name="email_penitip" class="form-control">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label"><strong>Password</strong></label>
+                                            <input type="password" name="password_penitip" class="form-control">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label"><strong>Konfirmasi Password</strong></label>
+                                            <input type="password" name="password_penitip_confirmation" class="form-control">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label"><strong>No. Telp</strong></label>
+                                            <input type="text" name="telp_penitip" class="form-control">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label"><strong>No. KTP</strong></label>
+                                            <input type="text" name="no_ktp" class="form-control">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="formFile" class="form-label"><strong>Upload KTP</strong></label>
+                                            <input class="form-control" name="foto_ktp" type="file" >
+                                        </div>
+                                        <div class="d-flex justify-content-between">
+                                            <button type="button" class="btn btn-danger me-2" style="width: 100px;"><strong>Hapus</strong></button>
+                                            <button type="submit" class="btn btn-success fw-bold px-4" style="background-color: #016839;">Simpan</button>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div style="flex: 1;">
-                                    <div class="mb-2">
-                                        <label class="form-label"><strong>Nama</strong></label>
-                                        <input type="text" class="form-control">
-                                    </div>
-                                    <div class="mb-2">
-                                        <label class="form-label"><strong>Email</strong></label>
-                                        <input type="email" class="form-control">
-                                    </div>
-                                    <div class="mb-3">
-                                        <label class="form-label"><strong>No. Telp</strong></label>
-                                        <input type="text" class="form-control">
-                                    </div>
-                                    <div class="mb-3">
-                                        <label class="form-label"><strong>No. KTP</strong></label>
-                                        <input type="text" class="form-control">
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="formFile" class="form-label"><strong>Upload KTP</strong></label>
-                                        <input class="form-control" type="file" id="formFile">
-                                    </div>
-                                    <div class="mb-3">
-                                        <label class="form-label"><strong>Password</strong></label>
-                                        <input type="password"  class="form-control">
-                                    </div>
-                                    <div class="mb-3">
-                                        <label class="form-label"><strong>Konfirmasi Password</strong></label>
-                                        <input type="password"  class="form-control">
-                                    </div>
-                                    <div class="d-flex justify-content-between">
-                                        <button type="button" class="btn btn-danger me-2" style="width: 100px;"><strong>Hapus</strong></button>
-                                        <button type="button" class="btn btn-success fw-bold px-4" style="background-color: #016839;">Simpan</button>
-                                    </div>
-                                </div>
-                            </div>
+                            </form>
                         </div>
                     </div>
                 </div>
@@ -332,34 +335,6 @@
             </div>
         </div>
     </div>
-    @php
-        $penitipList = [
-            [
-                'nama' => 'Baskoro',
-                'email' => 'baskoro@gmail.com',
-                'telp' => '147852369',
-                'rating' => '41',
-                'poin' => '50',
-                'foto' => 'images/profile.png'
-            ],
-            [
-                'nama' => 'Baskoro',
-                'email' => 'baskoro@gmail.com',
-                'telp' => '147852369',
-                'rating' => '41',
-                'poin' => '50',
-                'foto' => 'images/profile.png'
-            ],
-            [
-                'nama' => 'Baskoro',
-                'email' => 'baskoro@gmail.com',
-                'telp' => '147852369',
-                'rating' => '41',
-                'poin' => '50',
-                'foto' => 'images/profile.png'
-            ],
-        ];
-    @endphp
     <div class="container-kolomPenitip py-2">
         <div class="container" style="font-size: 14px;">
             @foreach ($penitipList as $index => $org)
@@ -369,19 +344,19 @@
                     <img src="{{ asset($org['foto']) }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" />
                 </div>
                 <div class="col d-flex align-items-start">
-                    <span class="mt-2">{{ $org['nama'] }}</span>
+                    <span class="mt-2">{{ $org->nama_penitip }}</span>
                 </div>
                 <div class="col d-flex align-items-start">
-                    <span class="mt-2">{{ $org['email'] }}</span>
+                    <span class="mt-2">{{ $org['email_penitip'] }}</span>
                 </div>
                 <div class="col d-flex align-items-start" style="margin-left:120px">
-                    <span class="mt-2">{{ $org['telp'] }}</span>
+                    <span class="mt-2">{{ $org['telp_penitip'] }}</span>
                 </div>
                 <div class="col d-flex align-items-start">
-                    <span class="mt-2">{{ $org['rating'] }}</span>
+                    <span class="mt-2">{{ $org['rating_penitip'] }}</span>
                 </div>
                 <div class="col d-flex align-items-start">
-                    <span class="mt-2">{{ $org['poin'] }}</span>
+                    <span class="mt-2">{{ $org['poin_penitip'] }}</span>
                 </div>
                 <div class="col-auto d-flex align-items-start justify-content-end ms-auto">
                     <button class="border-0 bg-transparent p-0" data-bs-toggle="modal" data-bs-target="#editPenitip{{ $index }}">

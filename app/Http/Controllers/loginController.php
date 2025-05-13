@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Penitip;
 use App\Models\Pembeli;
 use App\Models\Organisasi;
+use App\Models\Pegawai;
 use App\Models\Alamat;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -58,7 +59,6 @@ class loginController extends Controller
                 'id_jabatan' => 9,
             ]);
         }
-
 
         return redirect()->back()->with('success', 'Registrasi berhasil! Silakan login.');
     }

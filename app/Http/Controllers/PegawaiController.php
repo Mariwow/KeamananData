@@ -55,6 +55,7 @@ class PegawaiController extends Controller
         return back()->withErrors(['email_pegawai' => 'Email atau password salah'])->withInput();
     }
 
+    $token = $pegawai->createToken('auth_token')->plainTextToken;
     // Simpan data pegawai ke session
     session([
         'id_pegawai' => $pegawai->id_pegawai,
@@ -64,16 +65,27 @@ class PegawaiController extends Controller
         'telp_pegawai' => $pegawai->telp_pegawai,
     ]);
 
+    return response()->json([
+        'access_token' => $token,
+        'token_type' => 'Bearer',
+        'user' => [
+            'id_pegawai' => $pegawai->id_pegawai,
+            'id_jabatan' => $pegawai->id_jabatan,
+            'nama_pegawai' => $pegawai->nama_pegawai,
+            'email_pegawai' => $pegawai->email_pegawai,
+            'telp_pegawai' => $pegawai->telp_pegawai,
+        ]
+    ]);
+
     // Cek jabatan dan arahkan ke halaman yang sesuai
     if ($pegawai->id_jabatan === '3') {
-        return redirect('/homeAdmin');
+        return redirect('/home');
     } elseif ($pegawai->id_jabatan === '2') {
-        return redirect('/homeCs');
+        return redirect('/home');
     } else {
         return redirect('/home'); // Default redirect jika jabatan lainnya
     }
 }
-
 
     // // Store a newly created resource in storage
     // public function store(Request $request)
