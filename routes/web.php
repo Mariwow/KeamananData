@@ -14,19 +14,6 @@ Route::get('/login', function () {
     return view('login');
 });
 
-Route::get('/homeAdmin', function () {
-    return view('homeAdmin');
-})->name('homeAdmin');
-
-Route::get('/homeCs', function () {
-    return view('homeCs');
-})->name('homeCs');
-
-Route::get('/home', function () {
-    return view('home');
-})->name('home');
-
-
 Route::get('/register', function () {
     return view('register');
 });
@@ -55,10 +42,6 @@ Route::get('/pesanan', function () {
     return view('pesanan');
 })->name('pesanan');
 
-Route::get('/home', function () {
-    return view('home');
-})->name('home');
-
 Route::get('/homeCs', function () {
     return view('homeCs');
 })->name('homeCs');
@@ -78,10 +61,6 @@ Route::get('/kelolaMerchandise', function () {
 Route::get('/detailBarang', function () {
     return view('detailBarang'); // pastikan ada resources/views/login.blade.php
 });
-
-Route::get('/homeAdmin', function () {
-    return view('homeAdmin');
-})->name('homeAdmin');
 
 Route::get('/diskusi', function () {
     return view('diskusi'); // pastikan ada resources/views/login.blade.php
@@ -121,15 +100,7 @@ Route::get('/Terms', function () {
     return view('Terms');
 })->name('Terms');
 
-Route::get('/homeOrganisasi', function () {
-    return view('homeOrganisasi');
-})->name('homeOrganisasi');
-
 Route::get('/requestDonasi', function () {
     return view('requestDonasi');
 })->name('requestDonasi');
-
-Route::get('/homeOwner', function () {
-    return view('homeOwner');
-})->name('homeOwner');
 
