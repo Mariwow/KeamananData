@@ -349,30 +349,6 @@
       </div>
     </div>
   </footer>
-  <script>
-    function toggleCsModal() {
-      const modal = document.getElementById("CsModal");
-      modal.style.display = modal.style.display === "none" ? "block" : "none";
-    }
-
-    document.getElementById("CsName").addEventListener("click", toggleCsModal);
-
-    // Optional: Click outside to close the modal
-    document.addEventListener("click", function(event) {
-      const container = document.getElementById("CsContainer");
-      const modal = document.getElementById("CsModal");
-      if (!container.contains(event.target)) {
-        modal.style.display = "none";
-      }
-    });
-  </script>
-  <script>
-    document.getElementById('showMoreBtn').addEventListener('click', function () {
-      document.querySelectorAll('.hidden-group').forEach(function (el) {
-        el.classList.remove('d-none');
-      });
-      this.style.display = 'none'; // Sembunyikan tombol setelah diklik
-    });
-  </script>
+  
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js" integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq" crossorigin="anonymous"></script>
 </div>

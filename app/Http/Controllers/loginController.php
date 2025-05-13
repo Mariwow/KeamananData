@@ -81,7 +81,7 @@ class loginController extends Controller
                 'poin_pembeli' => $user->poin_pembeli,
                 'id_jabatan' => $user->id_jabatan,
             ]);
-            return redirect('/home'); // Pembeli diarahkan ke home
+            return redirect('home'); // Pembeli diarahkan ke home
         }
 
         // Cek di tabel Organisasi
@@ -99,7 +99,7 @@ class loginController extends Controller
         }
 
         $user = Penitip::where('email_penitip', $request->email)->first();
-        if ($user && Hash::check($request->password, $user->password_organisasi)) {
+        if ($user && Hash::check($request->password, $user->password_penitip)) {
             session([
                 'id_penitip'      => $user->id_penitip,
                 'nama_penitip'    => $user->nama_penitip,

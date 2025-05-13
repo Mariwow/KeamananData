@@ -201,21 +201,124 @@
           </div>
         </div>
       </div>
+    @elseif (session('id_jabatan') == 9)
+      <div style="align-items: center; justify-content: center; display: flex; max-width: 300px; margin-left: 10px;">
+        <i class="bi bi-cart-fill me-4" style="font-size: 1.75rem; color: #003c1f;"></i>
+        <div class="navbar-profil"id="refoContainer" style="position: relative;">
+          <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" />
+          <span class="fw-bold d-none d-sm-inline" id="refoName" style="cursor: pointer;">Organisasi</span>  
+          <!-- modal -->
+          <div id="refoModal">
+            <div class="refo-modal-content">
+              <div class="refo-right">
+                <p onclick="window.location.href='{{ route('requestDonasi') }}';"><strong>Request Donasi</strong></p>
+                <button class="log-out" onclick="toggleRefoModal()">Log out <i class="bi bi-box-arrow-right" style="color: white; font-weight: bold;"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    @elseif (session('id_jabatan') == 1)
+      <div style="align-items: center; justify-content: center; display: flex; max-width: 300px; margin-left: 10px;">
+        <i class="bi bi-cart-fill me-4" style="font-size: 1.75rem; color: #003c1f;"></i>
+        <div class="navbar-profil"id="refoContainer" style="position: relative;">
+          <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" />
+          <span class="fw-bold d-none d-sm-inline" id="refoName" style="cursor: pointer;">Owner</span>  
+          <!-- modal -->
+          <div id="refoModal">
+            <div class="refo-modal-content">
+              <div class="refo-left">
+                <p onclick="window.location.href='{{ route('laporan') }}';"><strong>Laporan</strong></p>
+                <p onclick="window.location.href='{{ route('request') }}';"><strong>Request Donasi</strong></p>
+                <p onclick="window.location.href='{{ route('donasi') }}';"><strong>Donasi</strong></p>
+                <button class="log-out" onclick="toggleRefoModal()">Log out <i class="bi bi-box-arrow-right" style="color: white; font-weight: bold;"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     @endif
   </nav>
 </body>
-<script>
-    function toggleRefoModal() {
+    <script>
+      function toggleRefoModal() {
       const modal = document.getElementById("refoModal");
+      modal.style.display = modal.style.display === "none" ? "block" : "none";
+      }
+
+      document.getElementById("refoName").addEventListener("click", toggleRefoModal);
+
+      // Optional: Click outside to close the modal
+      document.addEventListener("click", function(event) {
+      const container = document.getElementById("refoContainer");
+      const modal = document.getElementById("refoModal");
+      if (!container.contains(event.target)) {
+          modal.style.display = "none";
+      }
+      });
+  </script>
+  <script>
+      document.getElementById('showMoreBtn').addEventListener('click', function () {
+      document.querySelectorAll('.hidden-group').forEach(function (el) {
+          el.classList.remove('d-none');
+      });
+      this.style.display = 'none'; // Sembunyikan tombol setelah diklik
+      });
+  </script>
+  <script>
+    function togglePenitipModal() {
+      const modal = document.getElementById("penitipModal");
       modal.style.display = modal.style.display === "none" ? "block" : "none";
     }
 
-    document.getElementById("refoContainer").addEventListener("click", toggleRefoModal);
+    document.getElementById("penitipName").addEventListener("click", togglePenitipModal);
 
     // Optional: Click outside to close the modal
     document.addEventListener("click", function(event) {
-      const container = document.getElementById("refoContainer");
-      const modal = document.getElementById("refoModal");
+      const container = document.getElementById("penitipContainer");
+      const modal = document.getElementById("penitipModal");
+      if (!container.contains(event.target)) {
+        modal.style.display = "none";
+      }
+    });
+  </script>
+  <script>
+    function toggleCsModal() {
+      const modal = document.getElementById("CsModal");
+      modal.style.display = modal.style.display === "none" ? "block" : "none";
+    }
+
+    document.getElementById("CsName").addEventListener("click", toggleCsModal);
+
+    // Optional: Click outside to close the modal
+    document.addEventListener("click", function(event) {
+      const container = document.getElementById("CsContainer");
+      const modal = document.getElementById("CsModal");
+      if (!container.contains(event.target)) {
+        modal.style.display = "none";
+      }
+    });
+  </script>
+  <script>
+    document.getElementById('showMoreBtn').addEventListener('click', function () {
+      document.querySelectorAll('.hidden-group').forEach(function (el) {
+        el.classList.remove('d-none');
+      });
+      this.style.display = 'none'; // Sembunyikan tombol setelah diklik
+    });
+  </script>
+  <script>
+    function toggleAdminModal() {
+      const modal = document.getElementById("adminModal");
+      modal.style.display = modal.style.display === "none" ? "block" : "none";
+    }
+
+    document.getElementById("adminName").addEventListener("click", toggleAdminModal);
+
+    // Optional: Click outside to close the modal
+    document.addEventListener("click", function(event) {
+      const container = document.getElementById("adminContainer");
+      const modal = document.getElementById("adminModal");
       if (!container.contains(event.target)) {
         modal.style.display = "none";
       }

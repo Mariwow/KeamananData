@@ -392,23 +392,7 @@
                 <p class="text-white pb-3 m-0"> Reusemart Copyright © 2025. All rights reserved.</p>
             </div>
         </footer>
-  <script>
-    function toggleAdminModal() {
-      const modal = document.getElementById("adminModal");
-      modal.style.display = modal.style.display === "none" ? "block" : "none";
-    }
-
-    document.getElementById("adminName").addEventListener("click", toggleAdminModal);
-
-    // Optional: Click outside to close the modal
-    document.addEventListener("click", function(event) {
-      const container = document.getElementById("adminContainer");
-      const modal = document.getElementById("adminModal");
-      if (!container.contains(event.target)) {
-        modal.style.display = "none";
-      }
-    });
-  </script>
+  
   <script>
     document.getElementById('showMoreBtn').addEventListener('click', function () {
       document.querySelectorAll('.hidden-group').forEach(function (el) {

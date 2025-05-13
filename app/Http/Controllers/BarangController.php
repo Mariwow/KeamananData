@@ -10,7 +10,7 @@ class BarangController extends Controller
     public function index()
     {
         $barang = Barang::with(['pegawai', 'penitip', 'kategori', 'image'])->get();
-        return view('umum', compact('barang'));
+        return view('home', compact('barang'));
     }
    
    
