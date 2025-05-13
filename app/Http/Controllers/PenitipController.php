@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Penitip;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+// use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
 class PenitipController extends Controller
@@ -57,11 +57,11 @@ class PenitipController extends Controller
             'id_jabatan' => $request->id_jabatan,
         ]);
 
-        return response()->json([
-            'penitip' => $penitip,
-            'message' => 'Penitip registered successfully'
-        ], 201);
-    }
+    //     return response()->json([
+    //         'penitip' => $penitip,
+    //         'message' => 'Penitip registered successfully'
+    //     ], 201);
+    // }
 
     public function show($id)
     {
@@ -72,6 +72,11 @@ class PenitipController extends Controller
         return request()->json(['message' => 'Not Logged in'], 401);
     }
 
+    // public function index()
+    // {
+    //     $penitip = Penitip::all();
+    //     return response()->json($penitip);
+    // }
 
     // public function store(Request $request)
     // {
@@ -129,5 +134,6 @@ class PenitipController extends Controller
 
     //     return response()->json(['message' => 'Penitip deleted successfully']);
     // }
+    }
 }
 }
