@@ -61,7 +61,6 @@
       font-family: 'Lato';
       width: 100%;
       height: 40px;
-      margin-top: -10px;
       margin-bottom: 10px;
       border-radius: 10px;
       padding: 0 10px;
@@ -108,10 +107,10 @@
         <div class="container2">
           <img src="{{ asset('images/logo.png') }}" alt="logo" class="logo"/>
           <p style="font-weight: bold; font-family: 'Lato'; font-size: 20px; margin-top: 5px; color: #016839;">LOGIN</p>
-          <form method="POST" action="/pembeli/login">
+          <form method="POST" action="/login/login">
             @csrf
-            <input type="email" class="form-control" id="email" name="email_pembeli" placeholder="Masukkan Email Anda" required>
-            <input type="password" class="form-control" id="password" name="password_pembeli" placeholder="Masukkan Password Anda" required>
+            <input type="email" class="form-control" id="email" name="email" placeholder="Masukkan Email Anda" required>
+            <input type="password" class="form-control" id="password" name="password" placeholder="Masukkan Password Anda" required>
 
             <div style="align-self: flex-start; margin-top: -5px; margin-bottom: 10px;">
               <a href="/lupa-password" style="font-weight: bold; font-family: 'Lato'; font-size: 14px; color: #016839; text-decoration: underline;">Lupa Password?</a>

@@ -241,51 +241,21 @@
   <div class="containerRekomendasi d-flex justify-content-start align-items-center">
     <p class="fw-bold mb-3 text-black">Rekomendasi</p>
   </div>
-    @php
-    $productGroups = [
-      [
-        ['image' => 'images/samsung.png', 'title' => 'Smartphone Samsung', 'price' => 'Rp2.000.000'],
-        ['image' => 'images/ikatpinggang.png', 'title' => 'Ikat Pinggang LV', 'price' => 'Rp200.000'],
-        ['image' => 'images/mejabelajar.png', 'title' => 'Meja Belajar IKEA', 'price' => 'Rp1.000.000'],
-        ['image' => 'images/kursijati.png', 'title' => 'Kursi Jati', 'price' => 'Rp2.000.000'],
-        ['image' => 'images/lemari.png', 'title' => 'Lemari Zoka', 'price' => 'Rp2.500.000'],
-      ],
-      [
-        ['image' => 'images/rakbuku.png', 'title' => 'Rak Buku 3 Tingkat', 'price' => 'Rp1.200.000'],
-        ['image' => 'images/lampuphilips.png', 'title' => 'Lampu Philips', 'price' => 'Rp500.000'],
-        ['image' => 'images/novel.png', 'title' => 'Novel Tere Liye', 'price' => 'Rp100.000'],
-        ['image' => 'images/pensil.png', 'title' => 'Pensil ABC', 'price' => 'Rp75.000'],
-        ['image' => 'images/binder.png', 'title' => 'Binder Dolphin', 'price' => 'Rp30.000'],
-      ],
-      [
-        ['image' => 'images/penghapus.png', 'title' => 'Penghapus Snowman', 'price' => 'Rp15.000'],
-        ['image' => 'images/laptop.png', 'title' => 'Laptop Vivo', 'price' => 'Rp15.000.000'],
-        ['image' => 'images/pensilPilot.png', 'title' => 'Pensil Pilot', 'price' => 'Rp20.000'],
-        ['image' => 'images/tamia.png', 'title' => 'Mobil Tamia', 'price' => 'Rp300.000'],
-        ['image' => 'images/jumanji.png', 'title' => 'Puzzle Jumanji', 'price' => 'Rp150.000'],
-      ],
-      [
-        ['image' => 'images/teddy.png', 'title' => 'Boneka Teddy', 'price' => 'Rp200.000'],
-        ['image' => 'images/ironman.png', 'title' => 'Action Figure IronMan', 'price' => 'Rp350.000'],
-        ['image' => 'images/kuromi.png', 'title' => 'Set Peralatan Lukis Kuromi', 'price' => 'Rp250.000'],
-        ['image' => 'images/jaketBayi.png', 'title' => 'Jaket Bayi HnM', 'price' => 'Rp200.000'],
-        ['image' => 'images/binder.png', 'title' => 'Binder Dolphin', 'price' => 'Rp30.000'],
-      ],
-    ];
-  @endphp
-  @foreach ($productGroups as $index => $products)
-    <div class="custom-grid mt-4 mb-2 {{ $index > 1 ? 'hidden-group d-none' : '' }}" style="margin: 0 50px 0 70px;">
-      @foreach ($products as $product)
-        <div class="card" style="width: 14rem; margin: 5px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); border-radius: 8px;">
-          <img src="{{ asset($product['image']) }}" class="card-img-top" alt="..." style="height: 180px; object-fit: cover; border-top-left-radius: 8px; border-top-right-radius: 8px;">
-          <div class="card-body p-2" style="padding: 10px;">
-            <h6 class="card-title mb-1" style="font-size: 14px; font-weight: bold;">{{ $product['title'] }}</h6>
-            <p class="card-text mb-0" style="font-size: 12px;"><strong>{{ $product['price'] }}</strong></p>
-          </div>
-        </div>
-      @endforeach
+    <div class="custom-grid mt-4 mb-2" style="margin: 0 50px 0 70px;">
+        @foreach ($barang as $product)
+            <div class="card {{ $loop->iteration > 10 ? 'hidden-group d-none' : '' }}" style="width: 14rem; margin: 5px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); border-radius: 8px;">
+                @if ($product->image)
+                    <img src="{{ asset('gambarBarang/'.$product->image->directory) }}" class="card-img-top" alt="..." style="height: 180px; object-fit: cover; border-top-left-radius: 8px; border-top-right-radius: 8px;">
+                @else
+                    <img src="{{ asset('images/default.png') }}" class="card-img-top" alt="Default Image" style="height: 180px; object-fit: cover; border-top-left-radius: 8px; border-top-right-radius: 8px;">
+                @endif
+                <div class="card-body p-2">
+                    <h6 class="card-title mb-1" style="font-size: 14px; font-weight: bold;">{{ $product->nama_barang }}</h6>
+                    <p class="card-text mb-0" style="font-size: 12px;"><strong>Rp{{ number_format($product->harga_barang, 0, ',', '.') }}</strong></p>
+                </div>
+            </div>
+        @endforeach
     </div>
-  @endforeach
   <div class="text-center mt-3">
     <button id="showMoreBtn" class="btn btn-success" style="width: 300px; margin-bottom: 20px; margin-top: 20px">Show More</button>
   </div>

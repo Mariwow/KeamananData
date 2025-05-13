@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PembeliController;
 use App\Http\Controllers\PegawaiController;
 use App\Http\Controllers\BarangController;
+use App\Http\Controllers\loginController;
 
 Route::get('/', function () {
     return view('profilePenitip');
@@ -27,7 +28,7 @@ Route::get('/home', function () {
 
 
 Route::get('/register', function () {
-    return view('register'); // pastikan ada resources/views/login.blade.php
+    return view('register');
 });
 
 Route::get('/profile', function () {
@@ -90,14 +91,13 @@ Route::post('/register', function () {
     return view('register'); // pastikan ada resources/views/login.blade.php
 });
 
-Route::post('/pembeli/register', [PembeliController::class, 'register']);
+Route::post('/pembeli/register', [loginController::class, 'register']);
 
 Route::get('/kelolaPenitip', function () {
     return view('kelolaPenitip'); // pastikan ada resources/views/login.blade.php
 });
 
-Route::post('/pembeli/login', [PembeliController::class, 'login']);
-Route::post('/pegawai/login', [PegawaiController::class, 'login']);
+Route::post('/login/login', [loginController::class, 'login']);
 
 Route::get('/laporan', function () {
     return view('laporan');
@@ -111,7 +111,7 @@ Route::get('/donasi', function () {
     return view('donasi');
 })->name('donasi');
 
-Route::get('/umum', [BarangController::class, 'index'])->name('umum');
+Route::get('/home', [BarangController::class, 'index'])->name('home');
 
 Route::get('/about', function () {
     return view('about');
@@ -120,3 +120,16 @@ Route::get('/about', function () {
 Route::get('/Terms', function () {
     return view('Terms');
 })->name('Terms');
+
+Route::get('/homeOrganisasi', function () {
+    return view('homeOrganisasi');
+})->name('homeOrganisasi');
+
+Route::get('/requestDonasi', function () {
+    return view('requestDonasi');
+})->name('requestDonasi');
+
+Route::get('/homeOwner', function () {
+    return view('homeOwner');
+})->name('homeOwner');
+
