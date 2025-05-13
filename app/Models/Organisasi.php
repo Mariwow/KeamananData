@@ -18,6 +18,12 @@ class Organisasi extends Model
         'alamat_organisasi',
         'email_organisasi',
         'password_organisasi',
-        'telp_organisasi'
+        'telp_organisasi',
+        'id_jabatan',
     ];
+
+    public function jabatan()
+    {
+        return $this->hasMany(Jabatan::class, 'id_jabatan');
+    }
 }

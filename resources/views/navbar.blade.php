@@ -8,7 +8,6 @@
   <link href="https://cdn.jsdelivr.net/npm/@coreui/coreui@5.0.0/dist/css/coreui.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
   <style>
-
     .logo {
       width: 75px;
       height: 35px;
@@ -108,29 +107,102 @@
       </form>
     </div>
 
-    <div style="align-items: center; justify-content: center; display: flex; max-width: 300px; margin-left: 10px;">
-      <i class="bi bi-cart-fill me-4" style="font-size: 1.75rem; color: #003c1f;"></i>
-      <div class="navbar-profil"id="refoContainer" style="position: relative;">
-        <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" />
-        <span class="fw-bold d-none d-sm-inline" id="refoName" style="cursor: pointer;">{{ session('nama_pembeli', 'Refo') }}</span>  
-        <!-- modal -->
-        <div id="refoModal">
-          <div class="refo-modal-content">
-            <div class="refo-left">
-              <h5 class="mb-2"><strong>Poin Pembeli 🪙</strong></h5>
-              <h5 class="mb-2" style="color: #016839"><strong>{{ session('poin_pembeli', 'Refo') }}</strong></h5>
-            </div>
-            <div class="refo-right">
-              <p onclick="window.location.href='{{ route('profile') }}';"><strong>Pengaturan</strong></p>
-              <p  onclick="window.location.href='{{ route('pesanan') }}';"><strong>Pesanan</strong></p>
-              <button class="log-out" onclick="toggleRefoModal()">Log out <i class="bi bi-box-arrow-right" style="color: white; font-weight: bold;"></i></button>
+    @if (session('id_jabatan') == 8)
+      <div style="align-items: center; justify-content: center; display: flex; max-width: 300px; margin-left: 10px;">
+        <i class="bi bi-cart-fill me-4" style="font-size: 1.75rem; color: #003c1f;"></i>
+        <div class="navbar-profil"id="refoContainer" style="position: relative;">
+          <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" />
+          <span class="fw-bold d-none d-sm-inline" id="refoName" style="cursor: pointer;">{{ session('nama_pembeli', 'Refo') }}</span>  
+          <!-- modal -->
+          <div id="refoModal">
+            <div class="refo-modal-content">
+              <div class="refo-left">
+                <h5 class="mb-2"><strong>Poin Pembeli 🪙</strong></h5>
+                <h5 class="mb-2" style="color: #016839"><strong>{{ session('poin_pembeli', 'Refo') }}</strong></h5>
+              </div>
+              <div class="refo-right">
+                <p onclick="window.location.href='{{ route('profile') }}';"><strong>Pengaturan</strong></p>
+                <p  onclick="window.location.href='{{ route('pesanan') }}';"><strong>Pesanan</strong></p>
+                <button class="log-out" onclick="toggleRefoModal()">Log out <i class="bi bi-box-arrow-right" style="color: white; font-weight: bold;"></i></button>
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    
+    @elseif (session('id_jabatan') == 3)
+      <div class="d-flex align-items-center" style="margin-right: 100px;">
+        <i class="bi bi-cart-fill me-4" style="font-size: 1.75rem; color: #003c1f;"></i>
+        <div class="d-flex align-items-center gap-2" id="adminContainer" style="position: relative;">
+          <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" />
+          <span class="fw-bold d-none d-sm-inline" id="adminName" style="cursor: pointer;">Admin</span>
+          <div id="adminModal" class="position-absolute top-100 start-0 p-3" style="z-index: 1050; display: none; width: 300px; margin-top: 10px; margin-left: -70px;">
+            <div class="bg-white border rounded shadow p-3">
+              <p style="color: #016839; cursor: pointer;" onclick="window.location.href='#';"><strong>Pengaturan</strong></p>
+              <hr style="border: 1px solid #ccc; width: 100%; margin: 20px auto;">
+              <p style="color: #016839; cursor: pointer;" onclick="window.location.href='/kelolaOrganisasi';"><strong>Kelola Organisasi</strong></p>
+              <hr style="border: 1px solid #ccc; width: 100%; margin: 20px auto;">
+              <p style="color: #016839; cursor: pointer;" onclick="window.location.href='/kelolaMerchandise';"><strong>Kelola Merchandise</strong></p>
+              <hr style="border: 1px solid #ccc; width: 100%; margin: 20px auto;">
+              <p style="color: #016839; cursor: pointer;" onclick="window.location.href='/kelolaPegawai';"><strong>Kelola Pegawai</strong></p>
+              <hr style="border: 1px solid #ccc; width: 100%; margin: 20px auto;">
+              <p style="color: #016839; cursor: pointer;" onclick="window.location.href='/kelolaJabatan';"><strong>Kelola Jabatan</strong></p>
+              <div class="d-flex justify-content-end">
+                <button class="btn btn-sm btn-danger" onclick="toggleAdminModal()">Close <i class="bi bi-box-arrow-right"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    
+    @elseif (session('id_jabatan') == 2)
+      <div class="d-flex align-items-center" style="margin-right: 100px;">
+        <i class="bi bi-cart-fill me-4" style="font-size: 1.75rem; color: #003c1f;"></i>
+        <div class="d-flex align-items-center gap-2" id="CsContainer" style="position: relative;">
+          <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" />
+          <span class="fw-bold d-none d-sm-inline" id="CsName" style="cursor: pointer;">CS</span>
+          <div id="CsModal" class="position-absolute top-100 start-0 p-3" style="z-index: 1050; display: none; width: 300px; margin-top: 10px; margin-left: -70px;">
+            <div class="bg-white border rounded shadow p-3">
+              <p style="color: #016839; cursor: pointer;" onclick="window.location.href='#';"><strong>Pengaturan</strong></p>
+              <hr style="border: 1px solid #ccc; width: 100%; margin: 20px auto;">
+              <p style="color: #016839; cursor: pointer;" onclick="window.location.href='/kelolaPenitip';"><strong>Kelola Penitip</strong></p>
+              <hr style="border: 1px solid #ccc; width: 100%; margin: 20px auto;">
+              <p style="color: #016839; cursor: pointer;" onclick="window.location.href='/';"><strong>Kelola Pesan</strong></p>
+              <hr style="border: 1px solid #ccc; width: 100%; margin: 20px auto;">
+              <p style="color: #016839; cursor: pointer;" onclick="window.location.href='/';"><strong>Kelola Pembayaran</strong></p>
+              <div class="d-flex justify-content-end">
+                <button class="btn btn-sm btn-danger" onclick="toggleCsModal()">Close <i class="bi bi-box-arrow-right"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    @elseif (session('id_jabatan') == 10)
+      <div class="d-flex align-items-center" style="margin-right: 100px;">
+        <i class="bi bi-cart-fill me-4" style="font-size: 1.75rem; color: #003c1f;"></i>
+        <div class="d-flex align-items-center gap-2" id="penitipContainer" style="position: relative;">
+          <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" />
+          <span class="fw-bold d-none d-sm-inline" id="penitipName" style="cursor: pointer;">Penitip</span>
+          <div id="penitipModal" class="position-absolute top-100 start-0 p-3" style="z-index: 1050; display: none; width: 300px; margin-top: 10px; margin-left: -70px;">
+            <div style="background: white; border: 1px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); padding: 16px; display: flex; justify-content: space-between; align-items: flex-start; width: 300px; font-family: sans-serif;">
+              <div>
+                  <p style="margin: 0; font-weight: bold;">Poin Reward 🪙</p>
+                  <p style="margin: 0; color: #016839; font-weight: bold;">2000</p>
+                  <p style="margin: 16px 0 0 0; font-weight: bold;">Saldo 💸</p>
+                  <p style="margin: 0; color: #016839; font-weight: bold;">Rp 200.000</p>
+              </div>
+              <div style="border-left: 1px solid #ccc; padding-left: 12px;">
+                  <p style="margin: 0 0 8px 0; color: #333; cursor: pointer;" onclick="window.location.href='/profilePenitip';">Profil</p>
+                  <p style="margin: 0 0 8px 0; color: #333; cursor: pointer;" onclick="window.location.href='/penjualan';">Penjualan</p>
+                  <button class="btn btn-danger" style="margin-top: 12px; font-weight: bold; cursor: pointer;" onclick="togglePenitipModal()">
+                      Keluar <i class="bi bi-box-arrow-right"></i>
+                  </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    @endif
   </nav>
-
 </body>
 <script>
     function toggleRefoModal() {

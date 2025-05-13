@@ -26,11 +26,17 @@ class Pembeli extends Model
         'password_pembeli',
         'telp_pembeli',
         'poin_pembeli',
+        'id_jabatan',
     ];
     public function alamats()
-{
-    return $this->hasMany(Alamat::class, 'id_pembeli');
-}
+    {
+        return $this->hasMany(Alamat::class, 'id_pembeli');
+    }
+
+    public function jabatan()
+    {
+        return $this->hasMany(Jabatan::class, 'id_jabatan');
+    }
 }
 
 
