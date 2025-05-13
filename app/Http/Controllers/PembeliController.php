@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Pembeli;
+use App\Models\Organisasi;
 use App\Models\Alamat;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
 
 class PembeliController extends Controller
 {
@@ -28,6 +30,7 @@ class PembeliController extends Controller
                 'password_pembeli' => Hash::make($validated['password_pembeli']),
                 'telp_pembeli' => $validated['telp_pembeli'],
                 'poin_pembeli' => 0,
+                'id_jabatan' => 8,
             ]);
 
             Alamat::create([
@@ -36,24 +39,25 @@ class PembeliController extends Controller
             ]);
 
         } else {
-            // Ganti dengan tabel dan field organisasi sesuai skemamu
-            $last = Organisasi::select('id_organisasi')
-                  ->select('id_organisasi')
-                  ->orderByDesc('id_organisasi')
-                  ->first();
+            $lastNumber = DB::table('organisasi')
+                ->select(DB::raw('MAX(CAST(SUBSTRING(id_organisasi, 4) AS UNSIGNED)) as max_id'))
+                ->value('max_id') ?? 0;
 
-        $lastNumber = $last ? intval(substr($last->id_organisasi, 3)) : 0;
-        $newId = 'ORG' . str_pad($lastNumber + 1, 3, '0', STR_PAD_LEFT);
+            // Buat ID baru
+            $newId = 'ORG' . $lastNumber + 1;
 
-        Organisasi::create([
-            'id_organisasi' => $newId,
-            'nama_organisasi' => $validated['nama_pembeli'],
-            'email_organisasi' => $validated['email_pembeli'],
-            'password_organisasi' => Hash::make($validated['password_pembeli']),
-            'telp_organisasi' => $validated['telp_pembeli'],
-            'alamat_organisasi' => $validated['alamat'],
-        ]);
+
+            Organisasi::create([
+                'id_organisasi' => $newId,
+                'nama_organisasi' => $validated['nama_pembeli'],
+                'email_organisasi' => $validated['email_pembeli'],
+                'password_organisasi' => Hash::make($validated['password_pembeli']),
+                'telp_organisasi' => $validated['telp_pembeli'],
+                'alamat_organisasi' => $validated['alamat'],
+                'id_jabatan' => 9,
+            ]);
         }
+
 
         return redirect()->back()->with('success', 'Registrasi berhasil! Silakan login.');
     }

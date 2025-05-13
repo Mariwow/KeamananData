@@ -26,6 +26,12 @@ class Penitip extends Model
         'rating_penitip',
         'poin_penitip',
         'badge_penitip',
-        'foto_ktp'
+        'foto_ktp',
+        'id_jabatan',
     ];
+
+    public function jabatan()
+    {
+        return $this->hasMany(Jabatan::class, 'id_jabatan');
+    }
 }
