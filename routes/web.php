@@ -10,6 +10,7 @@ use App\Http\Controllers\loginController;
 use App\Http\Controllers\OrganisasiController;
 use App\Http\Controllers\KategoriController;
 use App\Http\Controllers\RequestDonasiController;
+use App\Http\Controllers\TransaksiPenjualanController;
 
 Route::get('/', [BarangController::class, 'index2'])->name('umum');
 Route::get('/filter-barang/{id_kategori}', [BarangController::class, 'filterByKategori']);
@@ -45,9 +46,7 @@ Route::get('/penjualan', function () {
     return view('penjualan');
 })->name('penjualan');
 
-Route::get('/pesanan', function () {
-    return view('pesanan');
-})->name('pesanan');
+Route::get('/pesanan', [TransaksiPenjualanController::class, 'index'])->name('pesanan');
 
 Route::get('/homeCs', function () {
     return view('homeCs');

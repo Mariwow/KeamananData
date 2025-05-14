@@ -43,15 +43,15 @@
       height:200px;
     }
     .container-pesanan {
-      background: FFFFFF;
+      background: #FFFFFF;
       border-radius: 20px;
       padding: 40px;
       box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+      display: flex;
       align-items: center;
       gap: 10px;
       border: 1px solid #ccc;
-      margin: 30px 0px 25px 20px;
-      min-height: 500px;
+      margin: 30px 0px 10px 20px;
       height: auto;
       width: 1200px;
     }
@@ -142,22 +142,22 @@
         <div style="display: flex; gap: 20px;">
             <div class="container-poin" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; height: 200px; border: 1px solid #ccc; padding: 10px; box-sizing: border-box;">
                 <p style="font-size: 18px; margin: 0;"><strong>Poin Pembeli</strong></p>
-                <p style="font-size: 18px; color: #016839; margin: 4px 0;"><strong>2000</strong></p>
+                <p style="font-size: 18px; color: #016839; margin: 4px 0;"><strong>{{ session('poin_pembeli', '0') }}</strong></p>
                 <p style="font-size: 10px; text-align: center; margin: 0;"><strong>Unduh aplikasi untuk menukarkan poin dengan merchandise menarik!</strong></p>
             </div>
-            <div class="container-pesanan" style="display: flex; flex-direction: column;gap: 6px; padding: 10px; box-sizing: border-box; margin-left: 20px;">
-                <ul class="nav nav-underline">
+            <div class="container-pesanan" style=" justify-content: center; align-items: center; display: flex; flex-direction: column; gap: 6px; padding: 10px; box-sizing: border-box; margin-left: 20px; align-items: flex-start;">
+                <ul class="nav nav-underline" style="margin-left: 50px; display: flex; gap: 30px;">
                     <li class="nav-item">
-                        <a class="nav-link" style="color: #016839;" href="{{ route('profile') }}"><strong>Profile</strong></a>
+                    <a class="nav-link" style="color: #016839;" href="{{ route('profile') }}"><strong>Profile</strong></a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" style="color: #016839;" href="{{ route('alamat') }}"><strong>Alamat</strong></a>
+                    <a class="nav-link" style="color: #016839;" href="{{ route('alamat') }}"><strong>Alamat</strong></a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link active" style="color: #016839;" aria-current="page" href="{{ route('pesanan') }}"><strong>Pesanan</strong></a>
+                    <a class="nav-link active" style="color: #016839;" href="{{ route('pesanan') }}"><strong>Pesanan</strong></a>
                     </li>
                 </ul>
-                <hr style="border: 2px solid #; width: 100%; margin-top: 10px;">
+                <hr style="border: 2px solid; width: 100%; margin-top: 10px;">
                 <div class="w-100 d-flex justify-content-start px-4">
                     <form class="d-flex align-items-center position-relative me-3" style="width: 100%;" role="search">
                         <i class="bi bi-search position-absolute" style="left: 10px; color: gray;"></i>
@@ -176,216 +176,92 @@
                         <button type="button" class="btn btn-status">Selesai</button>
                     </div>
                 </div>
+               @php
+                    $grouped = $transaksis->groupBy(function ($item) {
+                        return optional($item->detail_transaksi->first())->nota_transaksi;
+                    });
+                @endphp
 
-                <div class="mt-4 mx-4 p-3 border rounded w-100" style="background-color: #fff; border: 1px solid #ccc;">
-                    <div class="d-flex align-items-center mb-2">
-                        <small class="text-muted me-2">29/04/2025</small>
-                        <span class="badge bg-danger me-2">Gagal</span>
-                        <small class="text-muted me-2">25.04.19</small>
-                    </div>
-                    <div class="border border-danger p-2 rounded bg-white m-2">
-                        <strong>Digagalkan CS karena anda tidak mengirimkan bukti transfer dalam kurun waktu yang ditentukan</strong>
-                    </div>
-                    <div class="d-flex justify-content-between">
-                        <!-- Daftar Produk -->
-                        <div class="flex-grow-1">
-                            <!-- Produk 1 -->
-                            <div class="d-flex align-items-center border-bottom pb-2 mb-2">
-                                <img src="{{ asset('images/jaketBayi.png') }}" alt="jaket" class="me-3" style="width: 60px; height: 60px; object-fit: cover;">
-                                <div>
-                                    <div><strong>Jaket Bayi MnH</strong></div>
-                                    <div class="text-muted small">Ibu Suryati</div>
-                                    <div class="fw-bold" style="color: #016839;">Rp 200.000</div>
+                @foreach ($grouped as $nota => $transaksiGroup)
+                    @php
+                        $transaksi = $transaksiGroup->first();
+                        $details = $transaksi->detail_transaksi;
+                    @endphp
+                    <div class="mt-4 mx-4 p-3 border rounded" style="background-color: #fff; border: 1px solid #ccc; width: 1130px;">
+                        <div class="d-flex flex-column mb-3">
+                            {{-- Tanggal Lunas dan Nomor Nota --}}
+                            <div class="d-flex align-items-center mb-2 position-relative">
+                                <small class="text-muted me-2">{{ \Carbon\Carbon::parse($transaksi->tgl_lunas)->format('d/m/Y') }} || </small>
+
+                                <span class="badge position-absolute top-50 start-50 translate-middle 
+                                    @if($transaksi->status_transaksi == 'berhasil') 
+                                        bg-success 
+                                    @elseif($transaksi->status_transaksi == 'diproses') 
+                                        bg-warning 
+                                    @elseif($transaksi->status_transaksi == 'gagal') 
+                                        bg-danger 
+                                    @endif">
+                                    {{ $transaksi->status_transaksi }}
+                                </span>
+
+                                <small class="text-muted ms-1">nomor nota : {{ $nota }}</small>
+                            </div>
+
+                            {{-- Pesan jika gagal --}}
+                            @if($transaksi->status_transaksi == 'gagal')
+                                <div class="text-danger fw-bold mt-1">Anda Gagal Melakukan Pembayaran</div>
+                            @endif
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <!-- Daftar Produk -->
+                            <div class="flex-grow-1">
+                                @foreach ($details as $detail)
+                                    <div class="d-flex align-items-center border-bottom pb-2 mb-2">
+                                        <img src="{{ asset('images/jaketBayi.png') }}" alt="jaket" class="me-3" style="width: 60px; height: 60px; object-fit: cover;">
+                                        <div>
+                                            <div><strong>{{ $detail->barang->nama_barang }}</strong></div>
+                                            <div class="text-muted small">{{ $detail->barang->penitip->nama_penitip }}</div>
+                                            <div class="fw-bold" style="color: #016839;"> Rp {{ number_format($detail->barang->harga_barang, 0, '.', '.') }}</div>
+                                        </div>
+                                    </div>
+                                @endforeach
+
+                                {{-- Metode Pengiriman dan Ongkir ditampilkan SEKALI di bawah daftar barang --}}
+                                <div class="mt-2">
+                                    <div class="text-muted small"><strong>Metode Pengiriman: </strong>{{ $transaksi->metode_pengiriman }}</div>
+                                    <div class="text-muted small"><strong>Ongkos Kirim: </strong>Rp {{ number_format($transaksi->ongkos_kirim, 0, '.', '.') }}</div>
                                 </div>
                             </div>
 
-                            <!-- Produk 2 -->
-                            <div class="d-flex align-items-center">
-                                <img src="{{ asset('images/teddy.png') }}" alt="boneka" class="me-3" style="width: 60px; height: 60px; object-fit: cover;">
-                                <div>
-                                    <div><strong>Boneka Teddy</strong></div>
-                                    <div class="text-muted small">Ibu Suryati</div>
-                                    <div class="fw-bold" style="color: #016839;">Rp 200.000</div>
-                                </div>
+                            <!-- Total Belanja -->
+                            <div class="d-flex flex-column justify-content-center align-items-center text-center" style="min-width: 200px;">
+                                <div class="fw-bold text-end">Total Belanja</div>
+                                <div class="fw-bold fs-5 text-end" style="color: #016839;">Rp {{ number_format($transaksi->total_harga, 0, '.', '.') }}</div>
                             </div>
                         </div>
 
-                        <!-- Total Belanja -->
-                        <div class="d-flex flex-column justify-content-center align-items-center text-center" style="min-width: 200px;">
-                            <div class="fw-bold text-end">Total Belanja</div>
-                            <div class="fw-bold fs-5 text-end" style="color: #016839;">Rp 500.000</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="mt-4 mx-4 p-3 border rounded w-100" style="background-color: #fff; border: 1px solid #ccc;">
-                    <div class="d-flex align-items-center mb-2">
-                        <small class="text-muted me-2">29/04/2025</small>
-                        <span class="badge bg-warning me-2">Diproses</span>
-                        <small class="text-muted me-2">25.04.19</small>
-                    </div>
-                    <div class="border border-warning p-2 rounded bg-white m-2">
-                        <strong>Bukti transfer masih ditinjau oleh CS</strong>
-                    </div>
-                    <div class="d-flex justify-content-between">
-                        <!-- Daftar Produk -->
-                        <div class="flex-grow-1">
-                            <!-- Produk 1 -->
-                            <div class="d-flex align-items-center border-bottom pb-2 mb-2">
-                                <img src="{{ asset('images/jaketBayi.png') }}" alt="jaket" class="me-3" style="width: 60px; height: 60px; object-fit: cover;">
-                                <div>
-                                    <div><strong>Jaket Bayi MnH</strong></div>
-                                    <div class="text-muted small">Ibu Suryati</div>
-                                    <div class="fw-bold" style="color: #016839;">Rp 200.000</div>
+                        <!-- Tombol Aksi -->
+                        @if ($transaksi->status_transaksi !== 'gagal')
+                            <div class="align-items-center mb-2 mt-3">
+                                <div class="d-flex justify-content-end gap-2">
+                                    @if ($transaksi->metode_pengiriman === 'ambil sendiri' && $transaksi->status_transaksi === 'berhasil')
+                                        <button class="btn fw-bold px-4" style="border: 1px solid #016839; color: #016839;" data-bs-toggle="modal" data-bs-target="#unduhNota">
+                                            Unduh Nota
+                                        </button>
+                                        <button class="btn fw-bold px-4" style="background-color: #016839; color: #fff;">
+                                            Beri Penilaian
+                                        </button>
+                                    @elseif ($transaksi->metode_pengiriman === 'antar kurir' && in_array($transaksi->status_transaksi, ['berhasil', 'diproses']))
+                                        <button class="btn fw-bold px-5" style="border: 1px solid #016839; color: #016839;" data-bs-toggle="modal" data-bs-target="#unduhNota">
+                                            Unduh Nota
+                                        </button>
+                                    @endif
                                 </div>
                             </div>
-
-                            <!-- Produk 2 -->
-                            <div class="d-flex align-items-center">
-                                <img src="{{ asset('images/teddy.png') }}" alt="boneka" class="me-3" style="width: 60px; height: 60px; object-fit: cover;">
-                                <div>
-                                    <div><strong>Boneka Teddy</strong></div>
-                                    <div class="text-muted small">Ibu Suryati</div>
-                                    <div class="fw-bold style=" style="color: #016839;">Rp 200.000</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Total Belanja -->
-                        <div class="d-flex flex-column justify-content-center align-items-center text-center" style="min-width: 200px;">
-                            <div class="fw-bold text-end">Total Belanja</div>
-                            <div class="fw-bold fs-5 text-end" style="color: #016839;">Rp 500.000</div>
-                        </div>
+                        @endif
                     </div>
-                </div>
-
-                <div class="mt-4 mx-4 p-3 border rounded w-100" style="background-color: #fff; border: 1px solid #ccc;">
-                    <div class="d-flex align-items-center mb-2">
-                        <small class="text-muted me-2">29/04/2025</small>
-                        <span class="badge bg-danger me-2">Belum dibayar</span>
-                        <small class="text-muted me-2">25.04.19</small>
-                    </div>
-                    <div class="d-flex justify-content-between">
-                        <!-- Daftar Produk -->
-                        <div class="flex-grow-1">
-                            <!-- Produk 1 -->
-                            <div class="d-flex align-items-center border-bottom pb-2 mb-2">
-                                <img src="{{ asset('images/jaketBayi.png') }}" alt="jaket" class="me-3" style="width: 60px; height: 60px; object-fit: cover;">
-                                <div>
-                                    <div><strong>Jaket Bayi MnH</strong></div>
-                                    <div class="text-muted small">Ibu Suryati</div>
-                                    <div class="fw-bold" style="color: #016839;">Rp 200.000</div>
-                                </div>
-                            </div>
-
-                            <!-- Produk 2 -->
-                            <div class="d-flex align-items-center">
-                                <img src="{{ asset('images/teddy.png') }}" alt="boneka" class="me-3" style="width: 60px; height: 60px; object-fit: cover;">
-                                <div>
-                                    <div><strong>Boneka Teddy</strong></div>
-                                    <div class="text-muted small">Ibu Suryati</div>
-                                    <div class="fw-bold" style="color: #016839;">Rp 200.000</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Total Belanja -->
-                        <div class="d-flex flex-column justify-content-center align-items-center text-center" style="min-width: 200px;">
-                            <div class="fw-bold text-end">Total Belanja</div>
-                            <div class="fw-bold fs-5 text-end" style="color: #016839;">Rp 500.000</div>
-                        </div>
-                    </div>
-                    <!-- Total + Countdown -->
-                    <div class="d-flex justify-content-between align-items-center mb-2 mt-3">
-                        <div>
-                            <div><strong>Batas upload bukti transfer:</strong> <span class="text-danger fw-bold">14:59</span></div>
-                            <a href="#" class="d-block text-success small mt-1" data-bs-toggle="modal" data-bs-target="#panduanPembayaran"><i class="bi bi-info-circle-fill"  style="color: #016839;"></i> Panduan pembayaran</a>
-                        </div>
-                        <div class="d-flex justify-content-end">
-                            <button class="btn btn-danger fw-bold px-4 text-white" data-bs-toggle="modal" data-bs-target="#buktiTransferModal">
-                                Kirim bukti transfer
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="mt-4 mx-4 p-3 border rounded w-100" style="background-color: #fff; border: 1px solid #ccc;">
-                    <div class="d-flex align-items-center mb-2">
-                        <small class="text-muted me-2">29/04/2025</small>
-                        <span class="badge me-2" style="background-color: #016839;">Dikirim</span>
-                        <small class="text-muted me-2">25.04.19</small>
-                    </div>
-                    <div class="d-flex justify-content-between">
-                        <!-- Daftar Produk -->
-                        <div class="flex-grow-1">
-                            <!-- Produk 1 -->
-                            <div class="d-flex align-items-center border-bottom pb-2 mb-2">
-                                <img src="{{ asset('images/jaketBayi.png') }}" alt="jaket" class="me-3" style="width: 60px; height: 60px; object-fit: cover;">
-                                <div>
-                                    <div><strong>Jaket Bayi MnH</strong></div>
-                                    <div class="text-muted small">Ibu Suryati</div>
-                                    <div class="fw-bold" style="color: #016839;">Rp 200.000</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Total Belanja -->
-                        <div class="d-flex flex-column justify-content-center align-items-center text-center" style="min-width: 200px;">
-                            <div class="fw-bold text-end">Total Belanja</div>
-                            <div class="fw-bold fs-5 text-end" style="color: #016839;">Rp 500.000</div>
-                        </div>
-                    </div>
-                    <!-- Total + Countdown -->
-                    <div class="align-items-center mb-2 mt-3">
-                        <div class="d-flex justify-content-end">
-                            <button class="btn fw-bold px-5" style="border: 1px solid #016839; color: #016839;" data-bs-toggle="modal" data-bs-target="#unduhNota">
-                                Unduh Nota
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="mt-4 mx-4 p-3 border rounded w-100" style="background-color: #fff; border: 1px solid #ccc;">
-                    <div class="d-flex align-items-center mb-2">
-                        <small class="text-muted me-2">29/04/2025</small>
-                        <span class="badge me-2" style="background-color: #016839;">Selesai</span>
-                        <small class="text-muted me-2">25.04.19</small>
-                    </div>
-                    <div class="d-flex justify-content-between">
-                        <!-- Daftar Produk -->
-                        <div class="flex-grow-1">
-                            <!-- Produk 1 -->
-                            <div class="d-flex align-items-center border-bottom pb-2 mb-2">
-                                <img src="{{ asset('images/jaketBayi.png') }}" alt="jaket" class="me-3" style="width: 60px; height: 60px; object-fit: cover;">
-                                <div>
-                                    <div><strong>Jaket Bayi MnH</strong></div>
-                                    <div class="text-muted small">Ibu Suryati</div>
-                                    <div class="fw-bold" style="color: #016839;">Rp 200.000</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Total Belanja -->
-                        <div class="d-flex flex-column justify-content-center align-items-center text-center" style="min-width: 200px;">
-                            <div class="fw-bold text-end">Total Belanja</div>
-                            <div class="fw-bold fs-5 text-end" style="color: #016839;">Rp 500.000</div>
-                        </div>
-                    </div>
-                    <!-- Total + Countdown -->
-                    <div class="d-flex flex-row-reverse align-items-center mb-2 mt-3">
-                        <div class="p-2">
-                            <button class="btn fw-bold px-4 text-white" style="background-color:#016839; color: #016839;" data-bs-toggle="modal" data-bs-target="#beriPenilaian">
-                                Beri Penilaian
-                            </button>
-                        </div>
-                        <div>
-                            <button class="btn fw-bold px-5" style="border: 1px solid #016839; color: #016839;" data-bs-toggle="modal" data-bs-target="#unduhNota">
-                                Unduh Nota
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
+                @endforeach
             </div>
         </div>
     <!-- Footer -->

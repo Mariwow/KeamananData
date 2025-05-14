@@ -28,4 +28,5 @@ class Detail_transaksi extends Model
     {
         return $this->belongsTo(Transaksi_penjualan::class, 'id_transaksi');
     }
+
 }
