@@ -132,7 +132,8 @@ class loginController extends Controller
 
         return back()->withErrors(['email' => 'Email atau password salah'])->withInput();
     }
-        public function alamat()
+    
+    public function alamat()
     {
         $id_pembeli = session('id_pembeli'); // pastikan ID pembeli disimpan saat login
 

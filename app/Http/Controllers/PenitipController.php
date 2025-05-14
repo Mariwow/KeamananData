@@ -111,74 +111,19 @@ class PenitipController extends Controller
         return redirect()->back()->with('success', 'Data penitip berhasil dihapus.');
     }
 
-    public function logout(Request $request)
-    {
-        $penitip = Penitip::create([
-            'nama_penitip' => $request->nama_penitip,
-            'email_penitip' => $request->email_penitip,
-            'password_penitip' => Hash::make($request->password_penitip),
-            'telp_penitip' => $request->telp_penitip,
-            'rating_penitip' => $request->rating_penitip,
-            'poin_penitip' => $request->poin_penitip,
-            'badge_penitip' => $request->badge_penitip,
-            'file_ktp' => $request->file_ktp,
-            'id_jabatan' => $request->id_jabatan,
-            'no_ktp' => $request->no_ktp,
-        ]);
-    }
-
-    //     return response()->json([
-    //         'penitip' => $penitip,
-    //         'message' => 'Penitip registered successfully'
-    //     ], 201);
-    // }
-    }
-
-    // public function show($id)
+    // public function logout(Request $request)
     // {
-    //     if(Auth::check()){
-    //         Auth::user()->tokens()->delete();
-    //         return response()->json(['message' => 'Logout successful']);
-    //     }
-    //     return request()->json(['message' => 'Not Logged in'], 401);
-    // }
-
-    public function destroy($id)
-    {
-        $penitip = Penitip::findOrFail($id);
-        $penitip->delete();
-
-    // public function show($id)
-    // {
-    //     $pegawai = Pegawai::with('jabatan')->findOrFail($id);
-    //     return response()->json($pegawai);
-    // }
-
-    // public function update(Request $request, $id)
-    // {
-    //     $penitip = Penitip::findOrFail($id);
-
-    //     $validated = $request->validate([
-    //         'nama_penitip' => 'sometimes|required|string|max:255',
-    //         'email_penitip' => 'sometimes|required|email|max:255',
-    //         'password_penitip' => 'sometimes|required|string|min:6',
-    //         'telp_penitip' => 'sometimes|required|string|max:20',
-    //         'rating_penitip' => 'nullable|numeric|min:0|max:5',
-    //         'poin_penitip' => 'nullable|integer',
-    //         'badge_penitip' => 'nullable|string|max:100',
+    //     $penitip = Penitip::create([
+    //         'nama_penitip' => $request->nama_penitip,
+    //         'email_penitip' => $request->email_penitip,
+    //         'password_penitip' => Hash::make($request->password_penitip),
+    //         'telp_penitip' => $request->telp_penitip,
+    //         'rating_penitip' => $request->rating_penitip,
+    //         'poin_penitip' => $request->poin_penitip,
+    //         'badge_penitip' => $request->badge_penitip,
+    //         'file_ktp' => $request->file_ktp,
+    //         'id_jabatan' => $request->id_jabatan,
+    //         'no_ktp' => $request->no_ktp,
     //     ]);
-
-    //     $penitip->update($validated);
-
-    //     return response()->json($penitip);
-    // }
-
-
-    // public function destroy($id)
-    // {
-    //     $penitip = Penitip::findOrFail($id);
-    //     $penitip->delete();
-
-    //     return response()->json(['message' => 'Penitip deleted successfully']);
     // }
 }

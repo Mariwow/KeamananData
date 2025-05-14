@@ -308,7 +308,7 @@
         </div>
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
             <div style="display: flex; align-items: center; gap: 10px;">
-                <form class="search-container" onsubmit="return handleSearch(event)" style="display: flex; align-items: center; gap: 5px;">
+                <form class="search-container" action="{{ route('requestDonasi') }}" method="GET" style="display: flex; align-items: center; gap: 5px;">
                     <input type="text" placeholder="Cari Request Donasi" name="search" />
                     <button type="submit">
                         <i class="bi bi-search"></i>
@@ -319,7 +319,6 @@
                 </button>
             </div>
             <div style="display: flex; align-items: center; gap: 10px; margin-left: auto; margin-top: -20px">
-                <button type="button" class="btn btn-danger" style="width: 100px; height: 40px;"><strong>Hapus</strong></button>
                 <button type="button" class="btn btn-success" style="width: 200px; height: 40px;" data-bs-toggle="modal" data-bs-target="#modalTambahRequest">
                     <strong><i class="bi bi-plus-square-fill" style="font-size: 20px"></i> Tambah Request</strong>
                 </button>
@@ -331,12 +330,15 @@
                                     <i type="button" class="fa-solid fa-rectangle-xmark" data-bs-dismiss="modal" aria-label="Close" style="position: absolute; top: 10px; right: 10px; color: #016839; font-size: 2.5rem; cursor: pointer;"></i>
                                     <p style="font-size: 20px;"><strong>Request Barang</strong></p>
                                     <p>Tulis Barang yang Kamu Butuhkan</p>
-                                    <textarea placeholder="Contoh: Lampu Belajar" style="width: 100%; height: 150px; font-size: 16px; padding: 10px;"></textarea>
-                                    <div class="d-flex justify-content-center mt-3">
-                                        <button type="button" class="btn btn-success fw-bold px-4" style="background-color: #016839; width: 150px;">
-                                            Request
-                                        </button>
-                                    </div>
+                                    <form id="requestForm" action="{{ route('request.store') }}" method="POST">
+                                      @csrf
+                                      <textarea name="barang_request" placeholder="Contoh: Lampu Belajar" style="width: 100%; height: 150px; font-size: 16px; padding: 10px;"></textarea>
+                                      <div class="d-flex justify-content-center mt-3">
+                                          <button type="submit" class="btn btn-success fw-bold px-4" style="background-color: #016839; width: 150px;">
+                                              Request
+                                          </button>
+                                      </div>
+                                  </form>
                                 </div>
                             </div>
                         </div>
@@ -353,37 +355,34 @@
                     <strong>Tanggal Request</strong>
                 </div>
                 <div class="col" style="margin-right:-140px;">
-                    <strong>Edit</strong>
+                    <strong>Status Request</strong>
+                </div>
+                <div class="col" style="margin-right:-140px;">
+                    <strong>Action</strong>
                 </div>
             </div>
         </div>
-        @php
-            $requestList = [
-                [
-                    'request' => 'perlengkapan bayi',
-                    'tanggal' => '2025-03-31',
-                ],
-                [
-                    'request' => 'perlengkapan bayi',
-                    'tanggal' => '2025-03-31',
-                ],
-                [
-                    'request' => 'perlengkapan bayi',
-                    'tanggal' => '2025-03-31',
-                ],
-            ];
-        @endphp
         <div class="container-kolomOrganisasi py-2">
             <div class="container" style="font-size: 14px;">
                 @foreach ($requestList as $index => $org)
                 <div class="row align-items-start mb-3 border-bottom pb-2" style="margin-left: 20px">
                     <div class="col d-flex align-items-start">
-                        <span class="mt-2">{{ $org['request'] }}</span>
+                        <span class="mt-2">{{ $org->barang_request }}</span>  <!-- Menampilkan Request Barang -->
                     </div>
                     <div class="col d-flex align-items-start">
-                        <span class="mt-2">{{ $org['tanggal'] }}</span>
+                        <span class="mt-2">{{ \Carbon\Carbon::parse($org->tgl_request)->format('Y-m-d') }}</span>  <!-- Menampilkan Tanggal -->
                     </div>
-                    <div class="col-auto d-flex align-items-start justify-content-end ms-auto">
+                    <div class="col d-flex align-items-start">
+                        <span class="mt-2">{{ ucfirst($org->status_request) }}</span>  <!-- Menampilkan Status Request dengan Huruf Kapital -->
+                    </div>
+                    <div class="col-auto d-flex align-items-start justify-content-end ms-auto" style="gap: 10px;">
+                        <form action="{{ route('request.delete', $org->id_request) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus request ini?')">
+                          @csrf
+                          @method('DELETE')
+                          <button type="submit" class="btn btn-danger btn-sm">
+                              <i class="bi bi-trash3-fill"></i>
+                          </button>
+                        </form>
                         <button class="border-0 bg-transparent p-0" data-bs-toggle="modal" data-bs-target="#editRequest{{ $index }}">
                             <i class="bi bi-pencil-square" style="font-size: 1.5rem; color: #016839"></i>
                         </button>
@@ -397,15 +396,16 @@
                                     <i type="button" class="fa-solid fa-rectangle-xmark" data-bs-dismiss="modal" aria-label="Close" style="position: absolute; top: 10px; right: 10px; color: #016839; font-size: 2.5rem; cursor: pointer;"></i>
                                     <p style="font-size: 20px;"><strong>Update Request Barang</strong></p>
                                     <p>Tulis Barang yang Kamu Butuhkan</p>
-                                    <textarea placeholder="Contoh: Lampu Belajar" style="width: 100%; height: 150px; font-size: 16px; padding: 10px;"></textarea>
-                                    <div class="d-flex justify-content-center mt-3">
-                                      <button type="submit" class="btn btn-danger btn-sm">
-                                          <i class="bi bi-trash3-fill"></i>
-                                      </button>
-                                      <button type="button" class="btn btn-success fw-bold px-4" style="background-color: #016839; width: 150px;">
-                                          Request
-                                      </button>
-                                    </div>
+                                    <form method="POST" action="{{ route('request_donasi.update', $org->id_request) }}">
+                                      @csrf
+                                      @method('PUT')
+                                      <textarea name="barang_request" style="width: 100%; height: 150px; font-size: 16px; padding: 10px;">{{ $org->barang_request }}</textarea>
+                                      <div class="d-flex justify-content-center mt-3 gap-2">
+                                          <button type="submit" class="btn btn-success fw-bold px-4" style="background-color: #016839; width: 150px;">
+                                              Update
+                                          </button>
+                                      </div>
+                                    </form>
                                 </div>
                             </div>
                         </div>
@@ -476,6 +476,14 @@
         // Logika tab aktif berdasarkan path
         if (path.includes("requestDonasi")) {
             document.getElementById("tab-requestDonasi").classList.add("active");
+        }
+    </script>
+    <script>
+        if (window.location.search.includes('search=')) {
+            if (performance.navigation.type === 1) {
+                // Ini reload
+                window.location.href = window.location.pathname;
+            }
         }
     </script>
 </div>
