@@ -17,18 +17,27 @@ class DiskusiController extends Controller
     // Store a newly created resource in storage
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'id_diskusi' => 'required|string|unique:diskusi,id_diskusi',
-            'id_barang' => 'required|exists:barang,id_barang',
-            'id_penitip' => 'nullable|exists:penitip,id_penitip',
-            'id_pembeli' => 'nullable|exists:pembeli,id_pembeli',
-            'id_pegawai' => 'nullable|exists:pegawai,id_pegawai',
-            'chat_diskusi' => 'required|string',
-        ]);
+            // Validasi input
 
-        $diskusi = Diskusi::create($validated);
 
-        return response()->json($diskusi, 201);
+        $data = [
+            'id_barang' => $request->id_barang,
+            'chat_diskusi' => $request->pesan_diskusi_produk,
+        ];
+
+        // Cek siapa yang sedang login (pembeli atau pegawai)
+        if (session()->has('id_pembeli')) {
+            $data['id_pembeli'] = session('id_pembeli');
+        } elseif (session()->has('id_pegawai') && in_array(session('id_jabatan'), [2, 3])) {
+            $data['id_pegawai'] = session('id_pegawai');
+        } else {
+            return redirect()->back()->with('error', 'Anda tidak memiliki izin untuk berdiskusi.');
+        }
+
+        // Simpan ke database
+        Diskusi::create($data);
+
+        return redirect()->back()->with('success', 'Diskusi berhasil dikirim.');
     }
 
     // Display the specified resource
@@ -36,32 +45,5 @@ class DiskusiController extends Controller
     {
         $diskusi = Diskusi::with(['barang', 'penitip', 'pembeli', 'pegawai'])->findOrFail($id);
         return response()->json($diskusi);
-    }
-
-    // Update the specified resource in storage
-    public function update(Request $request, $id)
-    {
-        $diskusi = Diskusi::findOrFail($id);
-
-        $validated = $request->validate([
-            'id_barang' => 'sometimes|required|exists:barang,id_barang',
-            'id_penitip' => 'nullable|exists:penitip,id_penitip',
-            'id_pembeli' => 'nullable|exists:pembeli,id_pembeli',
-            'id_pegawai' => 'nullable|exists:pegawai,id_pegawai',
-            'chat_diskusi' => 'sometimes|required|string',
-        ]);
-
-        $diskusi->update($validated);
-
-        return response()->json($diskusi);
-    }
-
-    // Remove the specified resource from storage
-    public function destroy($id)
-    {
-        $diskusi = Diskusi::findOrFail($id);
-        $diskusi->delete();
-
-        return response()->json(['message' => 'Diskusi deleted successfully']);
     }
 }

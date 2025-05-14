@@ -71,6 +71,7 @@
       margin: 30px 0px 0px 20px;
       height: 550px;
       width: 1200px;
+      cursor: pointer;
     }
     .container-2{
       background: FFFFFF;

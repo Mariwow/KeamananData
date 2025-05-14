@@ -113,7 +113,7 @@
             <input type="password" class="form-control" id="password" name="password" placeholder="Masukkan Password Anda" required>
 
             <div style="align-self: flex-start; margin-top: -5px; margin-bottom: 10px;">
-              <a href="/lupa-password" style="font-weight: bold; font-family: 'Lato'; font-size: 14px; color: #016839; text-decoration: underline;">Lupa Password?</a>
+              <a href="/lupaPassword" style="font-weight: bold; font-family: 'Lato'; font-size: 14px; color: #016839; text-decoration: underline;">Lupa Password?</a>
             </div>
 
             <div style="display: grid; gap: 10px;">

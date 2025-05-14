@@ -206,7 +206,7 @@
     <div style="display: flex; flex-direction: column; gap: 16px;">
         <div class="container-poinPenitip">
             <p style="font-size: 18px; margin: 0;"><strong>Poin Reward🪙</strong></p>
-            <p style="font-size: 18px; color: #016839; margin: 4px 0;"><strong>2000</strong></p>
+            <p style="font-size: 18px; color: #016839; margin: 4px 0;"><strong>{{ $penitip->poin_penitip }}</strong></p>
             <p style="font-size: 10px; text-align: center; margin: 0;"><strong>Unduh aplikasi untuk menukarkan poin dengan merchandise menarik!</strong></p>
         </div>
 
@@ -250,27 +250,31 @@
             <button type="button" class="btn btn-status">Perlu Tindakan</button>
         </div>
     </div>
+    @foreach ($barang as $item)
     <div class="container-daftarBarang">
-        <img src="{{ asset('images/ikatpinggang.png') }}" alt=""  style="height: 44px; width: 44px;"/>
+        <img src="{{ asset('images/gambarBarang' . ($item->gambar_barang ?? 'default.png')) }}" alt="" style="height: 44px; width: 44px;" />
         <div class="container text-center">
             <div class="row">
                 <div class="col">
-                    <strong>Ikat Pinggang LV</strong><br>
-                    <span style="color: #016839; font-weight: bold;">Rp 200.000</span>
+                    <strong>{{ $item->nama_barang }}</strong><br>
+                    <span style="color: #016839; font-weight: bold;">Rp {{ number_format($item->harga_barang, 0, ',', '.') }}</span>
                 </div>
                 <div class="col">
                     <strong>Status</strong><br>
-                    <span style="color: #016839; font-weight: bold;">Belum Terjual</span>
+                    <span style="color: #016839; font-weight: bold;">{{ $item->status_barang }}</span>
                 </div>
                 <div class="col">
                     <strong>Masa Penjualan</strong><br>
-                    <span style="color: #016839; font-weight: bold;">02 Mei 2025</span>
+                    <span style="color: #016839; font-weight: bold;">
+                        {{ \Carbon\Carbon::parse($item->tanggal_masuk)->translatedFormat('d M Y') }}
+                    </span>
                 </div>
             </div>
         </div>
         <span class="badge text-bg-success">Success</span>
     </div>
-    <div class="container-daftarBarang">
+    @endforeach
+    <!-- <div class="container-daftarBarang">
         <img src="{{ asset('images/ikatpinggang.png') }}" alt=""  style="height: 44px; width: 44px;"/>
         <div class="container text-center">
             <div class="row">
@@ -295,7 +299,7 @@
                 <button type="button" class="btn btn-danger"><strong>TIDAK</strong></button>
             </div>
         </div>
-    </div>
+    </div> -->
   </div>
 </div>
   <!-- Footer -->

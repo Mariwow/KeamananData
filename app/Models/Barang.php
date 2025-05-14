@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use App\Models\Diskusi;
 
 class Barang extends Model
 {
@@ -48,5 +49,10 @@ class Barang extends Model
     {
         return $this->hasOne(Image::class, 'barang_id', 'id_barang');
     }
+    public function diskusiProduk()
+    {
+        return $this->hasMany(Diskusi::class, 'id_barang', 'id_barang');
+    }
+
 }
    

@@ -51,7 +51,7 @@
       gap: 10px;
       border: 1px solid #ccc;
       margin: 30px 0px 0px 20px;
-      height: 500px;
+      height: 100%;
       width: 1200px;
     }
     .fox-img {
