@@ -184,39 +184,8 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
-<div class="backgroundHome">
-<nav class="navbar navbar-light" style="background-color: #ffffff; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
-    <div class="container-fluid d-flex align-items-center justify-content-between px-3 px-md-5 py-2">
-      <div class="d-flex align-items-center" style="margin-left: 100px;">
-        <img src="{{ asset('images/logo.png') }}" alt="logo" class="logo" style="height: 40px;" />
-      </div>
-      <form class="d-flex align-items-center" role="search">
-        <input class="form-control me-2 custom-search-input" type="search" placeholder="Search" aria-label="Search">
-        <button class="btn btn-outline-success custom-search-button" type="submit">Search</button>
-      </form>
-      <div class="d-flex align-items-center" style="margin-right: 100px;">
-        <i class="bi bi-cart-fill me-4" style="font-size: 1.75rem; color: #003c1f;"></i>
-        <div class="d-flex align-items-center gap-2" id="CsContainer" style="position: relative;">
-          <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" />
-          <span class="fw-bold d-none d-sm-inline" id="CsName" style="cursor: pointer;">CS</span>
-          <div id="CsModal" class="position-absolute top-100 start-0 p-3" style="z-index: 1050; display: none; width: 300px; margin-top: 10px; margin-left: -70px;">
-            <div class="bg-white border rounded shadow p-3">
-              <p style="color: #016839; cursor: pointer;" onclick="window.location.href='#';"><strong>Pengaturan</strong></p>
-              <hr style="border: 1px solid #ccc; width: 100%; margin: 20px auto;">
-              <p style="color: #016839; cursor: pointer;" onclick="window.location.href='/kelolaPenitip';"><strong>Kelola Penitip</strong></p>
-              <hr style="border: 1px solid #ccc; width: 100%; margin: 20px auto;">
-              <p style="color: #016839; cursor: pointer;" onclick="window.location.href='/';"><strong>Kelola Pesan</strong></p>
-              <hr style="border: 1px solid #ccc; width: 100%; margin: 20px auto;">
-              <p style="color: #016839; cursor: pointer;" onclick="window.location.href='/';"><strong>Kelola Pembayaran</strong></p>
-              <div class="d-flex justify-content-end">
-                <button class="btn btn-sm btn-danger" onclick="toggleCsModal()">Close <i class="bi bi-box-arrow-right"></i></button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </nav>
+@include('navbar')
+<div class="backgroundHome" style="margin-top: 50px;">
   <div class="container-kelola1" style="flex-direction: column; align-items: stretch;">
     <div>
     <ul class="nav nav-underline custom-tabs" style="margin-top: -30px; margin-left: -20px;">
@@ -482,11 +451,11 @@
         }
     </script>
     <script>
-    if (window.location.search.includes('search=')) {
-        if (performance.navigation.type === 1) {
-            // Ini reload
-            window.location.href = window.location.pathname;
+        if (window.location.search.includes('search=')) {
+            if (performance.navigation.type === 1) {
+                // Ini reload
+                window.location.href = window.location.pathname;
+            }
         }
-    }
-</script>
+    </script>
 </div>
