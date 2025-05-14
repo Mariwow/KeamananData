@@ -10,7 +10,7 @@ class Organisasi extends Model
 {
     protected $table = 'organisasi';
     protected $primaryKey = 'id_organisasi';
-    public $incrementing = false; 
+    public $incrementing = false;
     protected $keyType = 'string';
     public $timestamps = false;
 

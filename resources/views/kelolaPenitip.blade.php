@@ -184,39 +184,8 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
-<div class="backgroundHome">
-<nav class="navbar navbar-light" style="background-color: #ffffff; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
-    <div class="container-fluid d-flex align-items-center justify-content-between px-3 px-md-5 py-2">
-      <div class="d-flex align-items-center" style="margin-left: 100px;">
-        <img src="{{ asset('images/logo.png') }}" alt="logo" class="logo" style="height: 40px;" />
-      </div>
-      <form class="d-flex align-items-center" role="search">
-        <input class="form-control me-2 custom-search-input" type="search" placeholder="Search" aria-label="Search">
-        <button class="btn btn-outline-success custom-search-button" type="submit">Search</button>
-      </form>
-      <div class="d-flex align-items-center" style="margin-right: 100px;">
-        <i class="bi bi-cart-fill me-4" style="font-size: 1.75rem; color: #003c1f;"></i>
-        <div class="d-flex align-items-center gap-2" id="CsContainer" style="position: relative;">
-          <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" />
-          <span class="fw-bold d-none d-sm-inline" id="CsName" style="cursor: pointer;">CS</span>
-          <div id="CsModal" class="position-absolute top-100 start-0 p-3" style="z-index: 1050; display: none; width: 300px; margin-top: 10px; margin-left: -70px;">
-            <div class="bg-white border rounded shadow p-3">
-              <p style="color: #016839; cursor: pointer;" onclick="window.location.href='#';"><strong>Pengaturan</strong></p>
-              <hr style="border: 1px solid #ccc; width: 100%; margin: 20px auto;">
-              <p style="color: #016839; cursor: pointer;" onclick="window.location.href='/kelolaPenitip';"><strong>Kelola Penitip</strong></p>
-              <hr style="border: 1px solid #ccc; width: 100%; margin: 20px auto;">
-              <p style="color: #016839; cursor: pointer;" onclick="window.location.href='/';"><strong>Kelola Pesan</strong></p>
-              <hr style="border: 1px solid #ccc; width: 100%; margin: 20px auto;">
-              <p style="color: #016839; cursor: pointer;" onclick="window.location.href='/';"><strong>Kelola Pembayaran</strong></p>
-              <div class="d-flex justify-content-end">
-                <button class="btn btn-sm btn-danger" onclick="toggleCsModal()">Close <i class="bi bi-box-arrow-right"></i></button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </nav>
+@include('navbar')
+<div class="backgroundHome" style="margin-top: 50px;">
   <div class="container-kelola1" style="flex-direction: column; align-items: stretch;">
     <div>
     <ul class="nav nav-underline custom-tabs" style="margin-top: -30px; margin-left: -20px;">
@@ -236,7 +205,7 @@
     </div>
     <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
         <div style="display: flex; align-items: center; gap: 10px;">
-            <form class="search-container" action="{{ route('penitip.search') }}" method="GET" style="display: flex; align-items: center; gap: 5px;">
+            <form class="search-container" action="{{ route('penitip.index') }}" method="GET" style="display: flex; align-items: center; gap: 5px;">
                 <input type="text" placeholder="Cari Penitip" name="search" />
                 <button type="submit">
                     <i class="bi bi-search"></i>
@@ -247,7 +216,6 @@
             </button>
         </div>
         <div style="display: flex; align-items: center; gap: 10px; margin-left: auto; margin-top: -20px">
-            <button type="button" class="btn btn-danger" style="width: 100px; height: 40px;"><strong>Hapus</strong></button>
             <button type="button" class="btn btn-success" style="width: 200px; height: 40px;" data-bs-toggle="modal" data-bs-target="#modalTambahPenitip">
                 <strong><i class="bi bi-plus-square-fill" style="font-size: 20px"></i> Tambah Penitip</strong>
             </button>
@@ -297,7 +265,7 @@
                                             <input class="form-control" name="foto_ktp" type="file" >
                                         </div>
                                         <div class="d-flex justify-content-between">
-                                            <button type="button" class="btn btn-danger me-2" style="width: 100px;"><strong>Hapus</strong></button>
+                                           
                                             <button type="submit" class="btn btn-success fw-bold px-4" style="background-color: #016839;">Simpan</button>
                                         </div>
                                     </div>
@@ -312,8 +280,7 @@
     <div class="container text-center" style="margin-top: -20px;">
         <div class="row align-items-start" style=" margin-right: 30px;">
             <div class="col">
-                <input id="selectAllCheckbox" class="form-check-input" style="border: 1px solid; margin-right: 5px;" type="checkbox" aria-label="Checkbox for following text input" onclick="toggleSelectAll()">
-                Pilih Semua
+                <strong>ID Penitip</strong>
             </div>
             <div class="col">
                 <strong>Nama</strong>
@@ -331,7 +298,7 @@
                 <strong>Poin</strong>
             </div>
             <div class="col-auto">
-                <strong>Edit</strong>
+                <strong>Action</strong>
             </div>
         </div>
     </div>
@@ -340,8 +307,7 @@
             @foreach ($penitipList as $index => $org)
             <div class="row align-items-start mb-3 border-bottom pb-2" style="margin-left: 20px">
                 <div class="col d-flex align-items-start">
-                    <input class="form-check-input" style="border: 1px solid; margin-left: 35px; margin-right: 30px; margin-top: 20px;" type="checkbox">
-                    <img src="{{ asset($org['foto']) }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" />
+                    <span class="mt-2">{{ $org->id_penitip }}</span>
                 </div>
                 <div class="col d-flex align-items-start">
                     <span class="mt-2">{{ $org->nama_penitip }}</span>
@@ -353,12 +319,19 @@
                     <span class="mt-2">{{ $org['telp_penitip'] }}</span>
                 </div>
                 <div class="col d-flex align-items-start">
-                    <span class="mt-2">{{ $org['rating_penitip'] }}</span>
+                    <span class="mt-2">{{ $org['rating_penitip'] ?? 0 }}</span>
                 </div>
                 <div class="col d-flex align-items-start">
-                    <span class="mt-2">{{ $org['poin_penitip'] }}</span>
+                    <span class="mt-2">{{ $org['poin_penitip'] ?? 0 }}</span>
                 </div>
-                <div class="col-auto d-flex align-items-start justify-content-end ms-auto">
+                <div class="col-auto d-flex align-items-start justify-content-end ms-auto" style="gap: 10px;">
+                    <form action="{{ route('penitip.delete', $org->id_penitip) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus penitip ini?')">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-danger btn-sm">
+                            <i class="bi bi-trash3-fill"></i>
+                        </button>
+                    </form>
                     <button class="border-0 bg-transparent p-0" data-bs-toggle="modal" data-bs-target="#editPenitip{{ $index }}">
                         <i class="bi bi-pencil-square" style="font-size: 1.5rem; color: #016839"></i>
                     </button>
@@ -367,38 +340,40 @@
             <div class="modal fade" id="editPenitip{{ $index }}" tabindex="-1" aria-labelledby="editPenitip{{ $index }}Label" aria-hidden="true">
                 <div class="modal-dialog modal-dialog-centered modal-xl">
                     <div class="modal-content rounded-4 p-4">
-                        <div class="modal-body">
-                            <div style="display: flex; gap: 20px;">
-                                <div style="border: 1px solid #ccc; width: 200px; text-align: center;">
-                                    <img src="{{ asset('images/fotoprofil.png') }}" alt="Foto Profil" style="width: 150px; height: auto; margin: 20px auto 10px;" />
-                                    <button type="button" class="btn btn-outline-light" style="border: 2px solid #ccc; color: #000000; width: 150px; padding: 8px 0; margin: 10px auto;">
-                                        <strong>Pilih Foto</strong>
-                                    </button>
-                                    <small style="color: #555; font-size: 10px; display: block; margin-bottom: 10px;">
-                                        Besar file: maksimum 10 MB.<br>Ekstensi file: JPG, JPEG, PNG
-                                    </small>
-                                </div>
-                                <div style="flex: 1;">
-                                    <div class="mb-2">
-                                        <label class="form-label"><strong>Nama Penitip</strong></label>
-                                        <input type="text" class="form-control" value="{{ $org['nama'] }}">
+                        <form action="{{ route('penitip.update', $org['id_penitip']) }}" method="POST">
+                            @csrf
+                            <div class="modal-body">
+                                <div style="display: flex; gap: 20px;">
+                                    <div style="border: 1px solid #ccc; width: 200px; text-align: center;">
+                                        <img src="{{ asset('images/fotoprofil.png') }}" alt="Foto Profil" style="width: 150px; height: auto; margin: 20px auto 10px;" />
+                                        <button type="button" class="btn btn-outline-light" style="border: 2px solid #ccc; color: #000000; width: 150px; padding: 8px 0; margin: 10px auto;">
+                                            <strong>Pilih Foto</strong>
+                                        </button>
+                                        <small style="color: #555; font-size: 10px; display: block; margin-bottom: 10px;">
+                                            Besar file: maksimum 10 MB.<br>Ekstensi file: JPG, JPEG, PNG
+                                        </small>
                                     </div>
-                                    <div class="mb-2">
-                                        <label class="form-label"><strong>Email</strong></label>
-                                        <input type="email" class="form-control" value="{{ $org['email'] }}">
-                                    </div>
-                                    <div class="mb-3">
-                                        <label class="form-label"><strong>No. Telp</strong></label>
-                                        <input type="text" class="form-control" value="{{ $org['telp'] }}">
-                                    </div>
-                                    <button type="button" class="btn btn-success fw-bold px-4" style="background-color: #016839;">Reset Button</button>
-                                    <div class="d-flex justify-content-between">
-                                        <button type="button" class="btn btn-danger me-2" style="width: 100px;"><strong>Hapus</strong></button>
-                                        <button type="button" class="btn btn-success fw-bold px-4" style="background-color: #016839;">Simpan</button>
+                                    <div style="flex: 1;">
+                                        <div class="mb-2">
+                                            <label class="form-label"><strong>Nama Penitip</strong></label>
+                                            <input type="text" name="nama_penitip" class="form-control" value="{{ old('nama', $org->nama_penitip) }}">
+                                        </div>
+                                        <div class="mb-2">
+                                            <label class="form-label"><strong>Email</strong></label>
+                                            <input type="email" name="email_penitip" class="form-control" value="{{ old('email', $org->email_penitip) }}">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label class="form-label"><strong>No. Telp</strong></label>
+                                            <input type="text" name="telp_penitip" class="form-control" value="{{ old('telp', $org->telp_penitip) }}">
+                                        </div>
+                                        <div class="d-flex justify-content-between mt-3">
+                                            <button type="reset" class="btn btn-secondary fw-bold px-4">Reset</button>
+                                            <button type="submit" class="btn btn-success fw-bold px-4" style="background-color: #016839;">Simpan</button>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        </form>
                     </div>
                 </div>
             </div>
@@ -473,6 +448,14 @@
             document.getElementById("tab-pegawai").classList.add("active");
         } else if (path.includes("kelolaJabatan")) {
             document.getElementById("tab-jabatan").classList.add("active");
+        }
+    </script>
+    <script>
+        if (window.location.search.includes('search=')) {
+            if (performance.navigation.type === 1) {
+                // Ini reload
+                window.location.href = window.location.pathname;
+            }
         }
     </script>
 </div>
