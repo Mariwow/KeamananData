@@ -164,104 +164,99 @@
                         <input class="form-control custom-search-input ps-5" type="search" placeholder="Cari Pesanan" aria-label="CariPesanan" style="width: 2000px;">
                     </form>
                 </div>
-                <div class="status-filter px-4 mt-3">
-                    <div class="d-flex flex-wrap gap-2">
-                        <label class="fw-bold me-2 mt-1">Status</label>
-                        <button type="button" class="btn btn-status active">Semua</button>
-                        <button type="button" class="btn btn-status">Belum dibayar</button>
-                        <button type="button" class="btn btn-status">Diproses</button>
-                        <button type="button" class="btn btn-status">Dikirim</button>
-                        <button type="button" class="btn btn-status">Siap Diambil</button>
-                        <button type="button" class="btn btn-status">Gagal</button>
-                        <button type="button" class="btn btn-status">Selesai</button>
-                    </div>
-                </div>
                @php
                     $grouped = $transaksis->groupBy(function ($item) {
                         return optional($item->detail_transaksi->first())->nota_transaksi;
                     });
                 @endphp
+                @if ($grouped->isEmpty())
+                    <div class="d-flex justify-content-center align-items-center" style="height: 300px; margin-left: 400px;">
+                        <div class="text-center">
+                            <h5 class="mt-3 text-muted">Anda belum memiliki transaksi apapun</h5>
+                        </div>
+                    </div>
+                @else
+                    @foreach ($grouped as $nota => $transaksiGroup)
+                        @php
+                            $transaksi = $transaksiGroup->first();
+                            $details = $transaksi->detail_transaksi;
+                        @endphp
+                        <div class="mt-4 mx-4 p-3 border rounded" style="background-color: #fff; border: 1px solid #ccc; width: 1130px;">
+                            <div class="d-flex flex-column mb-3">
+                                {{-- Tanggal Lunas dan Nomor Nota --}}
+                                <div class="d-flex align-items-center mb-2 position-relative">
+                                    <small class="text-muted me-2">{{ \Carbon\Carbon::parse($transaksi->tgl_lunas)->format('d/m/Y') }} || </small>
 
-                @foreach ($grouped as $nota => $transaksiGroup)
-                    @php
-                        $transaksi = $transaksiGroup->first();
-                        $details = $transaksi->detail_transaksi;
-                    @endphp
-                    <div class="mt-4 mx-4 p-3 border rounded" style="background-color: #fff; border: 1px solid #ccc; width: 1130px;">
-                        <div class="d-flex flex-column mb-3">
-                            {{-- Tanggal Lunas dan Nomor Nota --}}
-                            <div class="d-flex align-items-center mb-2 position-relative">
-                                <small class="text-muted me-2">{{ \Carbon\Carbon::parse($transaksi->tgl_lunas)->format('d/m/Y') }} || </small>
+                                    <span class="badge position-absolute top-50 start-50 translate-middle 
+                                        @if($transaksi->status_transaksi == 'berhasil') 
+                                            bg-success 
+                                        @elseif($transaksi->status_transaksi == 'diproses') 
+                                            bg-warning 
+                                        @elseif($transaksi->status_transaksi == 'gagal') 
+                                            bg-danger 
+                                        @endif">
+                                        {{ $transaksi->status_transaksi }}
+                                    </span>
 
-                                <span class="badge position-absolute top-50 start-50 translate-middle 
-                                    @if($transaksi->status_transaksi == 'berhasil') 
-                                        bg-success 
-                                    @elseif($transaksi->status_transaksi == 'diproses') 
-                                        bg-warning 
-                                    @elseif($transaksi->status_transaksi == 'gagal') 
-                                        bg-danger 
-                                    @endif">
-                                    {{ $transaksi->status_transaksi }}
-                                </span>
+                                    <small class="text-muted ms-1">nomor nota : {{ $nota }}</small>
+                                </div>
 
-                                <small class="text-muted ms-1">nomor nota : {{ $nota }}</small>
+                                {{-- Pesan jika gagal --}}
+                                @if($transaksi->status_transaksi == 'gagal')
+                                    <div class="text-danger fw-bold mt-1">Anda Gagal Melakukan Pembayaran</div>
+                                @endif
                             </div>
 
-                            {{-- Pesan jika gagal --}}
-                            @if($transaksi->status_transaksi == 'gagal')
-                                <div class="text-danger fw-bold mt-1">Anda Gagal Melakukan Pembayaran</div>
+                            <div class="d-flex justify-content-between">
+                                <!-- Daftar Produk -->
+                                <div class="flex-grow-1">
+                                    @foreach ($details as $detail)
+                                        <div class="d-flex align-items-center border-bottom pb-2 mb-2">
+                                            <img src="{{ asset('gambarBarang/' .$detail->barang->image->directory)}}" alt="jaket" class="me-3" style="width: 60px; height: 60px; object-fit: cover;">
+                                            <div>
+                                                <div><strong>{{ $detail->barang->nama_barang }}</strong></div>
+                                                <div class="text-muted small">{{ $detail->barang->penitip->nama_penitip }}</div>
+                                                <div class="fw-bold" style="color: #016839;"> Rp {{ number_format($detail->barang->harga_barang, 0, '.', '.') }}</div>
+                                            </div>
+                                        </div>
+                                    @endforeach
+
+                                    {{-- Metode Pengiriman dan Ongkir ditampilkan SEKALI di bawah daftar barang --}}
+                                    <div class="mt-2">
+                                        <div class="text-muted small"><strong>Metode Pengiriman: </strong>{{ $transaksi->metode_pengiriman }}</div>
+                                        <div class="text-muted small"><strong>Ongkos Kirim: </strong>Rp {{ number_format($transaksi->ongkos_kirim, 0, '.', '.') }}</div>
+                                    </div>
+                                </div>
+
+                                <!-- Total Belanja -->
+                                <div class="d-flex flex-column justify-content-center align-items-center text-center" style="min-width: 200px;">
+                                    <div class="fw-bold text-end">Total Belanja</div>
+                                    <div class="fw-bold fs-5 text-end" style="color: #016839;">Rp {{ number_format($transaksi->total_harga, 0, '.', '.') }}</div>
+                                </div>
+                            </div>
+
+                            <!-- Tombol Aksi -->
+                            @if ($transaksi->status_transaksi !== 'gagal')
+                                <div class="align-items-center mb-2 mt-3">
+                                    <div class="d-flex justify-content-end gap-2">
+                                        @if ($transaksi->metode_pengiriman === 'ambil sendiri' && $transaksi->status_transaksi === 'berhasil')
+                                            <button class="btn fw-bold px-4" style="border: 1px solid #016839; color: #016839;" data-bs-toggle="modal" data-bs-target="#unduhNota">
+                                                Unduh Nota
+                                            </button>
+                                            <button class="btn fw-bold px-4" style="background-color: #016839; color: #fff;">
+                                                Beri Penilaian
+                                            </button>
+                                        @elseif ($transaksi->metode_pengiriman === 'antar kurir' && in_array($transaksi->status_transaksi, ['berhasil', 'diproses']))
+                                            <button class="btn fw-bold px-5" style="border: 1px solid #016839; color: #016839;" data-bs-toggle="modal" data-bs-target="#unduhNota">
+                                                Unduh Nota
+                                            </button>
+                                        @endif
+                                    </div>
+                                </div>
                             @endif
                         </div>
-
-                        <div class="d-flex justify-content-between">
-                            <!-- Daftar Produk -->
-                            <div class="flex-grow-1">
-                                @foreach ($details as $detail)
-                                    <div class="d-flex align-items-center border-bottom pb-2 mb-2">
-                                        <img src="{{ asset('images/jaketBayi.png') }}" alt="jaket" class="me-3" style="width: 60px; height: 60px; object-fit: cover;">
-                                        <div>
-                                            <div><strong>{{ $detail->barang->nama_barang }}</strong></div>
-                                            <div class="text-muted small">{{ $detail->barang->penitip->nama_penitip }}</div>
-                                            <div class="fw-bold" style="color: #016839;"> Rp {{ number_format($detail->barang->harga_barang, 0, '.', '.') }}</div>
-                                        </div>
-                                    </div>
-                                @endforeach
-
-                                {{-- Metode Pengiriman dan Ongkir ditampilkan SEKALI di bawah daftar barang --}}
-                                <div class="mt-2">
-                                    <div class="text-muted small"><strong>Metode Pengiriman: </strong>{{ $transaksi->metode_pengiriman }}</div>
-                                    <div class="text-muted small"><strong>Ongkos Kirim: </strong>Rp {{ number_format($transaksi->ongkos_kirim, 0, '.', '.') }}</div>
-                                </div>
-                            </div>
-
-                            <!-- Total Belanja -->
-                            <div class="d-flex flex-column justify-content-center align-items-center text-center" style="min-width: 200px;">
-                                <div class="fw-bold text-end">Total Belanja</div>
-                                <div class="fw-bold fs-5 text-end" style="color: #016839;">Rp {{ number_format($transaksi->total_harga, 0, '.', '.') }}</div>
-                            </div>
-                        </div>
-
-                        <!-- Tombol Aksi -->
-                        @if ($transaksi->status_transaksi !== 'gagal')
-                            <div class="align-items-center mb-2 mt-3">
-                                <div class="d-flex justify-content-end gap-2">
-                                    @if ($transaksi->metode_pengiriman === 'ambil sendiri' && $transaksi->status_transaksi === 'berhasil')
-                                        <button class="btn fw-bold px-4" style="border: 1px solid #016839; color: #016839;" data-bs-toggle="modal" data-bs-target="#unduhNota">
-                                            Unduh Nota
-                                        </button>
-                                        <button class="btn fw-bold px-4" style="background-color: #016839; color: #fff;">
-                                            Beri Penilaian
-                                        </button>
-                                    @elseif ($transaksi->metode_pengiriman === 'antar kurir' && in_array($transaksi->status_transaksi, ['berhasil', 'diproses']))
-                                        <button class="btn fw-bold px-5" style="border: 1px solid #016839; color: #016839;" data-bs-toggle="modal" data-bs-target="#unduhNota">
-                                            Unduh Nota
-                                        </button>
-                                    @endif
-                                </div>
-                            </div>
-                        @endif
-                    </div>
-                @endforeach
+                    @endforeach
+                @endif
             </div>
         </div>
     <!-- Footer -->
