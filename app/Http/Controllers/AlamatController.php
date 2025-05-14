@@ -51,17 +51,17 @@ class AlamatController extends Controller
 
     // Update the specified resource in storage
     public function update(Request $request, $id)
-{
-    $request->validate([
-        'alamat' => 'required|string|max:255',
-    ]);
+    {
+        $request->validate([
+            'alamat' => 'required|string|max:255',
+        ]);
 
-    $alamat = Alamat::findOrFail($id);
-    $alamat->alamat = $request->alamat;
-    $alamat->save();
+        $alamat = Alamat::findOrFail($id);
+        $alamat->alamat = $request->alamat;
+        $alamat->save();
 
-    return redirect()->back()->with('success', 'Alamat berhasil diperbarui!');
-}
+        return redirect()->back()->with('success', 'Alamat berhasil diperbarui!');
+    }
 
     // Remove the specified resource from storage
     public function destroy($id)

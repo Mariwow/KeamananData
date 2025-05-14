@@ -7,6 +7,7 @@ use App\Http\Controllers\PenitipController;
 use App\Http\Controllers\PegawaiController;
 use App\Http\Controllers\BarangController;
 use App\Http\Controllers\loginController;
+use App\Http\Controllers\OrganisasiController;
 use App\Http\Controllers\KategoriController;
 use App\Http\Controllers\RequestDonasiController;
 
@@ -120,7 +121,13 @@ Route::post('/pembeli/alamat', [AlamatController::class, 'store']);
 Route::put('/pembeli/alamat/{id}', [AlamatController::class, 'update']);
 Route::delete('/pembeli/alamat/{id}', [AlamatController::class, 'destroy']);
 Route::get('/pembeli/alamat', [AlamatController::class, 'search'])->name('alamat.index');
+
 Route::post('/request-donasi', [RequestDonasiController::class, 'store'])->name('request.store');
 Route::get('/requestDonasi', [RequestDonasiController::class, 'index'])->name('requestDonasi');
 Route::delete('/requestDonasi/delete/{id}', [RequestDonasiController::class, 'delete'])->name('request.delete');
 Route::put('/request-donasi/{id}', [RequestDonasiController::class, 'update'])->name('request_donasi.update');
+
+Route::get('/kelolaOrganisasi', [OrganisasiController::class, 'index'])->name('kelolaOrganisasi.index');
+Route::delete('/kelolaOrganisasi/{id}', [OrganisasiController::class, 'destroy'])->name('organisasi.destroy');
+Route::put('/kelolaOrganisasi/{id}', [OrganisasiController::class, 'update'])->name('update');
+
