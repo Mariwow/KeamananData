@@ -195,7 +195,7 @@
     <nav class="navbar navbar-light" style="background-color: #ffffff; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
         <div class="container-fluid d-flex align-items-center justify-content-between px-3 px-md-5 py-2">
             <div class="d-flex align-items-center" style="margin-left: 100px;">
-                <a href="{{ route('home') }}">
+                <a href="{{ route('umum') }}">
                     <img src="{{ asset('images/logo.png') }}" alt="logo" class="logo" style="height: 40px;" />
                 </a>
             </div>

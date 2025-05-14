@@ -107,7 +107,13 @@
       </form>
     </div>
 
-    @if (session('id_jabatan') == 8)
+    @if (!session('id_pembeli') && !session('id_organisasi') && !session('id_penitip') && !session('id_pegawai'))
+            <div class="d-flex align-items-center" style="margin-right: 100px;">
+                <a href="{{ route('login') }}">
+                    <button class="btn btn-outline-success me-2" style="width:120px;"></i><strong>LOGIN</strong></button>
+                </a>
+            </div>
+    @elseif (session('id_jabatan') == 8)
       <div style="align-items: center; justify-content: center; display: flex; max-width: 300px; margin-left: 10px;">
         <i class="bi bi-cart-fill me-4" style="font-size: 1.75rem; color: #003c1f;"></i>
         <div class="navbar-profil"id="refoContainer" style="position: relative;">
