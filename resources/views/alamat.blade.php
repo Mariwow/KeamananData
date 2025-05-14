@@ -50,7 +50,7 @@
       align-items: center;
       gap: 10px;
       border: 1px solid #ccc;
-      margin: 30px 0px 0px 20px;
+      margin: 30px 0px 10px 20px;
       height: 500px;
       width: 1200px;
     }
@@ -256,8 +256,7 @@
                 @if (session('success'))
                     Swal.fire({
                         icon: 'success',
-                        title: 'Berhasil Menambahkan Alamat!',
-                        text: '{{ session('success') }}',
+                        title: '{{ session('success') }}',
                         confirmButtonText: 'OK',
                         confirmButtonColor: '#016839'
                     })

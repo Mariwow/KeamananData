@@ -19,8 +19,8 @@ class BarangController extends Controller
     public function filterByKategori($id_kategori)
     {
         $barang = Barang::with('image')
-                    ->where('id_kategori', $id_kategori)
-                    ->get();
+                ->where('id_kategori', $id_kategori)
+                ->get();
 
         return response()->json($barang);
     }
