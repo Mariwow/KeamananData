@@ -11,6 +11,22 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+        'pembeli' => [
+            'driver' => 'session',
+            'provider' => 'pembelis',
+        ],
+        'penitip' => [
+            'driver' => 'session',
+            'provider' => 'penitips',
+        ],
+        'pegawai' => [
+            'driver' => 'session',
+            'provider' => 'pegawais',
+        ],
+        'organisasi' => [
+            'driver' => 'session',
+            'provider' => 'organisasis',
+        ],
         'api' => [
             'driver' => 'sanctum',
             'provider' => 'users',
@@ -20,13 +36,28 @@ return [
     'providers' => [
         'users' => [
             'driver' => 'eloquent',
-            'model' => env('AUTH_MODEL', App\Models\User::class),
+            'model' => App\Models\User::class,
         ],
 
-        // 'users' => [
-        //     'driver' => 'database',
-        //     'table' => 'users',
-        // ],
+        'pembelis' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\Pembeli::class,
+        ],
+
+        'penitips' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\Penitip::class,
+        ],
+
+        'pegawais' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\Pegawai::class,
+        ],
+
+        'organisasis' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\Organisasi::class,
+        ],
     ],
 
     'passwords' => [

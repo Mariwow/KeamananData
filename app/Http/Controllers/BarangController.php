@@ -5,20 +5,21 @@ namespace App\Http\Controllers;
 use App\Models\Kategori;
 use App\Models\Barang;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 
 class BarangController extends Controller
 {
     public function index()
     {
         $kategori = Kategori::all();
-        $barang = Barang::with(['pegawai', 'penitip', 'kategori', 'image'])->get();
+        $barang = Barang::with(['pegawai', 'penitip', 'kategori', 'images'])->get();
         return view('home', compact('barang', 'kategori'));
 
     }
     
     public function filterByKategori($id_kategori)
     {
-        $barang = Barang::with('image')
+        $barang = Barang::with('images')
                 ->where('id_kategori', $id_kategori)
                 ->get();
 
@@ -34,7 +35,7 @@ class BarangController extends Controller
     {
         $query = $request->input('q'); // keyword dari input search
 
-        $barang = Barang::with('image');
+        $barang = Barang::with('images');
 
         if ($query) {
             $barang->where('nama_barang', 'like', '%' . $query . '%');
@@ -50,7 +51,7 @@ class BarangController extends Controller
     {
         $query = $request->input('q'); // keyword dari input search
 
-        $barang = Barang::with('image');
+        $barang = Barang::with('images');
 
         if ($query) {
             $barang->where('nama_barang', 'like', '%' . $query . '%');
@@ -65,7 +66,7 @@ class BarangController extends Controller
     public function index2()
     {
         $kategori = Kategori::all();
-        $barang = Barang::with('image')->get(); // Pastikan relasi image ada
+        $barang = Barang::with('images')->get(); // Pastikan relasi image ada
 
         return view('umum', compact('kategori', 'barang'));
     }
@@ -82,7 +83,7 @@ class BarangController extends Controller
             'berat_barang' => 'required|numeric',
             'deskripsi_barang' => 'nullable|string',
             'harga_barang' => 'required|numeric',
-            'garansi' => 'nullable|string|max:100',
+            'garansi' => 'nullable|date',
             'foto_barang.*' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ]);
 
@@ -109,16 +110,27 @@ class BarangController extends Controller
     // Display the specified resource
     public function show($id)
     {
-        $barang = Barang::with(['image', 'penitip'])->findOrFail($id);
+        $barang = Barang::with(['images', 'penitip'])->findOrFail($id);
 
         // Ambil barang lain dari kategori yang sama, kecuali barang ini sendiri
-        $barangLain = Barang::with('image')
+        $barangLain = Barang::with('images')
             ->where('id_kategori', $barang->id_kategori)
             ->where('id_barang', '!=', $barang->id_barang)
             ->take(5)
             ->get();
 
-        return view('detailBarang', compact('barang', 'barangLain'));
+        $statusGaransi = null;
+        $tanggalFormat = null;
+
+        if ($barang->id_kategori == 1 && $barang->garansi) {
+            $garansiDate = Carbon::parse($barang->garansi);
+            $hariIni = Carbon::today();
+
+            $statusGaransi = $garansiDate->lt($hariIni) ? 'habis' : 'aktif';
+            $tanggalFormat = $garansiDate->translatedFormat('d F Y');
+        }
+
+        return view('detailBarang', compact('barang', 'barangLain', 'statusGaransi', 'tanggalFormat'));
     }
 
     // Update the specified resource in storage
@@ -134,7 +146,7 @@ class BarangController extends Controller
             'berat_barang' => 'sometimes|required|numeric',
             'deskripsi_barang' => 'nullable|string',
             'harga_barang' => 'sometimes|required|numeric',
-            'garansi' => 'nullable|string|max:100',
+            'garansi' => 'nullable|date',
         ]);
 
         $barang->update($validated);

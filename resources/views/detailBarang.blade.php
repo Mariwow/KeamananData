@@ -197,6 +197,11 @@
       color: #999;
       margin-left: 8px;
     }
+
+    .thumbnail-img.active {
+      border: 2px solid #016839;
+      box-shadow: 0 0 5px #016839;
+    }
   </style>
   <!-- Font Awesome for icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -212,9 +217,28 @@
         </p>
       </div>
         <div style="display: flex; align-items: center;">
-            <div class="container-barang1">
-                <img src="{{ asset('gambarBarang/' . $barang->image->directory) }}" alt="jaket" class="jaket" style="width: 100%; height: 100%; object-fit: cover; border-radius: 5px;"/>
-            </div>
+            <!-- Gambar Utama dan Thumbnail -->
+              <div class="container-barang1" style="flex-direction: column; justify-content: flex-start; gap: 20px;">
+                <!-- Gambar Utama -->
+                <div style="width: 100%; height: 400px;">
+                  <img id="mainImage" 
+                      src="{{ asset('gambarBarang/' . $barang->images->first()->directory) }}" 
+                      alt="gambar utama" 
+                      style="width: 100%; height: 100%; object-fit: cover; border-radius: 5px;" />
+                </div>
+
+                <!-- Thumbnail -->
+                <div class="d-flex justify-content-center gap-2">
+                  @foreach ($barang->images as $img)
+                    <img 
+                      src="{{ asset('gambarBarang/' . $img->directory) }}" 
+                      alt="thumbnail" 
+                      class="thumbnail-img" 
+                      style="width: 70px; height: 70px; object-fit: cover; border: 2px solid #ccc; border-radius: 5px; cursor: pointer;" 
+                      onclick="switchImage(this.src)" />
+                  @endforeach
+                </div>
+              </div>
             <div style="margin-left: 60px; margin-top: 50px;">
                 <h4><strong>{{ $barang->nama_barang }}</strong></h4>
 
@@ -252,6 +276,11 @@
 
                 <p style="font-size: 40px;; color: #016839;"><strong>Rp.{{ number_format($barang->harga_barang, 0, ',', '.') }}</strong></p>
                 <p>{{ $barang->deskripsi_barang }}</p>
+                @if ($statusGaransi === 'habis')
+                    <span class="badge bg-danger">Garansi telah habis ({{ $tanggalFormat }})</span>
+                @elseif ($statusGaransi === 'aktif')
+                    <span class="badge bg-success">Garansi masih berlaku hingga {{ $tanggalFormat }}</span>
+                @endif
                 <hr></hr>
                 <button type="button" class="btn btn-outline-success" style="width: 400px; margin-left: 30px;"><strong>Beli Sekarang</strong></button>
                 <button type="button" class="btn btn-outline-success" style="margin-left: 20px"><i class="fa-regular fa-heart"></i></button>
@@ -278,14 +307,13 @@
         </button>
       </div>
     </div>
-    <p style="font-size: 18px; text-align: center; width: 100%; margin-bottom: 20px;"><strong>Produk Serupa</strong></p>
       <div class="container-serupa">
         <p style="font-size: 18px; text-align: center; width: 100%; margin-bottom: 20px;"><strong>Produk Serupa</strong></p>
         @foreach ($barangLain as $product)
             <a href="{{ route('detail.barang', ['id' => $product->id_barang]) }}" style="text-decoration: none; color: inherit;">
                 <div class="card" style="width: 18%; min-width: 150px;">
-                    @if ($product->image)
-                        <img src="{{ asset('gambarBarang/'.$product->image->directory) }}" class="card-img-top" alt="..." style="height: 150px; object-fit: cover; border-radius: 5px;">
+                    @if ($product->images)
+                        <img src="{{ asset('gambarBarang/' . $product->images->first()->directory) }}" class="card-img-top" alt="..." style="height: 150px; object-fit: cover; border-radius: 5px;">
                     @else
                         <img src="{{ asset('images/default.png') }}" class="card-img-top" alt="Default Image" style="height: 150px; object-fit: cover; border-radius: 5px;">
                     @endif
@@ -372,7 +400,25 @@
       });
     });
   </script>
+  <script>
+    function switchImage(src) {
+      const mainImg = document.getElementById('mainImage');
+      mainImg.src = src;
+    }
+  </script>
+  <script>
+    const thumbnails = document.querySelectorAll('.thumbnail-img');
+    thumbnails.forEach(img => {
+      img.addEventListener('click', function () {
+        thumbnails.forEach(t => t.classList.remove('active'));
+        this.classList.add('active');
+        document.getElementById('mainImage').src = this.src;
+      });
+    });
 
+    // Set thumbnail pertama sebagai aktif
+    if (thumbnails.length > 0) thumbnails[0].classList.add('active');
+  </script>
 </div>
 </body>
 </html>

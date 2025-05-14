@@ -12,6 +12,7 @@ use App\Http\Controllers\KategoriController;
 use App\Http\Controllers\RequestDonasiController;
 use App\Http\Controllers\TransaksiPenjualanController;
 use App\Http\Controllers\DonasiController;
+use Illuminate\Support\Facades\Auth;
 
 Route::get('/', [BarangController::class, 'index2'])->name('umum');
 Route::get('/filter-barang/{id_kategori}', [BarangController::class, 'filterByKategori']);
@@ -101,6 +102,7 @@ Route::get('/Terms', function () {
     return view('Terms');
 })->name('Terms');
 
+Route::post('/pegawai/{id}/reset-password', [PegawaiController::class, 'resetPassword'])->name('pegawai.resetPassword');
 Route::put('/pegawai/{id}', [PegawaiController::class, 'update'])->name('pegawai.update');
 Route::delete('/pegawai/{id}', [PegawaiController::class, 'destroy'])->name('pegawai.destroy');
 Route::delete('/pegawai/delete-multiple', [PegawaiController::class, 'destroyMultiple'])->name('pegawai.destroyMultiple');
@@ -133,3 +135,12 @@ Route::post('/donasi/store', [DonasiController::class, 'store'])->name('donasi.s
 
 Route::get('/request', [RequestDonasiController::class, 'listAll'])->name('request');
 Route::delete('/donasi/{id}', [DonasiController::class, 'destroy'])->name('donasi.destroy');
+
+Route::post('/logout', function () {
+    Auth::guard('pembeli')->logout();
+    Auth::guard('penitip')->logout();
+    Auth::guard('pegawai')->logout();
+    Auth::guard('organisasi')->logout();
+    session()->flush(); // clear semua session
+    return redirect()->route('umum');
+})->name('logout');

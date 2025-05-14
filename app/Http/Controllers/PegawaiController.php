@@ -35,10 +35,9 @@ class PegawaiController extends Controller
             'nama_pegawai' => 'required|string|max:255',
             'email_pegawai' => 'required|email|max:255|unique:pegawai,email_pegawai',
             'password_pegawai' => 'required|string|min:6|confirmed',
-            'telp_pegawai' => 'required|string|max:20',
+            'telp_pegawai' => 'required|digits_between:8,15|numeric',
             'tanggal_lahir' => 'required|date',
         ]);
-
 
         // Ambil angka terbesar dari id_pegawai yang dimulai dengan 'P'
         $lastNumber = DB::table('pegawai')
@@ -92,13 +91,13 @@ class PegawaiController extends Controller
         $validated = $request->validate([
             'id_jabatan' => 'required|exists:jabatan,id_jabatan',
             'nama_pegawai' => 'required|string|max:255',
-            'email_pegawai' => 'required|email|max:255',
-            'telp_pegawai' => 'required|string|max:20',
+            'email_pegawai' => 'required|email|max:255|unique:pegawai,email_pegawai,' . $id . ',id_pegawai',
+            'telp_pegawai' => 'required|digits_between:8,15|numeric',
         ]);
 
         $pegawai->update($validated);
 
-        return redirect()->route('kelolaPegawai')->with('success', 'Data pegawai berhasil diperbarui.');
+        return redirect()->route('kelolaPegawai')->with('edit_modal_id', $id);
     }
 
 
@@ -122,4 +121,19 @@ class PegawaiController extends Controller
         return redirect()->back()->with('error', 'Tidak ada pegawai yang dipilih.');
     }
 
+    public function resetPassword($id)
+    {
+        $pegawai = Pegawai::findOrFail($id);
+
+        $tanggalLahir = $pegawai->tanggal_lahir;
+
+        if (!$tanggalLahir) {
+            return back()->with('error', 'Tanggal lahir tidak ditemukan.');
+        }
+
+        $pegawai->password_pegawai = Hash::make($tanggalLahir);
+        $pegawai->save();
+
+        return back()->with('success', 'Password berhasil direset ke tanggal lahir.');
+    }
 }
