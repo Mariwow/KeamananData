@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Notifications\Notifiable;
+use App\Models\Alamat;
 
 
 class Pembeli extends Model
@@ -28,15 +29,13 @@ class Pembeli extends Model
         'poin_pembeli',
         'id_jabatan',
     ];
-    public function alamats()
-    {
-        return $this->hasMany(Alamat::class, 'id_pembeli');
-    }
 
     public function jabatan()
     {
-        return $this->hasMany(Jabatan::class, 'id_jabatan');
+        return $this->belongsTo(Jabatan::class, 'id_jabatan');
+    }
+    public function alamat()
+    {
+        return $this->hasMany(Alamat::class, 'id_pembeli', 'id_pembeli');
     }
 }
-
-

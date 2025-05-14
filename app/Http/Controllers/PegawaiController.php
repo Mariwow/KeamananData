@@ -25,6 +25,7 @@ class PegawaiController extends Controller
             'email_pegawai' => 'required|email|max:255',
             'password_pegawai' => 'required|string|min:6',
             'telp_pegawai' => 'required|string|max:20',
+            'tanggal_lahir' => 'required|date',
         ]);
 
         $pegawai = Pegawai::create([
@@ -34,6 +35,7 @@ class PegawaiController extends Controller
             'email_pegawai' => $request->email_pegawai,
             'password_pegawai' => Hash::make($request->password_pegawai),
             'telp_pegawai' => $request->telp_pegawai,
+            'tanggal_lahir' => $request->tanggal_lahir,
         ]);
 
         return response()->json([
@@ -62,6 +64,7 @@ class PegawaiController extends Controller
         'nama_pegawai' => $pegawai->nama_pegawai,
         'email_pegawai' => $pegawai->email_pegawai,
         'telp_pegawai' => $pegawai->telp_pegawai,
+        'tanggal_lahir' => $pegawai->tanggal_lahir,
     ]);
 
     // Cek jabatan dan arahkan ke halaman yang sesuai

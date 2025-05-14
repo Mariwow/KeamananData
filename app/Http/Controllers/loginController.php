@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Penitip;
 use App\Models\Pembeli;
 use App\Models\Organisasi;
+use App\Models\Pegawai;
 use App\Models\Alamat;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -74,6 +75,7 @@ class loginController extends Controller
         $user = Pembeli::where('email_pembeli', $request->email)->first();
         if ($user && Hash::check($request->password, $user->password_pembeli)) {
             session([
+                'id_pembeli' => $user->id_pembeli,
                 'nama_pembeli' => $user->nama_pembeli,
                 'email_pembeli' => $user->email_pembeli,
                 'password_pembeli' => $user->password_pembeli,
@@ -129,5 +131,13 @@ class loginController extends Controller
         }
 
         return back()->withErrors(['email' => 'Email atau password salah'])->withInput();
+    }
+        public function alamat()
+    {
+        $id_pembeli = session('id_pembeli'); // pastikan ID pembeli disimpan saat login
+
+        $alamatList = Alamat::where('id_pembeli', $id_pembeli)->get();
+
+        return view('alamat', compact('alamatList'));
     }
 }
