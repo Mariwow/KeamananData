@@ -4,27 +4,42 @@ namespace App\Http\Controllers;
 
 use App\Models\Alamat;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class AlamatController extends Controller
 {
     // Display a listing of the resource
-    public function index()
-    {
-        $alamat = Alamat::with('pembeli')->get();
-        return response()->json($alamat);
-    }
+    public function index(){
+        if (session('id_jabatan') !== 8) {
+        return redirect('/home'); // Jika bukan pegawai dengan jabatan 2, arahkan ke halaman lain
+        }
 
+        // Mendapatkan semua data penitip
+        $alamatList = Alamat::all();
+
+        // Kirim data penitip ke view kelolaPenitip
+        return view('alamat', compact('alamatList'));
+    }
     // Store a newly created resource in storage
-    public function store(Request $request)
+   public function store(Request $request)
     {
+        $idPembeli = session('id_pembeli');
+        if (!$idPembeli) {
+            return response()->json(['message' => 'Pembeli belum login'], 401);
+        }
+
+        // Validasi alamat saja, karena id_pembeli dari session
         $validated = $request->validate([
-            'id_pembeli' => 'required|exists:pembeli,id_pembeli',
-            'alamat' => 'required|string|max:255',
+            'alamat' => 'required|string',
         ]);
 
-        $alamat = Alamat::create($validated);
+        // Buat alamat baru
+        $alamat = Alamat::create([
+            'id_pembeli' => $idPembeli,
+            'alamat' => $validated['alamat'],
+        ]);
 
-        return response()->json($alamat, 201);
+        return redirect()->back()->with('success', 'Berhasil menambahkan alamat!');
     }
 
     // Display the specified resource
@@ -36,18 +51,17 @@ class AlamatController extends Controller
 
     // Update the specified resource in storage
     public function update(Request $request, $id)
-    {
-        $alamat = Alamat::findOrFail($id);
+{
+    $request->validate([
+        'alamat' => 'required|string|max:255',
+    ]);
 
-        $validated = $request->validate([
-            'id_pembeli' => 'sometimes|required|exists:pembeli,id_pembeli',
-            'alamat' => 'sometimes|required|string|max:255',
-        ]);
+    $alamat = Alamat::findOrFail($id);
+    $alamat->alamat = $request->alamat;
+    $alamat->save();
 
-        $alamat->update($validated);
-
-        return response()->json($alamat);
-    }
+    return redirect()->back()->with('success', 'Alamat berhasil diperbarui!');
+}
 
     // Remove the specified resource from storage
     public function destroy($id)
@@ -55,6 +69,20 @@ class AlamatController extends Controller
         $alamat = Alamat::findOrFail($id);
         $alamat->delete();
 
-        return response()->json(['message' => 'Alamat deleted successfully']);
+        return redirect()->back()->with('success', 'Alamat dihapus!');
+    }
+    public function search(Request $request)
+    {
+        $idPembeli = session('id_pembeli');
+
+        $query = Alamat::where('id_pembeli', $idPembeli);
+
+        if ($request->has('search') && $request->search != '') {
+            $query->where('alamat', 'LIKE', '%' . $request->search . '%');
+        }
+
+        $alamatList = $query->get();
+
+        return view('alamat', compact('alamatList'));
     }
 }

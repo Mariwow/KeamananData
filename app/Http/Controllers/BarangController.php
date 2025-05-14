@@ -13,6 +13,7 @@ class BarangController extends Controller
         $kategori = Kategori::all();
         $barang = Barang::with(['pegawai', 'penitip', 'kategori', 'image'])->get();
         return view('home', compact('barang', 'kategori'));
+
     }
     
     public function filterByKategori($id_kategori)

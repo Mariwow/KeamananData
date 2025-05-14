@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AlamatController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PembeliController;
 use App\Http\Controllers\PenitipController;
@@ -16,6 +17,7 @@ Route::get('/umum', [BarangController::class, 'umum'])->name('umum.search');
 Route::get('/login', function () {
     return view('login');
 })->name('login');
+
 
 Route::get('/register', function () {
     return view('register');
@@ -67,6 +69,8 @@ Route::get('/diskusi', function () {
 
 Route::post('/pembeli/register', [loginController::class, 'register']);
 
+Route::post('/penitip/register', [PenitipController::class, 'register']);
+
 Route::get('/kelolaPenitip', function () {
     return view('kelolaPenitip'); // pastikan ada resources/views/login.blade.php
 });
@@ -101,6 +105,7 @@ Route::get('/requestDonasi', function () {
     return view('requestDonasi');
 })->name('requestDonasi');
 
+
 Route::put('/pegawai/{id}', [PegawaiController::class, 'update'])->name('pegawai.update');
 Route::delete('/pegawai/{id}', [PegawaiController::class, 'destroy'])->name('pegawai.destroy');
 Route::delete('/pegawai/delete-multiple', [PegawaiController::class, 'destroyMultiple'])->name('pegawai.destroyMultiple');
@@ -112,4 +117,12 @@ Route::get('/penitip/search', [PenitipController::class, 'search'])->name('penit
 Route::delete('/penitip/delete', [PenitipController::class, 'delete'])->name('penitip.delete');
 Route::post('/penitip/update/{id}', [PenitipController::class, 'update'])->name('penitip.update');
 Route::delete('/penitip/{id}', [PenitipController::class, 'delete'])->name('penitip.delete');
+
+Route::get('/alamat', [LoginController::class, 'alamat'])->name('alamat');
+
+Route::post('/pembeli/alamat', [AlamatController::class, 'store']);
+
+Route::put('/pembeli/alamat/{id}', [AlamatController::class, 'update']);
+Route::delete('/pembeli/alamat/{id}', [AlamatController::class, 'destroy']);
+Route::get('/pembeli/alamat', [AlamatController::class, 'search'])->name('alamat.index');
 

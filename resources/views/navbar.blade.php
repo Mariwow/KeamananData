@@ -112,7 +112,7 @@
         <i class="bi bi-cart-fill me-4" style="font-size: 1.75rem; color: #003c1f;"></i>
         <div class="navbar-profil"id="refoContainer" style="position: relative;">
           <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" onclick="toggleRefoModal()"/>
-          <span class="fw-bold d-none d-sm-inline" id="refoName" style="cursor: pointer;">{{ session('nama_pembeli', 'Refo') }}</span>  
+          <span class="fw-bold d-none d-sm-inline" id="refoName" style="cursor: pointer;" onclick="toggleRefoModal()">{{ session('nama_pembeli', 'Refo') }}</span>
           <!-- modal -->
           <div id="refoModal">
             <div class="refo-modal-content">
@@ -134,8 +134,8 @@
       <div class="d-flex align-items-center" style="margin-right: 100px;">
         <i class="bi bi-cart-fill me-4" style="font-size: 1.75rem; color: #003c1f;"></i>
         <div class="d-flex align-items-center gap-2" id="adminContainer" style="position: relative;">
-          <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" />
-          <span class="fw-bold d-none d-sm-inline" id="adminName" style="cursor: pointer;">Admin</span>
+          <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" onclick="toggleAdminModal()" />
+          <span class="fw-bold d-none d-sm-inline" id="adminName" style="cursor: pointer;" onclick="toggleAdminModal()">Admin</span>
           <div id="adminModal" class="position-absolute top-100 start-0 p-3" style="z-index: 1050; display: none; width: 300px; margin-top: 10px; margin-left: -70px;">
             <div class="bg-white border rounded shadow p-3">
               <p style="color: #016839; cursor: pointer;" onclick="window.location.href='#';"><strong>Pengaturan</strong></p>
@@ -159,8 +159,8 @@
       <div class="d-flex align-items-center" style="margin-right: 100px;">
         <i class="bi bi-cart-fill me-4" style="font-size: 1.75rem; color: #003c1f;"></i>
         <div class="d-flex align-items-center gap-2" id="CsContainer" style="position: relative;">
-          <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" />
-          <span class="fw-bold d-none d-sm-inline" id="CsName" style="cursor: pointer;">CS</span>
+          <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" onclick="toggleCsModal()" />
+          <span class="fw-bold d-none d-sm-inline" id="CsName" style="cursor: pointer;" onclick="toggleCsModal()">CS</span>
           <div id="CsModal" class="position-absolute top-100 start-0 p-3" style="z-index: 1050; display: none; width: 300px; margin-top: 10px; margin-left: -70px;">
             <div class="bg-white border rounded shadow p-3">
               <p style="color: #016839; cursor: pointer;" onclick="window.location.href='#';"><strong>Pengaturan</strong></p>
@@ -181,8 +181,8 @@
       <div class="d-flex align-items-center" style="margin-right: 100px;">
         <i class="bi bi-cart-fill me-4" style="font-size: 1.75rem; color: #003c1f;"></i>
         <div class="d-flex align-items-center gap-2" id="penitipContainer" style="position: relative;">
-          <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" />
-          <span class="fw-bold d-none d-sm-inline" id="penitipName" style="cursor: pointer;">Penitip</span>
+          <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" onclick="togglePenitipModal()" />
+          <span class="fw-bold d-none d-sm-inline" id="penitipName" style="cursor: pointer;" onclick="togglePenitipModal()">Penitip</span>
           <div id="penitipModal" class="position-absolute top-100 start-0 p-3" style="z-index: 1050; display: none; width: 300px; margin-top: 10px; margin-left: -70px;">
             <div style="background: white; border: 1px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); padding: 16px; display: flex; justify-content: space-between; align-items: flex-start; width: 300px; font-family: sans-serif;">
               <div>

@@ -116,7 +116,7 @@
 </head>
 <body>
 @include('navbar')
-<div class="backgroundHome" style="margin-top: 50px;">
+<div class="backgroundHome" style="margin-top: 40px;">
 <div style="display: flex; gap: 20px;">
     <div class="container-poin" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; height: 200px; border: 1px solid #ccc; padding: 10px; box-sizing: border-box;">
       <p style="font-size: 18px; margin: 0;"><strong>Poin Pembeli</strong></p>

@@ -346,17 +346,13 @@
         </div>
         <div class="container text-center" style="margin-top: -20px;">
             <div class="row align-items-start" style=" margin-right: 30px;">
-                <div class="col">
-                    <input id="selectAllCheckbox" class="form-check-input" style="border: 1px solid; margin-right: 5px;" type="checkbox" aria-label="Checkbox for following text input" onclick="toggleSelectAll()">
-                    Pilih Semua
-                </div>
-                <div class="col">
+                <div class="col" style="margin-left:-60px;">
                     <strong>Request Barang</strong>
                 </div>
-                <div class="col">
+                <div class="col" style="margin-left: 300px; margin-right: 300px">
                     <strong>Tanggal Request</strong>
                 </div>
-                <div class="col-auto">
+                <div class="col" style="margin-right:-140px;">
                     <strong>Edit</strong>
                 </div>
             </div>
@@ -382,9 +378,6 @@
                 @foreach ($requestList as $index => $org)
                 <div class="row align-items-start mb-3 border-bottom pb-2" style="margin-left: 20px">
                     <div class="col d-flex align-items-start">
-                        <input class="form-check-input" style="border: 1px solid; margin-left: 35px; margin-right: 30px; margin-top: 20px;" type="checkbox">
-                    </div>
-                    <div class="col d-flex align-items-start">
                         <span class="mt-2">{{ $org['request'] }}</span>
                     </div>
                     <div class="col d-flex align-items-start">
@@ -406,9 +399,12 @@
                                     <p>Tulis Barang yang Kamu Butuhkan</p>
                                     <textarea placeholder="Contoh: Lampu Belajar" style="width: 100%; height: 150px; font-size: 16px; padding: 10px;"></textarea>
                                     <div class="d-flex justify-content-center mt-3">
-                                        <button type="button" class="btn btn-success fw-bold px-4" style="background-color: #016839; width: 150px;">
-                                            Request
-                                        </button>
+                                      <button type="submit" class="btn btn-danger btn-sm">
+                                          <i class="bi bi-trash3-fill"></i>
+                                      </button>
+                                      <button type="button" class="btn btn-success fw-bold px-4" style="background-color: #016839; width: 150px;">
+                                          Request
+                                      </button>
                                     </div>
                                 </div>
                             </div>

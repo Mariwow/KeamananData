@@ -125,7 +125,7 @@
         <div style="display: flex; gap: 20px;">
             <div class="container-poin" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; height: 200px; border: 1px solid #ccc; padding: 10px; box-sizing: border-box;">
                 <p style="font-size: 18px; margin: 0;"><strong>Poin Pembeli</strong></p>
-                <p style="font-size: 18px; color: #016839; margin: 4px 0;"><strong>2000</strong></p>
+                <p style="font-size: 18px; color: #016839; margin: 4px 0;"><strong>{{ session('poin_pembeli', '0') }}</strong></p>
                 <p style="font-size: 10px; text-align: center; margin: 0;"><strong>Unduh aplikasi untuk menukarkan poin dengan merchandise menarik!</strong></p>
             </div>
             <div class="container-alamat" style=" justify-content: center; align-items: center; display: flex; flex-direction: column; gap: 6px; padding: 40px; box-sizing: border-box; margin-left: 20px; align-items: flex-start;">
@@ -141,63 +141,37 @@
                 </li>
                 </ul>
                 <hr style="border: 2px solid; width: 100%; margin-top: 10px;">
-                <form class="d-flex align-items-center position-relative" role="search">
-                    <i class="bi bi-search position-absolute" style="left: 10px;  color: gray;"></i>
-                    <input class="form-control me-5 custom-search-input ps-5" type="search" style="width: 100%; max-width: 900px;"placeholder="Cari Alamat" aria-label="Cari Alamat">
-                    <button class="btn  px-4 py-2" type="button" style="background-color: #016839; color: white; border-radius: 10px; font-weight: bold; width: 100%" data-bs-toggle="modal" data-bs-target="#addAddressModal">
-                        <i class="bi bi-plus-lg me-2"></i>Tambah alamat baru
-                    </button>
-                </form>
-                <div class="align-items-center mt-4 w-75">
-                    <!-- Example Address Card -->
-                    <div class="border rounded p-3 mb-3 d-flex justify-content-between align-items-center" style="box-shadow: 0 2px 5px rgba(0,0,0,0.1); width: 1100px ">
-                        <div>
-                            <p class="mb-0">Jl. Babarsari No.43, Janti, Caturtunggal, Kec. Depok,<br>
-                                Kabupaten Sleman, Daerah Istimewa Yogyakarta 55281</p>
+                    <form action="{{ url('/pembeli/alamat') }}" method="GET" class="d-flex align-items-center position-relative" role="search" style="margin-bottom: 10px;">
+                        <i class="bi bi-search position-absolute" style="left: 10px;  color: gray;"></i>
+                        <input class="form-control me-5 custom-search-input ps-5" type="search"
+                            name="search"
+                            value="{{ request('search') }}"
+                            style="width: 100%; max-width: 900px;"
+                            placeholder="Cari Alamat" aria-label="Cari Alamat">
+                        
+                        <button class="btn px-4 py-2" type="button" style="background-color: #016839; color: white; border-radius: 10px; font-weight: bold; width: 100%" data-bs-toggle="modal" data-bs-target="#addAddressModal">
+                            <i class="bi bi-plus-lg me-2"></i>Tambah alamat baru
+                        </button>
+                    </form>
+                    @foreach ($alamatList as $alamat)
+                        <div class="border rounded p-3 mb-3 d-flex justify-content-between align-items-center" style="box-shadow: 0 2px 5px rgba(0,0,0,0.1); width: 1100px; ">
+                            <div>
+                                <p class="mb-0">{{ $alamat->alamat }}</p>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <form action="{{ url('/pembeli/alamat/' . $alamat->id_alamat) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus alamat ini?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn" style="background-color:rgb(197, 0, 0); color: white; font-weight: bold; border-radius: 10px; width: 150px;">
+                                        <i class="bi bi-trash me-2"></i>Hapus
+                                    </button>
+                                </form>
+                                    <button class="btn" style="background-color: #016839; color: white; font-weight: bold; border-radius: 10px; width: 150px;"data-bs-toggle="modal" data-bs-target="#editAddressModal{{ $alamat->id_alamat }}">
+                                        <i class="bi bi-pencil-fill me-2"></i>Ubah
+                                    </button>
+                            </div>
                         </div>
-                        <div class="d-flex gap-2">
-                            <button class="btn" style="background-color:rgb(197, 0, 0); color: white; font-weight: bold; border-radius: 10px; width: 150px;">
-                                <i class="bi bi-trash me-2"></i>Hapus
-                            </button>
-                            <button class="btn" style="background-color: #016839; color: white; font-weight: bold; border-radius: 10px; width: 150px;" data-bs-toggle="modal" data-bs-target="#editAddressModal">
-                                <i class="bi bi-pencil-fill me-2"></i>Ubah
-                            </button>
-                        </div>
-                    </div>
-                </div>
-                <div class="align-items-center mt-2 w-75">
-                    <!-- Example Address Card -->
-                    <div class="border rounded p-3 mb-3 d-flex justify-content-between align-items-center" style="box-shadow: 0 2px 5px rgba(0,0,0,0.1); width: 1100px">
-                        <div>
-                            <p class="mb-0">Jl. Babarsari No.43, Janti, Caturtunggal, Kec. Depok,<br>
-                                Kabupaten Sleman, Daerah Istimewa Yogyakarta 55281</p>
-                        </div>
-                        <div class="d-flex gap-2">
-                            <button class="btn" style="background-color:rgb(197, 0, 0); color: white; font-weight: bold; border-radius: 10px; width: 150px;">
-                                <i class="bi bi-trash me-2"></i>Hapus
-                            </button>
-                            <button class="btn" style="background-color: #016839; color: white; font-weight: bold; border-radius: 10px; width: 150px;" data-bs-toggle="modal" data-bs-target="#editAddressModal">
-                                <i class="bi bi-pencil-fill me-2"></i>Ubah
-                            </button>
-                        </div>
-                    </div>
-                </div>
-                <div class="align-items-center mt-2 w-75">
-                    <!-- Example Address Card -->
-                    <div class="border rounded p-3 mb-3 d-flex justify-content-between align-items-center" style="box-shadow: 0 2px 5px rgba(0,0,0,0.1); width: 1100px">
-                        <div>
-                            <p class="mb-0">Jl. Babarsari No.43, Janti, Caturtunggal, Kec. Depok,<br>
-                                Kabupaten Sleman, Daerah Istimewa Yogyakarta 55281</p>
-                        </div>
-                        <div class="d-flex gap-2">
-                            <button class="btn" style="background-color:rgb(197, 0, 0); color: white; font-weight: bold; border-radius: 10px; width: 150px;">
-                                <i class="bi bi-trash me-2"></i>Hapus
-                            </button>
-                            <button class="btn" style="background-color: #016839; color: white; font-weight: bold; border-radius: 10px; width: 150px;" data-bs-toggle="modal" data-bs-target="#editAddressModal">
-                                <i class="bi bi-pencil-fill me-2"></i>Ubah
-                            </button>
-                        </div>
-                    </div>
+                    @endforeach
                 </div>
             </div>
         </div>
@@ -264,40 +238,71 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js" integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq" crossorigin="anonymous"></script>
     </div>
     <!-- Add Address Modal -->
+     
     <div class="modal fade" id="addAddressModal" tabindex="-1" aria-labelledby="addAddressModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content rounded-4 py-3 px-4">
-                <div class="modal-header border-0 d-flex justify-content-between align-items-start">
-                    <h5 class="modal-title fw-bold " id="addAddressModalLabel">Tambah Alamat</h5>
-                    <i type="button" class="fa-solid fa-rectangle-xmark rounded ms-auto" data-bs-dismiss="modal" aria-label="Close" style="color: #016839; font-size: 2.5rem; cursor: pointer;"></i>
-                </div>
-                <div class="modal-body">
-                    <p class="mb-2">Pastikan alamat sudah benar</p>
-                    <label for="addAlamat" class="form-label fw-bold">Alamat</label>
-                    <textarea class="form-control h-100" id="addAlamat" rows="3">Isi alamat</textarea>
-                </div>
-                <div class="modal-footer border-0 justify-content-center">
-                    <button type="button" class="btn btn-success px-5 py-2 fw-bold rounded-3 w-75" style="background-color: #016839; color:white">Simpan</button>
-                </div>
+            <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+            <script>
+                @if ($errors->any())
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Gagal Memasukkan Alamat!',
+                        html: `{!! implode('<br>', $errors->all()) !!}`,
+                        confirmButtonColor: '#016839'
+                    });
+                @endif
+
+                @if (session('success'))
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Berhasil Menambahkan Alamat!',
+                        text: '{{ session('success') }}',
+                        confirmButtonText: 'OK',
+                        confirmButtonColor: '#016839'
+                    })
+                @endif
+            </script>
+                <form action="/pembeli/alamat" method="POST">
+                    @csrf
+                    <div class="modal-header border-0 d-flex justify-content-between align-items-start">
+                        <h5 class="modal-title fw-bold " id="addAddressModalLabel">Tambah Alamat</h5>
+                        <i type="button" class="fa-solid fa-rectangle-xmark rounded ms-auto" data-bs-dismiss="modal" aria-label="Close" style="color: #016839; font-size: 2.5rem; cursor: pointer;"></i>
+                    </div>
+
+                    <div class="modal-body">
+                        <p class="mb-2">Pastikan alamat sudah benar</p>
+                        <textarea name="alamat" class="form-controlRegister" placeholder="Masukkan Alamat" style="height: 160px; width:100%; width-max:300px;">{{ old('alamat') }}</textarea>
+                    </div>
+
+                    <div class="modal-footer border-0 justify-content-center">
+                        <button type="submit" class="btn btn-success px-5 py-2 fw-bold rounded-3 w-75" style="background-color: #016839; color:white">Simpan</button>
+                    </div>
+                </form>
+                <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
             </div>
         </div>
     </div>
     <!-- Edit Address Modal -->
-    <div class="modal fade" id="editAddressModal" tabindex="-1" aria-labelledby="editAddressModalLabel" aria-hidden="true">
+    <div class="modal fade" id="editAddressModal{{ $alamat->id_alamat }}" tabindex="-1" aria-labelledby="editAddressModalLabel{{ $alamat->id_alamat }}" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content rounded-4 py-3 px-4">
+                <form action="{{ url('/pembeli/alamat/' . $alamat->id_alamat) }}" method="POST">
+                    @csrf
+                    @method('PUT')
                 <div class="modal-header border-0 d-flex justify-content-between align-items-start">
-                    <h5 class="modal-title fw-bold " id="editAddressModalLabel">Ubah Alamat</h5>
+                    <h5 class="modal-title fw-bold " id="editAddressModalLabel{{ $alamat->id_alamat }}">Ubah Alamat</h5>
                     <i type="button" class="fa-solid fa-rectangle-xmark rounded ms-auto" data-bs-dismiss="modal" aria-label="Close" style="color: #016839; font-size: 2.5rem; cursor: pointer;"></i>
                 </div>
                 <div class="modal-body">
                     <p class="mb-2">Pastikan alamat sudah benar</p>
-                    <label for="editAlamat" class="form-label fw-bold">Alamat</label>
-                    <textarea class="form-control h-100" id="editAlamat" rows="3">Jl. Babarsari No.43, Janti, Caturtunggal, Kec. Depok, Kabupaten Sleman, Daerah Istimewa Yogyakarta 55281</textarea>
+                    <label for="editAlamat{{ $alamat->id_alamat }}" class="form-label fw-bold">Alamat</label>
+                    <textarea class="form-control h-100" id="editAlamat{{ $alamat->id_alamat }}" name="alamat" rows="3">{{ $alamat->alamat }}</textarea>
                 </div>
                 <div class="modal-footer border-0 justify-content-center">
-                    <button type="button" class="btn btn-success px-5 py-2 fw-bold rounded-3 w-75" style="background-color: #016839;">Simpan</button>
+                    <button type="submit" class="btn btn-success px-5 py-2 fw-bold rounded-3 w-75" style="background-color: #016839; color:white">Simpan</button>
                 </div>
+                </form>
             </div>
         </div>
     </div>
