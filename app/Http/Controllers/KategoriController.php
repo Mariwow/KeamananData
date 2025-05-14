@@ -8,10 +8,14 @@ use Illuminate\Http\Request;
 class KategoriController extends Controller
 {
     // Display a listing of all categories
-    public function index()
-    {
+    public function index() {
         $kategori = Kategori::all();
-        return response()->json($kategori);
+        return view('umum', compact('kategori'));
+    }
+
+    public function index2() {
+        $kategori = Kategori::all();
+        return view('home', compact('kategori'));
     }
 
     // Store a newly created category

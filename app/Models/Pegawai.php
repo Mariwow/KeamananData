@@ -13,6 +13,8 @@ class Pegawai extends Model
     use HasApiTokens;
     protected $table = 'pegawai';
     protected $primaryKey = 'id_pegawai';
+    public $incrementing = false;
+    protected $keyType = 'string';
     public $timestamps = false;
 
     protected $fillable = [
@@ -26,6 +28,6 @@ class Pegawai extends Model
 
     public function jabatan()
     {
-        return $this->hasMany(Jabatan::class, 'id_jabatan');
+        return $this->belongsTo(Jabatan::class, 'id_jabatan');
     }
 }

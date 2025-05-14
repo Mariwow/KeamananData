@@ -138,5 +138,6 @@ class PenitipController extends Controller
 
     //     return response()->json(['message' => 'Penitip deleted successfully']);
     // }
+    }
 }
 

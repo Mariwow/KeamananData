@@ -101,9 +101,9 @@
       </a>
     </div>
     <div style="align-items: center; justify-content: space-between; display: flex; max-width: 800px;">
-      <form class="input-text" role="search">
+      <form class="input-text" role="search" method="GET" action="{{ route('home.search') }}">
         <i class="bi bi-search position-absolute" style="margin-left: 15px; color:#898989;"></i>
-        <input class="form-controlNav"  placeholder="Apa yang kau mau..." aria-label="Search">
+        <input class="form-controlNav"  placeholder="Apa yang kau mau..." aria-label="Search" type="search" name="q" placeholder="Search" value="{{ request('q') }}">
       </form>
     </div>
 
@@ -111,7 +111,7 @@
       <div style="align-items: center; justify-content: center; display: flex; max-width: 300px; margin-left: 10px;">
         <i class="bi bi-cart-fill me-4" style="font-size: 1.75rem; color: #003c1f;"></i>
         <div class="navbar-profil"id="refoContainer" style="position: relative;">
-          <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" />
+          <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" onclick="toggleRefoModal()"/>
           <span class="fw-bold d-none d-sm-inline" id="refoName" style="cursor: pointer;">{{ session('nama_pembeli', 'Refo') }}</span>  
           <!-- modal -->
           <div id="refoModal">
@@ -242,19 +242,19 @@
 </body>
     <script>
       function toggleRefoModal() {
-      const modal = document.getElementById("refoModal");
-      modal.style.display = modal.style.display === "none" ? "block" : "none";
-      }
+        const modal = document.getElementById("refoModal");
+        modal.style.display = modal.style.display === "none" ? "block" : "none";
+        }
 
-      document.getElementById("refoName").addEventListener("click", toggleRefoModal);
+        document.getElementById("refoName").addEventListener("click", toggleRefoModal);
 
-      // Optional: Click outside to close the modal
-      document.addEventListener("click", function(event) {
-      const container = document.getElementById("refoContainer");
-      const modal = document.getElementById("refoModal");
-      if (!container.contains(event.target)) {
-          modal.style.display = "none";
-      }
+        // Optional: Click outside to close the modal
+        document.addEventListener("click", function(event) {
+        const container = document.getElementById("refoContainer");
+        const modal = document.getElementById("refoModal");
+        if (!container.contains(event.target)) {
+            modal.style.display = "none";
+        }
       });
   </script>
   <script>
