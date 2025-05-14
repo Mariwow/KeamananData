@@ -237,146 +237,73 @@
                 </ul>
                 <hr style="border: 2px solid #; width: 100%; margin-top: 10px;">
                 <div class="w-100 px-3 ">
-                    <form class="d-flex align-items-center position-relative" role="search" style="width: 95%; justify-content: center; margin: 0 auto;">
-                        <i class="bi bi-search position-absolute" style="left: 20px; color: gray; font-size: 1.25rem;"></i>
-                        <input class="form-control2 custom-search-input2 ps-5" type="search" placeholder="Cari request" aria-label="Search Request">
+                    <form method="GET" action="{{ route('donasi') }}" class="d-flex align-items-center mb-4" role="search" style="width: 95%; margin: 0 auto;">
+                        <i class="bi bi-search position-absolute ms-3" style="color: gray;"></i>
+                        <input type="text" name="search" class="form-control ps-5" placeholder="Cari donasi..." value="{{ request('search') }}" style="border-radius: 10px;">
                     </form>
+                    <div class="w-100 px-3">
+                        <h4 class="fw-bold mt-4 mb-3" style="color: #016839; margin-left:40px;">Daftar Donasi</h4>
 
-                    <div class="d-flex border rounded overflow-hidden request-item" style="width: 95%; justify-content: center; margin: 20px auto;">
-                        <div class="text-center fw-bold py-2 px-3" style="left:60px; width: 15%;">Nama Organisasi</div>
-                        <div class="text-center fw-bold py-2 px-3 border-start" style="width: 35%;">Donasi</div>
-                        <div class="text-center fw-bold py-2 px-3 border-start" style="width: 60%; left:-60px;">Tanggal Donasi</div>
-                    </div>
+                        <!-- Header -->
+                        <div class="d-flex border rounded fw-bold text-center request-item" style="width: 95%; margin: 0 auto;">
+                            <div class="py-2 px-3" style="width: 20%;">Organisasi</div>
+                            <div class="py-2 px-3 border-start" style="width: 20%;">Barang Request</div>
+                            <div class="py-2 px-3 border-start" style="width: 15%;">Penitip</div>
+                            <div class="py-2 px-3 border-start" style="width: 15%;">Penerima</div>
+                            <div class="py-2 px-3 border-start" style="width: 10%;">Tanggal</div>
+                            <div class="py-2 px-3 border-start" style="width: 10%;">Pegawai</div>
+                            <div class="py-2 px-3 border-start" style="width: 10%;">Aksi</div>
+                        </div>
 
-                    </div>
-                    @php
-                        $requestList = [
-                            [
-                                'nama' => 'Palang ABC',
-                                'request' => 'lemari, kulkas, baju, bekas, absba, asjbajbsjbas, asbjabs, ajsbja, , asubs',
-                                'tanggal' => '20/12/2004',
-                                'foto' => 'images/fotoprofil.png'
-                            ],
-                            [
-                                'nama' => 'Palang ABC',
-                                'request' => 'lemari, kulkas, baju, bekas, absba, asjbajbsjbas, asbjabs, ajsbja, , asubs',
-                                'tanggal' => '20/12/2004',
-                                'foto' => 'images/fotoprofil.png'
-                            ],
-                            [
-                                'nama' => 'Palang ABC',
-                                'request' => 'lemari, kul',
-                                'tanggal' => '20/12/2004',
-                                'foto' => 'images/fotoprofil.png'
-                            ],
-                            [
-                                'nama' => 'Palang ABC',
-                                'request' => 'lemari, kulkas, baju, bekas, absba, asjbajbsjbas, asbjabs, ajsbja, , asubs',
-                                'tanggal' => '20/12/2004',
-                                'foto' => 'images/fotoprofil.png'
-                            ],
-                            [
-                                'nama' => 'Palang ABC',
-                                'request' => 'lemari, kulkas, baju, bekas, absba, asjbajbsjbas, asbjabs, ajsbja, , asubs',
-                                'tanggal' => '20/12/2004',
-                                'foto' => 'images/fotoprofil.png'
-                            ],
-                            [
-                                'nama' => 'Palang ABC',
-                                'request' => 'lemari, kul',
-                                'tanggal' => '20/12/2004',
-                                'foto' => 'images/fotoprofil.png'
-                            ],
-                        ];
-                    @endphp
+                        <!-- Isi -->
+                        @foreach ($donasiList as $donasi)
+                            <div class="d-flex align-items-center border rounded mb-2 request-item"
+                                style="width: 95%; justify-content: center; margin: 10px auto; padding: 10px 0;">
 
-                    <div class="align-items-center position-relative" role="search" style="width: 93%; justify-content: center; margin: 0 auto;">
-                        @foreach ($requestList as $index => $req)
-                            <div class="d-flex justify-content-between align-items-center px-3 py-2 mb-3 request-item">         
-                                <!-- Left: Logo + Org Name -->
-                                <div class="d-flex align-items-center" style="min-width: 400px;">
-                                    <img src="{{ $req['foto'] }}" alt="profile" class="rounded-circle px-3" style="height: 55px; min-width: px;" />
-                                    <div class="fw-bold px-3"><strong></strong> {{ $req['nama'] }}</div>
+                                <!-- Organisasi -->
+                                <div class="d-flex align-items-center text-truncate px-2" style="width: 20%;">
+                                    <img src="{{ asset('images/fotoprofil.png') }}" alt="Logo"
+                                        class="rounded-circle me-2" style="height: 40px; width: 40px;">
+                                    <span class="text-truncate" style="font-size: 0.9rem;">{{ $donasi->request->organisasi->nama_organisasi ?? '-' }}</span>
                                 </div>
 
-                                <!-- Middle: Request -->
-                                <div class="text-center" style="min-width: 240px; max-width: 240px; word-break: break-word; overflow-wrap: break-word; white-space: normal;">
-                                    {{ $req['request'] }}
+                                <!-- Barang Request -->
+                                <div class="text-center text-truncate px-2" style="width: 20%;">
+                                    {{ $donasi->request->barang_request ?? '-' }}
                                 </div>
 
-                                <!-- Middle Right: Date -->
-                                <div class="text-center" style="min-width: 500px;">
-                                    {{ $req['tanggal'] }}
+                                <!-- Penitip -->
+                                <div class="text-center px-2" style="width: 15%;">
+                                    {{ $donasi->penitip->nama_penitip ?? '-' }}
                                 </div>
 
-                                <!-- Right: Buttons -->
-                                <div class="d-flex gap-2">
-                                    <button class="btn btn-danger" style="width:120px; height:50px;">Hapus</button>
-                                    <button class="btn btn-success" style="width:120px; background-color:#016839;" data-bs-toggle="modal" data-bs-target="#editRequest{{ $index }}">
-                                        <span class="px-1 rounded">Ubah
-                                    </button>
+                                <!-- Penerima -->
+                                <div class="text-center px-2" style="width: 15%;">
+                                    {{ $donasi->nama_penerima }}
                                 </div>
-                            </div>
-                            <div class="modal fade" id="editRequest{{ $index }}" tabindex="-1" aria-labelledby="editRequest{{ $index }}Label" aria-hidden="true">
-                                <div class="modal-dialog modal-dialog-centered" style="max-width: 800px;">
-                                    <div class="modal-content rounded-4 p-4">
-                                        <div class="modal-body">
-                                            <div style="display: flex; gap: 20px;">
-                                                <div style="border: 1px solid #ccc; width: 300px; text-align: center; border-radius: 10px;">
-                                                    <img src="{{ asset('images/fotoprofil.png') }}" alt="Foto Profil" style="width: 250px; height: auto; margin: 20px auto 10px;" />
-                                                    <input type="text" class="form-control3" value="{{ $req['nama'] }}" readonly>
-                                                </div>
-                                                <div style="flex: 1;">
-                                                    <div class="mb-2">
-                                                        <label class="form-label"><strong>Request</strong></label>
-                                                        <input type="text" class="form-control" value="{{ $req['request'] }}">
-                                                    </div>
-                                                    <div style="max-height: 260px; overflow-y: auto; border: 1px solid #ccc; border-radius: 10px; padding: 10px;">
-                                                        @foreach ($requestList as $item)
-                                                            <div style="display: flex; align-items: center; padding: 10px; border: 1px solid #ddd; border-radius: 10px; margin-bottom: 10px;">
-                                                                <img src="{{ asset($item['foto']) }}" alt="foto" style="width: 60px; height: 60px; object-fit: cover; border-radius: 5px; margin-right: 15px;">
-                                                                <div>
-                                                                    <strong style="font-size: 16px;">{{ $item['nama'] }}</strong><br>
-                                                                    <span style="color: gray;">{{ $item['tanggal'] }}</span>
-                                                                </div>
-                                                            </div>
-                                                        @endforeach
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <!-- Modal -->
-                                            <div class="my-2"><strong>Barang Donasi</strong></div>
 
-                                            <div style="align-items: center; justify-content: space-between; display: flex; max-width: 800px;">
-                                                <form class="input-textReq" role="search">
-                                                    <i class="bi bi-search position-absolute" style="margin-left: 15px; color:#898989;"></i>
-                                                    <input class="form-controlReq"  placeholder="Apa yang kau mau..." aria-label="Search">
-                                                </form>
-                                            </div>
+                                <!-- Tanggal -->
+                                <div class="text-center px-2" style="width: 10%;">
+                                    {{ \Carbon\Carbon::parse($donasi->tanggal_donasi)->format('Y-m-d') }}
+                                </div>
 
-                                            <div class="row mb-4">
-                                                <div class="col-md-6">
-                                                    <label class="form-label"><strong>Tanggal Diterima</strong></label>
-                                                    <input type="date" class="form-control" style="border-radius: 10px;">
-                                                </div>
-                                                <div class="col-md-6">
-                                                    <label class="form-label"><strong>Nama Penerima</strong></label>
-                                                    <input type="text" class="form-control" style="border-radius: 10px;">
-                                                </div>
-                                            </div>
+                                <!-- Pegawai -->
+                                <div class="text-center px-2" style="width: 10%;">
+                                    {{ $donasi->pegawai->nama_pegawai ?? '-' }}
+                                </div>
 
-                                            <div class="d-flex justify-content-end">
-                                                <button type="button" class="btn btn-outline-success me-2" data-bs-dismiss="modal" style="font-weight: bold;">BATAL</button>
-                                                <button class="btn btn-success" style="width:200px; background-color:#016839;">
-                                                    <span class="px-1 rounded"><strong>Donasikan</strong> 
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
+                                <!-- Aksi -->
+                                <div class="text-center px-2" style="width: 10%;">
+                                    <form action="{{ route('donasi.destroy', $donasi->id_donasi) }}" method="POST">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button class="btn btn-danger btn-sm px-3" onclick="return confirm('Hapus donasi ini?')">Hapus</button>
+                                    </form>
                                 </div>
                             </div>
                         @endforeach
                     </div>
+
                 </div>
             </div>
         </div>

@@ -11,6 +11,7 @@ use App\Http\Controllers\OrganisasiController;
 use App\Http\Controllers\KategoriController;
 use App\Http\Controllers\RequestDonasiController;
 use App\Http\Controllers\TransaksiPenjualanController;
+use App\Http\Controllers\DonasiController;
 
 Route::get('/', [BarangController::class, 'index2'])->name('umum');
 Route::get('/filter-barang/{id_kategori}', [BarangController::class, 'filterByKategori']);
@@ -86,9 +87,7 @@ Route::get('/request', function () {
     return view('request');
 })->name('request');
 
-Route::get('/donasi', function () {
-    return view('donasi');
-})->name('donasi');
+Route::get('/donasi', [DonasiController::class, 'index'])->name('donasi');
 
 Route::get('/home', [BarangController::class, 'index'])->name('home');
 Route::get('/home/search', [BarangController::class, 'home'])->name('home.search');
@@ -130,3 +129,7 @@ Route::get('/kelolaOrganisasi', [OrganisasiController::class, 'index'])->name('k
 Route::delete('/kelolaOrganisasi/{id}', [OrganisasiController::class, 'destroy'])->name('organisasi.destroy');
 Route::put('/kelolaOrganisasi/{id}', [OrganisasiController::class, 'update'])->name('update');
 
+Route::post('/donasi/store', [DonasiController::class, 'store'])->name('donasi.store');
+
+Route::get('/request', [RequestDonasiController::class, 'listAll'])->name('request');
+Route::delete('/donasi/{id}', [DonasiController::class, 'destroy'])->name('donasi.destroy');
