@@ -33,6 +33,7 @@ Route::post('/penitip/register', [PenitipController::class, 'register']);
 Route::post('/pegawai/register', [PegawaiController::class, 'register']);
 
 Route::post('/penitip/login', [PenitipController::class, 'login']);
+Route::get('/penitip', [PenitipController::class, 'index']);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', function (Request $request) {

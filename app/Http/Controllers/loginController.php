@@ -60,7 +60,6 @@ class loginController extends Controller
             ]);
         }
 
-
         return redirect()->back()->with('success', 'Registrasi berhasil! Silakan login.');
     }
 

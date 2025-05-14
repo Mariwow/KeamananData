@@ -57,8 +57,6 @@ class PegawaiController extends Controller
         return redirect()->route('kelolaPegawai')->with('success', 'Pegawai berhasil ditambahkan.');
     }
 
-
-
     // // Store a newly created resource in storage
     // public function store(Request $request)
     // {
