@@ -18,16 +18,13 @@ class Pegawai extends Model
     public $timestamps = false;
 
     protected $fillable = [
-        'id_penitip',
-        'nama_penitip',
-        'email_penitip',
-        'password_penitip',
-        'telp_penitip',
-        'rating_penitip',
-        'poin_penitip',
-        'badge_penitip',
+        'id_pegawai',
         'id_jabatan',
-
+        'nama_pegawai',
+        'email_pegawai',
+        'password_pegawai',
+        'telp_pegawai',
+        'tanggal_lahir',
     ];
 
     public function jabatan()

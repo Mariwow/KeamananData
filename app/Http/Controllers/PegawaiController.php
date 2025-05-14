@@ -20,7 +20,8 @@ class PegawaiController extends Controller
                 $query->where('id_pegawai', 'like', "%{$search}%")
                     ->orWhere('nama_pegawai', 'like', "%{$search}%")
                     ->orWhere('email_pegawai', 'like', "%{$search}%")
-                    ->orWhere('telp_pegawai', 'like', "%{$search}%");
+                    ->orWhere('telp_pegawai', 'like', "%{$search}%")
+                    ->orWhere('tanggal_lahir', 'like', "%{$search}%");
             })
             ->get();
 
@@ -54,6 +55,7 @@ class PegawaiController extends Controller
             'email_pegawai' => $validated['email_pegawai'],
             'password_pegawai' => Hash::make($validated['password_pegawai']),
             'telp_pegawai' => $validated['telp_pegawai'],
+            'tanggal_lahir' => $validated['tanggal_lahir'],
         ]);
         return redirect()->route('kelolaPegawai')->with('success', 'Pegawai berhasil ditambahkan.');
     }
