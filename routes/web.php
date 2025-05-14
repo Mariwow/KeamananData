@@ -106,7 +106,10 @@ Route::delete('/pegawai/{id}', [PegawaiController::class, 'destroy'])->name('peg
 Route::delete('/pegawai/delete-multiple', [PegawaiController::class, 'destroyMultiple'])->name('pegawai.destroyMultiple');
 Route::post('/pegawai/register', [PegawaiController::class, 'register'])->name('pegawai.register');
 Route::post('/penitip/register', [PenitipController::class, 'register'])->name('penitip.register');
-Route::get('/kelolaPenitip', [PenitipController::class, 'index'])->name('index');
+Route::get('/kelolaPenitip', [PenitipController::class, 'index'])->name('penitip.index');
 Route::put('/penitip/{id}', [PenitipController::class, 'update'])->name('penitip.update');
 Route::get('/penitip/search', [PenitipController::class, 'search'])->name('penitip.search');
 Route::delete('/penitip/delete', [PenitipController::class, 'delete'])->name('penitip.delete');
+Route::post('/penitip/update/{id}', [PenitipController::class, 'update'])->name('penitip.update');
+Route::delete('/penitip/{id}', [PenitipController::class, 'delete'])->name('penitip.delete');
+
