@@ -35,7 +35,9 @@ class PegawaiController extends Controller
             'email_pegawai' => 'required|email|max:255|unique:pegawai,email_pegawai',
             'password_pegawai' => 'required|string|min:6|confirmed',
             'telp_pegawai' => 'required|string|max:20',
+            'tanggal_lahir' => 'required|date',
         ]);
+
 
         // Ambil angka terbesar dari id_pegawai yang dimulai dengan 'P'
         $lastNumber = DB::table('pegawai')
@@ -53,7 +55,6 @@ class PegawaiController extends Controller
             'password_pegawai' => Hash::make($validated['password_pegawai']),
             'telp_pegawai' => $validated['telp_pegawai'],
         ]);
-
         return redirect()->route('kelolaPegawai')->with('success', 'Pegawai berhasil ditambahkan.');
     }
 

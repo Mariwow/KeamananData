@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Penitip;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-// use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
 class PenitipController extends Controller
@@ -26,6 +26,7 @@ class PenitipController extends Controller
     public function register(Request $request)
     {
         $lastNumber = DB::table('penitip')
+
             ->select(DB::raw('MAX(CAST(SUBSTRING(id_penitip, 2) AS UNSIGNED)) as max_id'))
             ->value('max_id') ?? 0;
 
@@ -38,7 +39,6 @@ class PenitipController extends Controller
             'telp_penitip' => 'required|string|max:20',
             'no_ktp' => 'required|unique:penitip,no_ktp',
             'foto_ktp' => 'required|file|mimes:jpg,jpeg,png|max:2048',
-            
         ]);
 
         if ($request->hasFile('foto_ktp')) {
@@ -80,7 +80,9 @@ class PenitipController extends Controller
             'rating_penitip' => $request->rating_penitip,
             'poin_penitip' => $request->poin_penitip,
             'badge_penitip' => $request->badge_penitip,
+            'file_ktp' => $request->file_ktp,
             'id_jabatan' => $request->id_jabatan,
+            'no_ktp' => $request->no_ktp,
         ]);
     }
 
@@ -89,6 +91,7 @@ class PenitipController extends Controller
     //         'message' => 'Penitip registered successfully'
     //     ], 201);
     // }
+    }
 
     // public function show($id)
     // {
@@ -99,11 +102,10 @@ class PenitipController extends Controller
     //     return request()->json(['message' => 'Not Logged in'], 401);
     // }
 
-    // public function index()
-    // {
-    //     $penitip = Penitip::all();
-    //     return response()->json($penitip);
-    // }
+    public function destroy($id)
+    {
+        $penitip = Penitip::findOrFail($id);
+        $penitip->delete();
 
     // public function show($id)
     // {

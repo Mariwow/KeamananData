@@ -204,10 +204,11 @@
     <div style="display: flex; flex-direction: column; gap: 16px;">
         <div class="container-poinPenitip">
             <p style="font-size: 18px; margin: 0;"><strong>Poin Reward🪙</strong></p>
-            <p style="font-size: 18px; color: #016839; margin: 4px 0;"><strong>2000</strong></p>
+            <p style="font-size: 18px; color: #016839; margin: 4px 0;"><strong>
+            {{ $penitip->poin_penitip }}
+          </strong></p>
             <p style="font-size: 10px; text-align: center; margin: 0;"><strong>Unduh aplikasi untuk menukarkan poin dengan merchandise menarik!</strong></p>
         </div>
-
         <div class="container-saldo">
             <p style="font-size: 18px; margin: 0;"><strong>Saldo 💸</strong></p>
             <p style="font-size: 18px; color: #016839; margin: 4px 0;"><strong>Rp 200.000</strong></p>
@@ -243,15 +244,15 @@
           <div style="display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 20px; margin-top: 20px; text-align: center; margin-left: 150px;">
             <div style="display: flex; flex-direction: row; justify-content: space-between; align-items: center; width: 500px; padding: 0 20px;">
               <p><strong>Nama</strong></p>
-              <p style="flex-grow: 1; text-align: center;">Penitip</p>
+              <p style="flex-grow: 1; text-align: center;">{{ $penitip->nama_penitip }}</p>
             </div>
             <div style="display: flex; flex-direction: row; justify-content: space-between; align-items: center; width: 500px; padding: 0 20px;">
               <p><strong>Email</strong></p>
-              <p style="flex-grow: 1; text-align: center;">penitip@gmail.com</p>
+              <p style="flex-grow: 1; text-align: center;">{{ $penitip->email_penitip }}</p>
             </div>
             <div style="display: flex; flex-direction: row; justify-content: space-between; align-items: center; width: 500px; padding: 0 20px;">
               <p><strong>Nomor Telepon</strong></p>
-              <p style="flex-grow: 1; text-align: center;">08541236987</p>
+              <p style="flex-grow: 1; text-align: center;">{{ $penitip->telp_penitip }}</p>
             </div>
             <button class="btn btn-outline-light"style="border: 2px solid #ccc; margin-top: 20px; color: #000000; width: 500px; padding: 10px 0;" data-bs-toggle="modal" data-bs-target="#ubahPassword">
               <strong>Atur Ulang Password</strong>

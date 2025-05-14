@@ -6,6 +6,7 @@ use App\Models\Pembeli;
 use App\Models\Organisasi;
 use App\Models\Alamat;
 use Illuminate\Http\Request;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
