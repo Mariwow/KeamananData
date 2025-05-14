@@ -137,19 +137,14 @@
       border: 2px solid;
       padding: 20px;
       box-shadow: 0 15px 20px rgba(0, 0, 0, 0.1);
-      margin: -60px 60px 0 60px;
+      margin: -200px 60px 0 60px;
       display: flex;
       flex-direction: column;
       align-items: flex-start;
     }
     .kategori-card {
-      width: 150px;
-      height: 150px;
-      border-radius: 12px;
-      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
-      overflow: hidden;
-      transition: transform 0.2s;
-      background-color: #ffffff;
+        width: 140px;
+        flex: 0 0 auto;
     }
 
     .kategori-card:hover {
@@ -178,6 +173,18 @@
     }
     main{
       padding-top: 40px;
+    }
+
+    .kategori-scroll {
+        max-width: 100%;
+        overflow-x: auto;
+        display: flex;
+        gap: 15px;
+        padding-bottom: 10px;
+        scroll-behavior: smooth;
+    }
+    .kategori-scroll::-webkit-scrollbar {
+        display: none;
     }
   </style>
   <!-- Font Awesome for icons -->
@@ -212,48 +219,42 @@
       <span class="visually-hidden">Next</span>
     </button>
   </div>
-    @php
-    $categories = [
-      ['image' => 'images/gadget.png', 'title' => 'Gadget & Elektronik'],
-      ['image' => 'images/baju.png', 'title' => 'Pakaian & Aksesoris'],
-      ['image' => 'images/rumah.png', 'title' => 'Perabotan Rumah Tangga'],
-      ['image' => 'images/buku.png', 'title' => 'Buku, Alat Tulis & Peralatan Sekolah'],
-      ['image' => 'images/ps.png', 'title' => 'Hobi, Mainan, & Koleksi'],
-      ['image' => 'images/bayi.png', 'title' => 'Perlengkapan Bayi & Anak'],
-      ['image' => 'images/car.png', 'title' => 'Otomotif & Aksesoris'],
-      ['image' => 'images/gadget.png', 'title' => 'Gadget dan Elektronik'],
-    ];
-  @endphp
-    <div class="containerKategori d-flex justify-content-start align-items-center">
-        <p class="fw-bold mb-3 text-black">Kategori</p>
-        <div class="d-flex flex-row gap-3">
-            @foreach ($categories as $category)
-                <div class="card kategori-card">
-                    <img src="{{ asset($category['image']) }}" class="card-img-top kategori-img" alt="...">
-                    <div class="card-body text-center p-2">
-                        <p class="card-title mb-1">{{ $category['title'] }}</p>
-                    </div>
+   <div class="containerKategori">
+            <p class="fw-bold mb-3 text-black">Kategori</p>
+            <div class="d-flex align-items-center position-relative" style="max-width: 1280px; overflow: hidden; margin: auto;">
+                <button class="btn btn-outline-secondary me-2" id="scrollLeftBtn"><i class="bi bi-chevron-left"></i></button>
+                <div class="kategori-scroll d-flex" id="kategoriScroll">
+                    @foreach ($kategori as $item)
+                        <div class="card kategori-card me-3" onclick="filterByKategori('{{ $item->id_kategori }}')">
+                            <img src="{{ asset('images/' . $item->gambar) }}" class="card-img-top kategori-img" alt="...">
+                            <div class="card-body text-center p-2">
+                                <p class="card-title mb-1">{{ $item->kategori }}</p>
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
-            @endforeach
+                <button class="btn btn-outline-secondary ms-2" id="scrollRightBtn"><i class="bi bi-chevron-right"></i></button>
+            </div>
         </div>
     </div>
-  </div>
   <div class="containerRekomendasi d-flex justify-content-start align-items-center">
     <p class="fw-bold mb-3 text-black">Rekomendasi</p>
   </div>
     <div class="custom-grid mt-4 mb-2" style="margin: 0 50px 0 70px;">
         @foreach ($barang as $product)
-            <div class="card {{ $loop->iteration > 10 ? 'hidden-group d-none' : '' }}" style="width: 14rem; margin: 5px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); border-radius: 8px;">
-                @if ($product->image)
-                    <img src="{{ asset('gambarBarang/'.$product->image->directory) }}" class="card-img-top" alt="..." style="height: 180px; object-fit: cover; border-top-left-radius: 8px; border-top-right-radius: 8px;">
-                @else
-                    <img src="{{ asset('images/default.png') }}" class="card-img-top" alt="Default Image" style="height: 180px; object-fit: cover; border-top-left-radius: 8px; border-top-right-radius: 8px;">
-                @endif
-                <div class="card-body p-2">
-                    <h6 class="card-title mb-1" style="font-size: 14px; font-weight: bold;">{{ $product->nama_barang }}</h6>
-                    <p class="card-text mb-0" style="font-size: 12px;"><strong>Rp{{ number_format($product->harga_barang, 0, ',', '.') }}</strong></p>
-                </div>
-            </div>
+          <a href="{{ route('detail.barang', ['id' => $product->id_barang]) }}" style="text-decoration: none; color: inherit;">
+              <div class="card {{ $loop->iteration > 10 ? 'hidden-group d-none' : '' }}" style="width: 14rem; margin: 5px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); border-radius: 8px;">
+                  @if ($product->image)
+                      <img src="{{ asset('gambarBarang/'.$product->image->directory) }}" class="card-img-top" alt="..." style="height: 180px; object-fit: cover; border-top-left-radius: 8px; border-top-right-radius: 8px;">
+                  @else
+                      <img src="{{ asset('images/default.png') }}" class="card-img-top" alt="Default Image" style="height: 180px; object-fit: cover; border-top-left-radius: 8px; border-top-right-radius: 8px;">
+                  @endif
+                  <div class="card-body p-2">
+                      <h6 class="card-title mb-1" style="font-size: 14px; font-weight: bold;">{{ $product->nama_barang }}</h6>
+                      <p class="card-text mb-0" style="font-size: 12px;"><strong>Rp{{ number_format($product->harga_barang, 0, ',', '.') }}</strong></p>
+                  </div>
+              </div>
+          </a>
         @endforeach
     </div>
   <div class="text-center mt-3">
@@ -344,6 +345,52 @@
       });
       this.style.display = 'none'; // Sembunyikan tombol setelah diklik
     });
+  </script>
+  <script>
+      document.getElementById("scrollLeftBtn").addEventListener("click", function () {
+          document.getElementById("kategoriScroll").scrollBy({
+              left: -300,
+              behavior: "smooth"
+          });
+      });
+
+      document.getElementById("scrollRightBtn").addEventListener("click", function () {
+          document.getElementById("kategoriScroll").scrollBy({
+              left: 300,
+              behavior: "smooth"
+          });
+      });
+  </script>
+  <script>
+    function filterByKategori(id_kategori) {
+        fetch(`/filter-barang/${id_kategori}`)
+            .then(response => response.json())
+            .then(data => {
+                const container = document.querySelector('.custom-grid');
+                container.innerHTML = ''; // Bersihkan produk lama
+
+                if (data.length === 0) {
+                    container.innerHTML = '<p class="text-muted">Barang tidak ditemukan untuk kategori ini.</p>';
+                    return;
+                }
+
+                data.forEach(product => {
+                    const image = product.image ? `/gambarBarang/${product.image.directory}` : `/images/default.png`;
+                    const card = `
+                        <div class="card" style="width: 14rem; margin: 5px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); border-radius: 8px;">
+                            <img src="${image}" class="card-img-top" alt="..." style="height: 180px; object-fit: cover; border-top-left-radius: 8px; border-top-right-radius: 8px;">
+                            <div class="card-body p-2">
+                                <h6 class="card-title mb-1" style="font-size: 14px; font-weight: bold;">${product.nama_barang}</h6>
+                                <p class="card-text mb-0" style="font-size: 12px;"><strong>Rp${Number(product.harga_barang).toLocaleString('id-ID')}</strong></p>
+                            </div>
+                        </div>
+                    `;
+                    container.insertAdjacentHTML('beforeend', card);
+                });
+                // Sembunyikan tombol Show More
+            document.getElementById('showMoreBtn').style.display = 'none';
+        });
+      }
   </script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js" integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq" crossorigin="anonymous"></script>
 </div>

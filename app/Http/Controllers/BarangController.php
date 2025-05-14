@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Kategori;
 use App\Models\Barang;
 use Illuminate\Http\Request;
 
@@ -9,11 +10,66 @@ class BarangController extends Controller
 {
     public function index()
     {
+        $kategori = Kategori::all();
         $barang = Barang::with(['pegawai', 'penitip', 'kategori', 'image'])->get();
-        return view('home', compact('barang'));
+        return view('home', compact('barang', 'kategori'));
+
     }
-   
-   
+    
+    public function filterByKategori($id_kategori)
+    {
+        $barang = Barang::with('image')
+                    ->where('id_kategori', $id_kategori)
+                    ->get();
+
+        return response()->json($barang);
+    }
+
+    public function image()
+    {
+        return $this->hasOne(Image::class, 'barang_id');
+    }
+
+    public function umum(Request $request)
+    {
+        $query = $request->input('q'); // keyword dari input search
+
+        $barang = Barang::with('image');
+
+        if ($query) {
+            $barang->where('nama_barang', 'like', '%' . $query . '%');
+        }
+
+        $barang = $barang->get();
+        $kategori = Kategori::all();
+
+        return view('umum', compact('barang', 'kategori'));
+    }
+
+    public function home(Request $request)
+    {
+        $query = $request->input('q'); // keyword dari input search
+
+        $barang = Barang::with('image');
+
+        if ($query) {
+            $barang->where('nama_barang', 'like', '%' . $query . '%');
+        }
+
+        $barang = $barang->get();
+        $kategori = Kategori::all();
+
+        return view('home', compact('barang', 'kategori'));
+    }
+
+    public function index2()
+    {
+        $kategori = Kategori::all();
+        $barang = Barang::with('image')->get(); // Pastikan relasi image ada
+
+        return view('umum', compact('kategori', 'barang'));
+    }
+
     // Store a newly created resource in storage
     public function store(Request $request)
     {
@@ -53,8 +109,16 @@ class BarangController extends Controller
     // Display the specified resource
     public function show($id)
     {
-        $barang = Barang::with(['pegawai', 'penitip', 'kategori'])->findOrFail($id);
-        return response()->json($barang);
+        $barang = Barang::with(['image', 'penitip'])->findOrFail($id);
+
+        // Ambil barang lain dari kategori yang sama, kecuali barang ini sendiri
+        $barangLain = Barang::with('image')
+            ->where('id_kategori', $barang->id_kategori)
+            ->where('id_barang', '!=', $barang->id_barang)
+            ->take(5)
+            ->get();
+
+        return view('detailBarang', compact('barang', 'barangLain'));
     }
 
     // Update the specified resource in storage

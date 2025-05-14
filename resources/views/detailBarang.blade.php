@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Login Page</title>
+  <title>{{ $barang->nama_barang }}</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     body, html {
       margin: 0;
@@ -106,15 +107,15 @@
       padding: 20px;
       box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
       display: flex;
-      flex-wrap: wrap; /* supaya item turun baris jika tidak muat */
+      flex-wrap: wrap;
       align-items: flex-start;
-      justify-content: space-between;
+      justify-content: flex-start; /* Ganti dari space-between jika ingin semua kiri */
       text-align: center;
-      gap: 10px;
+      gap: 15px;
       width: 100%;
       max-width: 1000px;
-      height: auto; /* opsional untuk batas lebar /* tambahkan jika ukuran sempit */
     }
+
     .logo {
       width: 100px;
       align-self: center;
@@ -160,6 +161,42 @@
       line-height: 1.5;
       border-radius: 0.375rem;
     }
+
+    .profile-card {
+      display: flex;
+      align-items: center;
+      background-color: #ffffff;
+      padding: 16px 20px;
+      max-width: 500px;
+    }
+
+    .info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .name {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+
+    .stars {
+      display: flex;
+      align-items: center;
+    }
+
+    .stars span {
+      color: #FFA500;
+      font-size: 18px;
+      margin-right: 2px;
+    }
+
+    .reviews {
+      font-size: 14px;
+      color: #999;
+      margin-left: 8px;
+    }
   </style>
   <!-- Font Awesome for icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -176,14 +213,45 @@
       </div>
         <div style="display: flex; align-items: center;">
             <div class="container-barang1">
-                <img src="{{ asset('images/jaketBayi.png') }}" alt="jaket" class="jaket" style="width: 100%; height: 100%; object-fit: cover; border-radius: 5px;"/>
+                <img src="{{ asset('gambarBarang/' . $barang->image->directory) }}" alt="jaket" class="jaket" style="width: 100%; height: 100%; object-fit: cover; border-radius: 5px;"/>
             </div>
             <div style="margin-left: 60px; margin-top: 50px;">
-                <h4><strong>Jaket Bayi HnM</strong></h4>
-                <img src="{{ asset('images/profilePenitip.png') }}" alt="profile" class="profile" style="height: 80px; margin-top: 20px;"/>
-                <p style="font-size: 40px; margin-top: 30px; color: #016839;"><strong>Rp 200.000</strong></p>
-                <p>Jaket ini baru dipakai selama 1 bulan saja dan masih memiliki</p>
-                <p>kualitas yang bagus disertai tidak adanya kerusakan</p>
+                <h4><strong>{{ $barang->nama_barang }}</strong></h4>
+
+                <div class="profile-card">
+                  <img src="{{ asset('images/profile.png') }}" alt="Avatar" style="width:70px; margin: 0 20px 0 -20px;">
+                  <div class="info">
+                    <div class="name">{{ $barang->penitip->nama_penitip }}</div>
+                    <div class="stars">
+                      @php
+                        $rating = $barang->penitip->rating_penitip;
+                        $fullStars = floor($rating);
+                        $halfStar = ($rating - $fullStars) >= 0.25 && ($rating - $fullStars) < 0.75; // show half if between .25 and .75
+                        $emptyStars = 5 - $fullStars - ($halfStar ? 1 : 0);
+                      @endphp
+
+                      {{-- Full stars --}}
+                      @for ($i = 0; $i < $fullStars; $i++)
+                        <i class="fas fa-star" style="color: #FFA500;"></i>
+                      @endfor
+
+                      {{-- Half star --}}
+                      @if ($halfStar)
+                        <i class="fas fa-star-half-alt" style="color: #FFA500;"></i>
+                      @endif
+
+                      {{-- Empty stars --}}
+                      @for ($i = 0; $i < $emptyStars; $i++)
+                        <i class="far fa-star" style="color: #FFA500;"></i>
+                      @endfor
+
+                      <div class="reviews">({{ number_format($rating, 1) }} Stars)</div>
+                    </div>
+                  </div>
+                </div>
+
+                <p style="font-size: 40px;; color: #016839;"><strong>Rp.{{ number_format($barang->harga_barang, 0, ',', '.') }}</strong></p>
+                <p>{{ $barang->deskripsi_barang }}</p>
                 <hr></hr>
                 <button type="button" class="btn btn-outline-success" style="width: 400px; margin-left: 30px;"><strong>Beli Sekarang</strong></button>
                 <button type="button" class="btn btn-outline-success" style="margin-left: 20px"><i class="fa-regular fa-heart"></i></button>
@@ -210,29 +278,28 @@
         </button>
       </div>
     </div>
-    @php
-      $products = [
-        ['image' => 'images/rakbuku.png', 'description' => 'Rp1.200.000'],
-        ['image' => 'images/lampuphilips.png', 'description' => 'Rp500.000'],
-        ['image' => 'images/novel.png', 'description' => 'Rp100.000'],
-        ['image' => 'images/pensil.png', 'description' => 'Rp75.000'],
-        ['image' => 'images/binder.png', 'description' => 'Rp30.000'],
-      ];
-    @endphp
-    <div class="container-serupa">
     <p style="font-size: 18px; text-align: center; width: 100%; margin-bottom: 20px;"><strong>Produk Serupa</strong></p>
-      @foreach ($products as $product)
-        <div class="card" style="width: 18%; min-width: 150px;">
-          <img src="{{ asset($product['image']) }}" class="card-img-top" alt="...">
-          <div class="card-body">
-            <p class="card-text">{{ $product['description'] }}</p>
-          </div>
-        </div>
-      @endforeach
+      <div class="container-serupa">
+        <p style="font-size: 18px; text-align: center; width: 100%; margin-bottom: 20px;"><strong>Produk Serupa</strong></p>
+        @foreach ($barangLain as $product)
+            <a href="{{ route('detail.barang', ['id' => $product->id_barang]) }}" style="text-decoration: none; color: inherit;">
+                <div class="card" style="width: 18%; min-width: 150px;">
+                    @if ($product->image)
+                        <img src="{{ asset('gambarBarang/'.$product->image->directory) }}" class="card-img-top" alt="..." style="height: 150px; object-fit: cover; border-radius: 5px;">
+                    @else
+                        <img src="{{ asset('images/default.png') }}" class="card-img-top" alt="Default Image" style="height: 150px; object-fit: cover; border-radius: 5px;">
+                    @endif
+                    <div class="card-body">
+                        <h6 class="card-title mb-1" style="font-size: 14px; font-weight: bold;">{{ $product->nama_barang }}</h6>
+                        <p class="card-text mb-0" style="font-size: 12px;"><strong>Rp{{ number_format($product->harga_barang, 0, ',', '.') }}</strong></p>
+                    </div>
+                </div>
+            </a>
+        @endforeach
+      </div>
     </div>
-  </div>
-  <!-- Footer -->
-  <footer class="pt-4 px-5">
+    <!-- Footer -->
+    <footer class="pt-4 px-5">
             <div class="row">
                 <div class="col-4 col-md">
                     <h5 class="bold mb-4 mt-4">Reusemart</h5>

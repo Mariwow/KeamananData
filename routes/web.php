@@ -3,18 +3,21 @@
 use App\Http\Controllers\AlamatController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PembeliController;
+use App\Http\Controllers\PenitipController;
 use App\Http\Controllers\PegawaiController;
 use App\Http\Controllers\BarangController;
 use App\Http\Controllers\loginController;
-use App\Http\Controllers\PenitipController;
+use App\Http\Controllers\KategoriController;
 
-Route::get('/', function () {
-    return view('profilePenitip');
-});
+Route::get('/', [BarangController::class, 'index2'])->name('umum');
+Route::get('/filter-barang/{id_kategori}', [BarangController::class, 'filterByKategori']);
+Route::get('/detail-barang/{id}', [BarangController::class, 'show'])->name('detail.barang');
+Route::get('/umum', [BarangController::class, 'umum'])->name('umum.search');
 
 Route::get('/login', function () {
     return view('login');
-});
+})->name('login');
+
 
 Route::get('/register', function () {
     return view('register');
@@ -52,10 +55,6 @@ Route::get('/kelolaOrganisasi', function () {
     return view('kelolaOrganisasi'); // pastikan ada resources/views/login.blade.php
 });
 
-Route::get('/kelolaPegawai', function () {
-    return view('kelolaPegawai'); // pastikan ada resources/views/login.blade.php
-});
-
 Route::get('/kelolaMerchandise', function () {
     return view('kelolaMerchandise'); // pastikan ada resources/views/login.blade.php
 });
@@ -66,10 +65,6 @@ Route::get('/detailBarang', function () {
 
 Route::get('/diskusi', function () {
     return view('diskusi'); // pastikan ada resources/views/login.blade.php
-});
-
-Route::post('/register', function () {
-    return view('register'); // pastikan ada resources/views/login.blade.php
 });
 
 Route::post('/pembeli/register', [loginController::class, 'register']);
@@ -95,6 +90,8 @@ Route::get('/donasi', function () {
 })->name('donasi');
 
 Route::get('/home', [BarangController::class, 'index'])->name('home');
+Route::get('/home/search', [BarangController::class, 'home'])->name('home.search');
+Route::get('/kelolaPegawai', [PegawaiController::class, 'index'])->name('kelolaPegawai');
 
 Route::get('/about', function () {
     return view('about');
@@ -108,6 +105,16 @@ Route::get('/requestDonasi', function () {
     return view('requestDonasi');
 })->name('requestDonasi');
 
+
+Route::put('/pegawai/{id}', [PegawaiController::class, 'update'])->name('pegawai.update');
+Route::delete('/pegawai/{id}', [PegawaiController::class, 'destroy'])->name('pegawai.destroy');
+Route::delete('/pegawai/delete-multiple', [PegawaiController::class, 'destroyMultiple'])->name('pegawai.destroyMultiple');
+Route::post('/pegawai/register', [PegawaiController::class, 'register'])->name('pegawai.register');
+Route::post('/penitip/register', [PenitipController::class, 'register'])->name('penitip.register');
+Route::get('/kelolaPenitip', [PenitipController::class, 'index'])->name('index');
+Route::put('/penitip/{id}', [PenitipController::class, 'update'])->name('penitip.update');
+Route::get('/penitip/search', [PenitipController::class, 'search'])->name('penitip.search');
+Route::delete('/penitip/delete', [PenitipController::class, 'delete'])->name('penitip.delete');
 Route::get('/alamat', [LoginController::class, 'alamat'])->name('alamat');
 
 Route::post('/pembeli/alamat', [AlamatController::class, 'store']);
