@@ -203,25 +203,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
-    <div class="backgroundHome">
-        <nav class="navbar navbar-light" style="background-color: #ffffff; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
-            <div class="container-fluid d-flex align-items-center justify-content-between px-3 px-md-5 py-2">
-                <div class="d-flex align-items-center" style="margin-left: 100px;">
-                    <img src="{{ asset('images/logo.png') }}" alt="logo" class="logo" style="height: 40px;" />
-                </div>
-                <form class="d-flex align-items-center" role="search">
-                    <input class="form-control me-2 custom-search-input" type="search" placeholder="Search" aria-label="Search">
-                    <button class="btn btn-outline-success custom-search-button" type="submit">Search</button>
-                </form>
-                    <div class="d-flex align-items-center" style="margin-right: 100px;">
-                        <i class="bi bi-cart-fill me-4" style="font-size: 1.75rem; color: #003c1f;"></i>
-                        <div class="d-flex align-items-center gap-2" id="refoContainer" style="position: relative;">
-                            <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" />
-                            <span class="fw-bold d-none d-sm-inline" id="refoName" style="cursor: pointer;">Owner</span>
-                        </div>
-                </div>
-            </div>
-        </nav>
+@include('navbar')
+    <div class="backgroundHome" style="margin-top: 50px;">
         <div style="display: flex; gap: 20px;">
             <div class="container-profile" style="display: flex; flex-direction: column; gap: 6px; padding: 10px; box-sizing: border-box; margin-left: 20px; align-items: flex-start;">
                 <ul class="nav nav-underline" style="margin-left: 50px; display: flex; gap: 30px;">
@@ -242,10 +225,14 @@
                         <input class="form-control2 custom-search-input2 ps-5" type="search" placeholder="Cari request" aria-label="Search Request">
                     </form>
 
-                    <div class="d-flex border rounded overflow-hidden request-item" style="width: 95%; justify-content: center; margin: 20px auto;">
-                        <div class="text-center fw-bold py-2 px-3" style="left:60px; width: 15%;">Nama Organisasi</div>
-                        <div class="text-center fw-bold py-2 px-3 border-start" style="width: 35%;">Request</div>
-                        <div class="text-center fw-bold py-2 px-3 border-start" style="width: 60%; left:-60px;">Tanggal Request</div>
+                    <div class="container text-center my-2">
+                        <div class="row align-items-center fw-bold">
+                            <div class="col" style="margin-left:-90px;">Nama Organisasi</div>
+                            <div class="col" style="margin-left:100px;">Request</div>
+                            <div class="col" style="margin-left:80px;">Tanggal Request</div>
+                            <div class="col" style="margin-left:-20px;">Status Request</div>
+                            <div class="col" style="margin-left:70px;">Donasikan</div>
+                        </div>
                     </div>
 
                     </div>
@@ -255,36 +242,28 @@
                                 'nama' => 'Palang ABC',
                                 'request' => 'lemari, kulkas, baju, bekas, absba, asjbajbsjbas, asbjabs, ajsbja, , asubs',
                                 'tanggal' => '20/12/2004',
+                                'status' => 'pending',
                                 'foto' => 'images/fotoprofil.png'
                             ],
                             [
                                 'nama' => 'Palang ABC',
                                 'request' => 'lemari, kulkas, baju, bekas, absba, asjbajbsjbas, asbjabs, ajsbja, , asubs',
                                 'tanggal' => '20/12/2004',
-                                'foto' => 'images/fotoprofil.png'
-                            ],
-                            [
-                                'nama' => 'Palang ABC',
-                                'request' => 'lemari, kul',
-                                'tanggal' => '20/12/2004',
+                                'status' => 'pending',
                                 'foto' => 'images/fotoprofil.png'
                             ],
                             [
                                 'nama' => 'Palang ABC',
                                 'request' => 'lemari, kulkas, baju, bekas, absba, asjbajbsjbas, asbjabs, ajsbja, , asubs',
                                 'tanggal' => '20/12/2004',
+                                'status' => 'pending',
                                 'foto' => 'images/fotoprofil.png'
                             ],
                             [
                                 'nama' => 'Palang ABC',
                                 'request' => 'lemari, kulkas, baju, bekas, absba, asjbajbsjbas, asbjabs, ajsbja, , asubs',
                                 'tanggal' => '20/12/2004',
-                                'foto' => 'images/fotoprofil.png'
-                            ],
-                            [
-                                'nama' => 'Palang ABC',
-                                'request' => 'lemari, kul',
-                                'tanggal' => '20/12/2004',
+                                'status' => 'pending',
                                 'foto' => 'images/fotoprofil.png'
                             ],
                         ];
@@ -294,18 +273,23 @@
                         @foreach ($requestList as $index => $req)
                             <div class="d-flex justify-content-between align-items-center px-3 py-2 mb-3 request-item">         
                                 <!-- Left: Logo + Org Name -->
-                                <div class="d-flex align-items-center" style="min-width: 400px;">
-                                    <img src="{{ $req['foto'] }}" alt="profile" class="rounded-circle px-3" style="height: 55px; min-width: px;" />
-                                    <div class="fw-bold px-3"><strong></strong> {{ $req['nama'] }}</div>
+                                <div class="d-flex align-items-center">
+                                    <img src="{{ $req['foto'] }}" alt="profile" class="rounded-circle px-3" style="height: 55px;" />
+                                    <div class="fw-bold"><strong></strong> {{ $req['nama'] }}</div>
                                 </div>
 
                                 <!-- Middle: Request -->
-                                <div class="text-center" style="min-width: 240px; max-width: 240px; word-break: break-word; overflow-wrap: break-word; white-space: normal;">
+                                <div class="text-center" style="max-width: 240px; word-break: break-word; overflow-wrap: break-word; white-space: normal;">
                                     {{ $req['request'] }}
                                 </div>
 
                                 <!-- Middle Right: Date -->
-                                <div class="text-center" style="min-width: 500px;">
+                                <div class="text-center">
+                                    {{ $req['tanggal'] }}
+                                </div>
+
+                                <!-- Middle Right: Date -->
+                                <div class="text-center">
                                     {{ $req['tanggal'] }}
                                 </div>
 

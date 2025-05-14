@@ -217,15 +217,6 @@
             </button>
         </div>
         <div style="display: flex; align-items: center; gap: 10px; margin-left: auto; margin-top: -20px">
-            <form id="bulkDeleteForm" action="{{ route('pegawai.destroyMultiple') }}" method="POST">
-                @csrf
-                @method('DELETE')
-                
-                <!-- Hapus Button -->
-                <button type="submit" class="btn btn-danger" style="width: 100px; height: 40px; color:white;">
-                    <strong>Hapus</strong>
-                </button>
-            </form>
             <!-- Tombol trigger modal -->
             <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#modalTambahPegawai" style="width: 200px; height: 40px; color:white;">
                 <strong><i class="fa-solid fa-plus" style="font-size: 18px;"></i> Tambah Pegawai</strong>
@@ -233,26 +224,19 @@
         </div>
     </div>
     <div class="container text-center" style="margin-top: -20px;">
-    <div class="row align-items-center fw-bold">
-        <div class="col d-flex align-items-center justify-content-start" style="gap: 10px;">
-            <input id="selectAllCheckbox" class="form-check-input" type="checkbox" onclick="toggleSelectAll()">
-            <span>Pilih Semua</span>
-        </div>
-        <div class="col" style="margin-left:10px;">Nama</div>
-        <div class="col" style="margin-left:70px;">No. Telp</div>
-        <div class="col" style="margin-left:120px;">Email</div>
-        <div class="col" style="margin-left:70px;">Jabatan</div>
-        <div class="col text-end pe-4">Edit</div>
+        <div class="row align-items-center fw-bold">
+            <div class="col" style="margin-left:10px;">Nama</div>
+            <div class="col" style="margin-left:70px;">No. Telp</div>
+            <div class="col" style="margin-left:120px;">Email</div>
+            <div class="col" style="margin-left:70px;">Jabatan</div>
+            <div class="col" style="margin-left:70px;">Tanggal Lahir</div>
+            <div class="col text-end pe-4">Edit</div>
         </div>
     </div>
     <div class="container-kolomPegawai py-2">
         <div class="container" style="font-size: 14px;">
             @foreach ($pegawai as $index => $org)
             <div class="row align-items-start mb-3 border-bottom pb-2">
-                <div class="col d-flex align-items-start">
-                    <input class="form-check-input pegawai-checkbox" type="checkbox" name="pegawai_ids[]" value="{{ $org->id_pegawai }}">
-                    <img src="{{ asset('images/logo.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" />
-                </div>
                 <div class="col d-flex align-items-start">
                     <span class="mt-2">{{ $org->nama_pegawai }}</span>
                 </div>
@@ -303,7 +287,17 @@
                         <span class="mt-2">penitip</span>
                     </div>
                 @endif
-                <div class="col-auto d-flex align-items-start justify-content-end ms-auto">
+                <div class="col d-flex align-items-start">
+                    <span class="mt-2">{{ $org->tanggal_lahir }}</span>
+                </div>
+                <div class="col-auto d-flex align-items-start justify-content-end ms-auto" style="gap: 10px;">
+                    <form action="{{ route('pegawai.destroy', $org->id_pegawai) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus penitip ini?')">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-danger btn-sm">
+                            <i class="bi bi-trash3-fill"></i>
+                        </button>
+                    </form>
                     <button class="border-0 bg-transparent p-0" data-bs-toggle="modal" data-bs-target="#editPegawai{{ $index }}">
                         <i class="bi bi-pencil-square" style="font-size: 1.5rem; color: #016839"></i>
                     </button>
@@ -353,11 +347,6 @@
                                             </select>
                                         </div>
                                         <div class="d-flex justify-content-between">
-                                            <form action="{{ route('pegawai.destroy', $org->id_pegawai) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus pegawai ini?');">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="btn btn-danger me-2" style="width: 100px;"><strong>Hapus</strong></button>
-                                            </form>
                                             <button type="submit" class="btn btn-success fw-bold px-4" style="background-color: #016839; color:white;">Simpan</button>
                                         </div>
                                     </form>
@@ -371,67 +360,71 @@
         </div>
     </div>
     <!-- Modal Tambah Pegawai -->
-     <div class="modal fade" id="modalTambahPegawai" tabindex="-1" aria-labelledby="modalTambahPegawaiLabel" aria-hidden="true">
+    <div class="modal fade" id="modalTambahPegawai" tabindex="-1" aria-labelledby="modalTambahPegawaiLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content rounded-4 p-4">
-            <div class="modal-body">
-                <div style="display: flex; gap: 20px;">
-                <div style="border: 1px solid #ccc; width: 200px; text-align: center;">
-                    <img src="{{ asset('images/fotoprofil.png') }}" alt="Foto Profil" style="width: 150px; height: auto; margin: 20px auto 10px;" />
-                    <button type="button" class="btn btn-outline-light" style="border: 2px solid #ccc; color: #000000; width: 150px; padding: 8px 0; margin: 10px auto;">
-                    <strong>Pilih Foto</strong>
-                    </button>
-                    <small style="color: #555; font-size: 10px; display: block; margin-bottom: 10px;">
-                    Besar file: maksimum 10 MB.<br>Ekstensi file: JPG, JPEG, PNG
-                    </small>
-                </div>
+                <div class="modal-body">
+                    <div style="display: flex; gap: 20px;">
+                        <div style="border: 1px solid #ccc; width: 200px; text-align: center;">
+                            <img src="{{ asset('images/fotoprofil.png') }}" alt="Foto Profil" style="width: 150px; height: auto; margin: 20px auto 10px;" />
+                            <button type="button" class="btn btn-outline-light" style="border: 2px solid #ccc; color: #000000; width: 150px; padding: 8px 0; margin: 10px auto;">
+                            <strong>Pilih Foto</strong>
+                            </button>
+                            <small style="color: #555; font-size: 10px; display: block; margin-bottom: 10px;">
+                            Besar file: maksimum 10 MB.<br>Ekstensi file: JPG, JPEG, PNG
+                            </small>
+                        </div>
 
-                <div style="flex: 1;">
-                    <form action="{{ route('pegawai.register') }}" method="POST">
-                    @csrf
-                    <div class="mb-2">
-                        <label class="form-label"><strong>Nama Pegawai</strong></label>
-                        <input type="text" class="form-control" name="nama_pegawai" required>
+                        <div style="flex: 1;">
+                            <form action="{{ route('pegawai.register') }}" method="POST">
+                            @csrf
+                            <div class="mb-2">
+                                <label class="form-label"><strong>Nama Pegawai</strong></label>
+                                <input type="text" class="form-control" name="nama_pegawai" required>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label"><strong>No. Telp</strong></label>
+                                <input type="text" class="form-control" name="telp_pegawai" required>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label"><strong>Email</strong></label>
+                                <input type="email" class="form-control" name="email_pegawai" required>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label"><strong>Password</strong></label>
+                                <input type="password" name="password_pegawai" required>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label"><strong>Konfirmasi Password</strong></label>
+                                <input type="password" name="password_pegawai_confirmation" required>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label"><strong>Tanggal Lahir</strong></label>
+                                <input type="date" class="form-control" name="tanggal_lahir" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label"><strong>Jabatan</strong></label>
+                                <select class="form-select" name="id_jabatan" required>
+                                <option value="">-- Pilih Jabatan --</option>
+                                <option value="1">Owner</option>
+                                <option value="2">Customer Service</option>
+                                <option value="3">Admin</option>
+                                <option value="4">Pegawai Gudang</option>
+                                <option value="5">Hunter</option>
+                                <option value="6">Kurir</option>
+                                <option value="7">Quality Control</option>
+                                </select>
+                            </div>
+                            <div class="d-flex justify-content-end">
+                                <button type="submit" class="btn btn-success fw-bold px-4" style="background-color: #016839; color:white;">Tambah</button>
+                            </div>
+                            </form>
+                        </div>
                     </div>
-                    <div class="mb-2">
-                        <label class="form-label"><strong>No. Telp</strong></label>
-                        <input type="text" class="form-control" name="telp_pegawai" required>
-                    </div>
-                    <div class="mb-2">
-                        <label class="form-label"><strong>Email</strong></label>
-                        <input type="email" class="form-control" name="email_pegawai" required>
-                    </div>
-                    <div class="mb-2">
-                        <label class="form-label"><strong>Password</strong></label>
-                        <input type="password" name="password_pegawai" required>
-                    </div>
-                    <div class="mb-2">
-                        <label class="form-label"><strong>Konfirmasi Password</strong></label>
-                        <input type="password" name="password_pegawai_confirmation" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label"><strong>Jabatan</strong></label>
-                        <select class="form-select" name="id_jabatan" required>
-                        <option value="">-- Pilih Jabatan --</option>
-                        <option value="1">Owner</option>
-                        <option value="2">Customer Service</option>
-                        <option value="3">Admin</option>
-                        <option value="4">Pegawai Gudang</option>
-                        <option value="5">Hunter</option>
-                        <option value="6">Kurir</option>
-                        <option value="7">Quality Control</option>
-                        </select>
-                    </div>
-                    <div class="d-flex justify-content-end">
-                        <button type="submit" class="btn btn-success fw-bold px-4" style="background-color: #016839; color:white;">Tambah</button>
-                    </div>
-                    </form>
-                </div>
                 </div>
             </div>
-            </div>
         </div>
-        </div>
+    </div>
 </div>
   <!-- Footer -->
   <footer class="pt-4 px-5">

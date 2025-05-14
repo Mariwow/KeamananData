@@ -89,6 +89,7 @@ class loginController extends Controller
         $user = Organisasi::where('email_organisasi', $request->email)->first();
         if ($user && Hash::check($request->password, $user->password_organisasi)) {
             session([
+                'id_organisasi'     => $user->id_organisasi,
                 'nama_organisasi'     => $user->nama_organisasi,
                 'email_organisasi'    => $user->email_organisasi,
                 'password_organisasi' => $user->password_organisasi,
