@@ -15,5 +15,6 @@ class Kategori extends Model
     protected $fillable = [
         'id_kategori',
         'kategori',
+        'gambar',
     ];
 }

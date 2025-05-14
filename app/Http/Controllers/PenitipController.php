@@ -56,6 +56,7 @@ class PenitipController extends Controller
             'badge_penitip' => $request->badge_penitip,
             'id_jabatan' => $request->id_jabatan,
         ]);
+    }
 
     //     return response()->json([
     //         'penitip' => $penitip,
@@ -136,4 +137,4 @@ class PenitipController extends Controller
     // }
     }
 }
-}
+

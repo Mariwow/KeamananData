@@ -6,73 +6,57 @@ use App\Models\Pegawai;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
 
 class PegawaiController extends Controller
 {
     // Display a listing of the resource
-    public function index()
+    public function index(Request $request)
     {
-        $pegawai = Pegawai::with('jabatan')->get();
-        return response()->json($pegawai);
+        $search = $request->input('search');
+
+        $pegawai = Pegawai::query()
+            ->when($search, function ($query, $search) {
+                $query->where('id_pegawai', 'like', "%{$search}%")
+                    ->orWhere('nama_pegawai', 'like', "%{$search}%")
+                    ->orWhere('email_pegawai', 'like', "%{$search}%")
+                    ->orWhere('telp_pegawai', 'like', "%{$search}%");
+            })
+            ->get();
+
+        return view('kelolaPegawai', compact('pegawai', 'search'));
     }
 
     public function register(Request $request)
     {
         $validated = $request->validate([
-            'id_pegawai' => 'required|unique:pegawai,id_pegawai',
-            'id_jabatan' => 'required|exists:jabatan,id_jabatan', // Menyesuaikan dengan relasi jabatan
+            'id_jabatan' => 'required|exists:jabatan,id_jabatan',
             'nama_pegawai' => 'required|string|max:255',
-            'email_pegawai' => 'required|email|max:255',
-            'password_pegawai' => 'required|string|min:6',
+            'email_pegawai' => 'required|email|max:255|unique:pegawai,email_pegawai',
+            'password_pegawai' => 'required|string|min:6|confirmed',
             'telp_pegawai' => 'required|string|max:20',
         ]);
 
+        // Ambil angka terbesar dari id_pegawai yang dimulai dengan 'P'
+        $lastNumber = DB::table('pegawai')
+            ->select(DB::raw('MAX(CAST(SUBSTRING(id_pegawai, 2) AS UNSIGNED)) as max_id'))
+            ->value('max_id') ?? 0;
+
+        // Buat ID baru: P1, P2, dst.
+        $newId = 'P' . ($lastNumber + 1);
+
         $pegawai = Pegawai::create([
-            'id_pegawai' => $request->id_pegawai,
-            'id_jabatan' => $request->id_jabatan,
-            'nama_pegawai' => $request->nama_pegawai,
-            'email_pegawai' => $request->email_pegawai,
-            'password_pegawai' => Hash::make($request->password_pegawai),
-            'telp_pegawai' => $request->telp_pegawai,
+            'id_pegawai' => $newId,
+            'id_jabatan' => $validated['id_jabatan'],
+            'nama_pegawai' => $validated['nama_pegawai'],
+            'email_pegawai' => $validated['email_pegawai'],
+            'password_pegawai' => Hash::make($validated['password_pegawai']),
+            'telp_pegawai' => $validated['telp_pegawai'],
         ]);
 
-        return response()->json([
-            'pegawai' => $pegawai,
-            'message' => 'Pegawai registered successfully'
-        ], 201);
+        return redirect()->route('kelolaPegawai')->with('success', 'Pegawai berhasil ditambahkan.');
     }
 
-    public function login(Request $request)
-{
-    $validated = $request->validate([
-        'email_pegawai' => 'required|email',
-        'password_pegawai' => 'required',
-    ]);
-
-    $pegawai = Pegawai::where('email_pegawai', $request->email_pegawai)->first();
-
-    if (!$pegawai || !Hash::check($request->password_pegawai, $pegawai->password_pegawai)) {
-        return back()->withErrors(['email_pegawai' => 'Email atau password salah'])->withInput();
-    }
-
-    // Simpan data pegawai ke session
-    session([
-        'id_pegawai' => $pegawai->id_pegawai,
-        'id_jabatan' => $pegawai->id_jabatan,
-        'nama_pegawai' => $pegawai->nama_pegawai,
-        'email_pegawai' => $pegawai->email_pegawai,
-        'telp_pegawai' => $pegawai->telp_pegawai,
-    ]);
-
-    // Cek jabatan dan arahkan ke halaman yang sesuai
-    if ($pegawai->id_jabatan === '3') {
-        return redirect('/homeAdmin');
-    } elseif ($pegawai->id_jabatan === '2') {
-        return redirect('/homeCs');
-    } else {
-        return redirect('/home'); // Default redirect jika jabatan lainnya
-    }
-}
 
 
     // // Store a newly created resource in storage
@@ -105,24 +89,36 @@ class PegawaiController extends Controller
         $pegawai = Pegawai::findOrFail($id);
 
         $validated = $request->validate([
-            'id_jabatan' => 'sometimes|required|exists:jabatan,id_jabatan',
-            'nama_pegawai' => 'sometimes|required|string|max:255',
-            'email_pegawai' => 'sometimes|required|email|max:255',
-            'password_pegawai' => 'sometimes|required|string|min:6',
-            'telp_pegawai' => 'sometimes|required|string|max:20',
+            'id_jabatan' => 'required|exists:jabatan,id_jabatan',
+            'nama_pegawai' => 'required|string|max:255',
+            'email_pegawai' => 'required|email|max:255',
+            'telp_pegawai' => 'required|string|max:20',
         ]);
 
         $pegawai->update($validated);
 
-        return response()->json($pegawai);
+        return redirect()->route('kelolaPegawai')->with('success', 'Data pegawai berhasil diperbarui.');
     }
+
 
     // Remove the specified resource from storage
     public function destroy($id)
     {
-        $pegawai = Pegawai::findOrFail($id);
-        $pegawai->delete();
-
-        return response()->json(['message' => 'Pegawai deleted successfully']);
+        DB::table('pegawai')->where('id_pegawai', $id)->delete();
+        return redirect()->back()->with('success', 'Pegawai berhasil dihapus.');
     }
+
+
+    public function destroyMultiple(Request $request)
+    {
+        $ids = $request->input('pegawai_ids', []);
+
+        if (count($ids) > 0) {
+            DB::table('pegawai')->whereIn('id_pegawai', $ids)->delete();
+            return redirect()->back()->with('success', 'Data pegawai berhasil dihapus.');
+        }
+
+        return redirect()->back()->with('error', 'Tidak ada pegawai yang dipilih.');
+    }
+
 }

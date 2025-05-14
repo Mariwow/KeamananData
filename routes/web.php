@@ -5,14 +5,16 @@ use App\Http\Controllers\PembeliController;
 use App\Http\Controllers\PegawaiController;
 use App\Http\Controllers\BarangController;
 use App\Http\Controllers\loginController;
+use App\Http\Controllers\KategoriController;
 
-Route::get('/', function () {
-    return view('profilePenitip');
-});
+Route::get('/', [BarangController::class, 'index2'])->name('umum');
+Route::get('/filter-barang/{id_kategori}', [BarangController::class, 'filterByKategori']);
+Route::get('/detail-barang/{id}', [BarangController::class, 'show'])->name('detail.barang');
+Route::get('/umum', [BarangController::class, 'umum'])->name('umum.search');
 
 Route::get('/login', function () {
     return view('login');
-});
+})->name('login');
 
 Route::get('/register', function () {
     return view('register');
@@ -48,10 +50,6 @@ Route::get('/homeCs', function () {
 
 Route::get('/kelolaOrganisasi', function () {
     return view('kelolaOrganisasi'); // pastikan ada resources/views/login.blade.php
-});
-
-Route::get('/kelolaPegawai', function () {
-    return view('kelolaPegawai'); // pastikan ada resources/views/login.blade.php
 });
 
 Route::get('/kelolaMerchandise', function () {
@@ -91,6 +89,8 @@ Route::get('/donasi', function () {
 })->name('donasi');
 
 Route::get('/home', [BarangController::class, 'index'])->name('home');
+Route::get('/home/search', [BarangController::class, 'home'])->name('home.search');
+Route::get('/kelolaPegawai', [PegawaiController::class, 'index'])->name('kelolaPegawai');
 
 Route::get('/about', function () {
     return view('about');
@@ -104,3 +104,7 @@ Route::get('/requestDonasi', function () {
     return view('requestDonasi');
 })->name('requestDonasi');
 
+Route::put('/pegawai/{id}', [PegawaiController::class, 'update'])->name('pegawai.update');
+Route::delete('/pegawai/{id}', [PegawaiController::class, 'destroy'])->name('pegawai.destroy');
+Route::delete('/pegawai/delete-multiple', [PegawaiController::class, 'destroyMultiple'])->name('pegawai.destroyMultiple');
+Route::post('/pegawai/register', [PegawaiController::class, 'register'])->name('pegawai.register');
