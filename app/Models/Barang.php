@@ -23,6 +23,7 @@ class Barang extends Model
         'deskripsi_barang',
         'harga_barang',
         'garansi',
+        'status_barang'
     ];
 
     public $timestamps = false;

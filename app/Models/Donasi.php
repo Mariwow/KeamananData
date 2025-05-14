@@ -24,7 +24,7 @@ class Donasi extends Model
 
     public function request()
     {
-        return $this->belongsTo(Request_donasi::class, 'id_request');
+        return $this->belongsTo(Request_donasi::class, 'id_request', 'id_request');
     }
 
     public function pegawai()
