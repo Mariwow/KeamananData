@@ -91,7 +91,6 @@ class PenitipController extends Controller
     //         'message' => 'Penitip registered successfully'
     //     ], 201);
     // }
-    }
 
     // public function show($id)
     // {
@@ -102,7 +101,7 @@ class PenitipController extends Controller
     //     return request()->json(['message' => 'Not Logged in'], 401);
     // }
 
-    public function destroy($id)
+     public function destroy($id)
     {
         $penitip = Penitip::findOrFail($id);
         $penitip->delete();

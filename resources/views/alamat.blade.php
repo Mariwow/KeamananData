@@ -256,8 +256,7 @@
                 @if (session('success'))
                     Swal.fire({
                         icon: 'success',
-                        title: 'Berhasil Menambahkan Alamat!',
-                        text: '{{ session('success') }}',
+                        title: '{{ session('success') }}',
                         confirmButtonText: 'OK',
                         confirmButtonColor: '#016839'
                     })

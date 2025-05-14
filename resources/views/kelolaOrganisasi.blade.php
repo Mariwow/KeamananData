@@ -186,6 +186,26 @@
 </head>
 <body>
 @include('navbar')
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+            <script>
+                @if ($errors->any())
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Gagal Memasukkan Alamat!',
+                        html: `{!! implode('<br>', $errors->all()) !!}`,
+                        confirmButtonColor: '#016839'
+                    });
+                @endif
+
+                @if (session('success'))
+                    Swal.fire({
+                        icon: 'success',
+                        title: '{{ session('success') }}',
+                        confirmButtonText: 'OK',
+                        confirmButtonColor: '#016839'
+                    })
+                @endif
+            </script>
 <div class="backgroundHome" style="margin-top:50px;">
   <div class="container-kelola1" style="flex-direction: column; align-items: stretch;">
     <div>
@@ -206,8 +226,8 @@
     </div>
     <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
         <div style="display: flex; align-items: center; gap: 10px;">
-            <form class="search-container" onsubmit="return handleSearch(event)" style="display: flex; align-items: center; gap: 5px;">
-                <input type="text" placeholder="Cari Organisasi" name="search" />
+            <form action="{{ route('kelolaOrganisasi.index') }}"  method="GET" class="search-container"  style="display: flex; align-items: center; gap: 5px;">
+                <input type="text" placeholder="Cari Organisasi" name="search" value="{{ request('search') }}"/>
                 <button type="submit">
                     <i class="bi bi-search"></i>
                 </button>
@@ -216,82 +236,56 @@
                 <i class="bi bi-sort-alpha-up" style="font-size: 20px"></i>
             </button>
         </div>
-        <div style="display: flex; align-items: center; gap: 10px; margin-left: auto; margin-top: -20px">
-            <button type="button" class="btn btn-danger" style="width: 100px; height: 40px; color:white;"><strong>Hapus</strong></button>
-            <button type="button" class="btn btn-success" style="width: 200px; height: 40px; color:white;">
-                <strong><i class="fa-solid fa-plus" style="font-size: 18px"></i> Tambah Organisasi</strong>
-            </button>
-        </div>
     </div>
     <div class="container text-center" style="margin-top: -20px;">
         <div class="row align-items-start" style=" margin-right: 30px;">
             <div class="col">
-                <input id="selectAllCheckbox" class="form-check-input" style="border: 1px solid; margin-right: 5px;" type="checkbox" aria-label="Checkbox for following text input" onclick="toggleSelectAll()">
-                Pilih Semua
+                <strong style="padding-right: 80px;">ID Organisasi</strong>
             </div>
             <div class="col">
-                <strong>Nama</strong>
+                <strong style="padding-right: 160px;">Nama</strong>
             </div>
             <div class="col">
-                <strong>Alamat</strong>
+                <strong style="padding-right: 250px;">Alamat</strong>
             </div>
             <div class="col">
-                <strong>Email</strong>
+                <strong style="padding-right: 130px;">Email</strong>
             </div>
             <div class="col">
-                <strong>No. Telp</strong>
+                <strong style="padding-right: 100px;">No. Telp</strong>
             </div>
             <div class="col-auto">
                 <strong>Edit</strong>
             </div>
         </div>
     </div>
-    @php
-        $organisasiList = [
-            [
-                'nama' => 'Palang Merah Indonesia',
-                'alamat' => 'Jl. Gatot Subroto No.96, Jakarta',
-                'email' => 'pmi@org.id',
-                'telp' => '021-7992325',
-                'foto' => 'images/profile.png'
-            ],
-            [
-                'nama' => 'Lembaga Lingkungan Hijau',
-                'alamat' => 'Jl. Merdeka No.12, Bandung',
-                'email' => 'lingkunganhijau@org.id',
-                'telp' => '022-1234567',
-                'foto' => 'images/profile.png'
-            ],
-            [
-                'nama' => 'Komunitas Anak Bangsa',
-                'alamat' => 'Jl. Pemuda No.5, Surabaya',
-                'email' => 'kab@org.id',
-                'telp' => '031-9876543',
-                'foto' => 'images/profile.png'
-            ],
-        ];
-    @endphp
     <div class="container-kolomOrganisasi py-2">
         <div class="container" style="font-size: 14px;">
-            @foreach ($organisasiList as $index => $org)
+            @foreach ($organisasi as $index => $org)
             <div class="row align-items-start mb-3 border-bottom pb-2" style="margin-left: 20px">
                 <div class="col d-flex align-items-start">
-                    <input class="form-check-input" style="border: 1px solid; margin-left: 35px; margin-right: 30px; margin-top: 20px;" type="checkbox">
-                    <img src="{{ asset($org['foto']) }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" />
+                    <span class="mt-2">{{ $org->id_organisasi }}</span>
                 </div>
                 <div class="col d-flex align-items-start">
-                    <span class="mt-2">{{ $org['nama'] }}</span>
+                    <span class="mt-2">{{ $org->nama_organisasi }}</span>
                 </div>
                 <div class="col d-flex align-items-start">
-                    <span class="mt-2">{{ $org['alamat'] }}</span>
+                    <span class="mt-2">{{ $org->alamat_organisasi }}</span>
                 </div>
                 <div class="col d-flex align-items-start" style="margin-left:120px">
-                    <span class="mt-2">{{ $org['email'] }}</span>
+                    <span class="mt-2">{{ $org->email_organisasi }}</span>
                 </div>
                 <div class="col d-flex align-items-start">
-                    <span class="mt-2">{{ $org['telp'] }}</span>
+                    <span class="mt-2">{{ $org->telp_organisasi }}</span>
                 </div>
                 <div class="col-auto d-flex align-items-start justify-content-end ms-auto">
+                    <form action="{{ route('organisasi.destroy', $org->id_organisasi) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus Organisasi ini?');">
+                    @csrf
+                    @method('DELETE')
+                        <button type="submit" class="btn btn-danger btn-sm" style="color:white; margin-right: 15px;">
+                                <i class="bi bi-trash3-fill"></i>
+                        </button>
+                    </form>
                     <button class="border-0 bg-transparent p-0" data-bs-toggle="modal" data-bs-target="#editOrganisasi{{ $index }}">
                         <i class="bi bi-pencil-square" style="font-size: 1.5rem; color: #016839"></i>
                     </button>
@@ -301,10 +295,13 @@
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content rounded-4 p-4">
                         <div class="modal-body">
+                            <form action="{{ route('update', $org->id_organisasi) }}" method="POST">
+                            @csrf
+                            @method('PUT')
                             <div style="display: flex; gap: 20px;">
                                 <div style="border: 1px solid #ccc; width: 200px; text-align: center;">
                                     <img src="{{ asset('images/fotoprofil.png') }}" alt="Foto Profil" style="width: 150px; height: auto; margin: 20px auto 10px;" />
-                                    <button type="button" class="btn btn-outline-light" style="border: 2px solid #ccc; color: #000000; width: 150px; padding: 8px 0; margin: 10px auto;">
+                                    <button type="submi" class="btn btn-outline-light" style="border: 2px solid #ccc; color: #000000; width: 150px; padding: 8px 0; margin: 10px auto;">
                                         <strong>Pilih Foto</strong>
                                     </button>
                                     <small style="color: #555; font-size: 10px; display: block; margin-bottom: 10px;">
@@ -314,26 +311,27 @@
                                 <div style="flex: 1;">
                                     <div class="mb-2">
                                         <label class="form-label"><strong>Nama Organisasi</strong></label>
-                                        <input type="text" class="form-control" value="{{ $org['nama'] }}">
+                                        <input type="text" name="nama_organisasi" class="form-control" value="{{ $org->nama_organisasi }}">
                                     </div>
                                     <div class="mb-2">
                                         <label class="form-label"><strong>Alamat</strong></label>
-                                        <input type="text" class="form-control" value="{{ $org['alamat'] }}">
+                                        <input type="text" name="alamat_organisasi"  class="form-control" value="{{ $org->alamat_organisasi }}">
                                     </div>
                                     <div class="mb-2">
                                         <label class="form-label"><strong>Email</strong></label>
-                                        <input type="email" class="form-control" value="{{ $org['email'] }}">
+                                        <input type="email" name="email_organisasi" class="form-control" value="{{ $org->email_organisasi }}">
                                     </div>
                                     <div class="mb-3">
                                         <label class="form-label"><strong>No. Telp</strong></label>
-                                        <input type="text" class="form-control" value="{{ $org['telp'] }}">
+                                        <input type="text" name="telp_organisasi" class="form-control" value="{{ $org->telp_organisasi }}">
                                     </div>
                                     <div class="d-flex justify-content-between">
-                                        <button type="button" class="btn btn-danger me-2" style="width: 100px;"><strong>Hapus</strong></button>
-                                        <button type="button" class="btn btn-success fw-bold px-4" style="background-color: #016839;">Simpan</button>
+                                        <button type="button" class="btn btn-danger me-2" data-bs-dismiss="modal" style="width: 100px; color: white;"><strong>Batal</strong></button>
+                                        <button type="submit" class="btn btn-success fw-bold px-4" style="background-color: #016839; color: white;">Simpan</button>
                                     </div>
                                 </div>
                             </div>
+                            </form>
                         </div>
                     </div>
                 </div>
@@ -433,6 +431,14 @@
             document.getElementById("tab-pegawai").classList.add("active");
         } else if (path.includes("kelolaJabatan")) {
             document.getElementById("tab-jabatan").classList.add("active");
+        }
+    </script>
+    <script>
+        if (window.location.search.includes('search=')) {
+            if (performance.navigation.type === 1) {
+                // Ini reload
+                window.location.href = window.location.pathname;
+            }
         }
     </script>
 </div>

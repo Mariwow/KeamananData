@@ -8,10 +8,22 @@ use Illuminate\Http\Request;
 class OrganisasiController extends Controller
 {
     // Display a listing of the resource
-    public function index()
+    public function index(Request $request)
     {
-        $organisasi = Organisasi::all();
-        return response()->json($organisasi);
+        $query = Organisasi::query();
+
+        if ($request->has('search') && $request->search != '') {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('id_organisasi', 'LIKE', "%$search%")
+                ->orWhere('nama_organisasi', 'LIKE', "%$search%")
+                ->orWhere('alamat_organisasi', 'LIKE', "%$search%")
+                ->orWhere('email_organisasi', 'LIKE', "%$search%");
+            });
+        }
+
+        $organisasi = $query->get();
+        return view('kelolaOrganisasi', compact('organisasi'));
     }
 
     // Store a newly created resource in storage
@@ -47,13 +59,12 @@ class OrganisasiController extends Controller
             'nama_organisasi' => 'sometimes|required|string|max:255',
             'alamat_organisasi' => 'sometimes|required|string|max:255',
             'email_organisasi' => 'sometimes|required|email|max:255',
-            'password_organisasi' => 'sometimes|required|string|min:6',
             'telp_organisasi' => 'sometimes|required|string|max:20',
         ]);
 
         $organisasi->update($validated);
 
-        return response()->json($organisasi);
+            return redirect()->back()->with('success', 'Organisasi berhasil diperbarui!');
     }
 
     // Remove the specified resource from storage
@@ -62,6 +73,6 @@ class OrganisasiController extends Controller
         $organisasi = Organisasi::findOrFail($id);
         $organisasi->delete();
 
-        return response()->json(['message' => 'Organisasi deleted successfully']);
+        return redirect()->back()->with('success', 'Organisasi dihapus!');
     }
 }
