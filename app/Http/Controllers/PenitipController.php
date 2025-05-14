@@ -10,16 +10,30 @@ use Illuminate\Support\Facades\Hash;
 
 class PenitipController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         if (session('id_jabatan') !== 2) {
-        return redirect('/home'); // Jika bukan pegawai dengan jabatan 2, arahkan ke halaman lain
+            return redirect('/home'); // Jika bukan pegawai dengan jabatan 2, arahkan ke halaman lain
         }
 
-        // Mendapatkan semua data penitip
-        $penitipList = Penitip::all();
+        $searchTerm = $request->input('search');
 
-        // Kirim data penitip ke view kelolaPenitip
+        if ($searchTerm) {
+            $penitipList = Penitip::where(function ($query) use ($searchTerm) {
+                $query->where('id_penitip', 'like', '%' . $searchTerm . '%')
+                    ->orWhere('nama_penitip', 'like', '%' . $searchTerm . '%')
+                    ->orWhere('email_penitip', 'like', '%' . $searchTerm . '%')
+                    ->orWhere('telp_penitip', 'like', '%' . $searchTerm . '%')
+                    ->orWhere('rating_penitip', 'like', '%' . $searchTerm . '%')
+                    ->orWhere('poin_penitip', 'like', '%' . $searchTerm . '%')
+                    ->orWhere('badge_penitip', 'like', '%' . $searchTerm . '%')
+                    ->orWhere('no_ktp', 'like', '%' . $searchTerm . '%')
+                    ->orWhere('id_jabatan', 'like', '%' . $searchTerm . '%');
+            })->get();
+        } else {
+            $penitipList = Penitip::all();
+        }
+
         return view('kelolaPenitip', compact('penitipList'));
     }
 
@@ -61,14 +75,41 @@ class PenitipController extends Controller
             'id_jabatan' => '10',
         ]);
 
-       return redirect()->back()->with('success', 'Pennitip berhasil Ditambahkan!');
+       return redirect()->back()->with('success', 'Penitip berhasil Ditambahkan!');
     }
 
-    // public function show($id)
-    // {
-    //     $penitip = Penitip::findOrFail($id);
-    //     return response()->json($penitip);
-    // }
+    public function update(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'nama_penitip' => 'required|string|max:255',
+            'email_penitip' => 'required|email|max:255',
+            'telp_penitip' => 'required|string|max:20',
+        ]);
+
+        $penitip = Penitip::findOrFail($id);
+
+        $penitip->update([
+            'nama_penitip' => $request->nama_penitip,
+            'email_penitip' => $request->email_penitip,
+            'telp_penitip' => $request->telp_penitip,
+        ]);
+
+        return redirect()->back()->with('success', 'Data penitip berhasil diperbarui.');
+    }
+
+    public function delete($id)
+    {
+        $penitip = Penitip::findOrFail($id);
+
+        // Jika ada file foto KTP yang disimpan, hapus juga dari storage
+        if ($penitip->foto_ktp && \Storage::disk('public')->exists($penitip->foto_ktp)) {
+            \Storage::disk('public')->delete($penitip->foto_ktp);
+        }
+
+        $penitip->delete();
+
+        return redirect()->back()->with('success', 'Data penitip berhasil dihapus.');
+    }
 
     public function logout(Request $request)
     {
@@ -140,6 +181,4 @@ class PenitipController extends Controller
 
     //     return response()->json(['message' => 'Penitip deleted successfully']);
     // }
-    }
 }
-
