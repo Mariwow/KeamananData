@@ -216,6 +216,26 @@
             </button>
         </div>
         <div style="display: flex; align-items: center; gap: 10px; margin-left: auto; margin-top: -20px">
+            <div id="toast-container" class="position-fixed top-0 end-0 p-3" style="z-index: 1050;">
+    <div id="success-toast" class="toast align-items-center text-white bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="3000">
+        <div class="d-flex">
+            <div class="toast-body">
+                Sukses! {{ session('success') }}
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+    </div>
+
+    <div id="error-toast" class="toast align-items-center text-white bg-danger border-0" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="3000">
+        <div class="d-flex">
+            <div class="toast-body">
+                Gagal! Terjadi kesalahan.
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+    </div>
+</div>
+
             <button type="button" class="btn btn-success" style="width: 200px; height: 40px;" data-bs-toggle="modal" data-bs-target="#modalTambahPenitip">
                 <strong><i class="bi bi-plus-square-fill" style="font-size: 20px"></i> Tambah Penitip</strong>
             </button>
@@ -409,16 +429,6 @@
     }
     </script>
     <script>
-        function toggleSelectAll() {
-            const selectAllCheckbox = document.getElementById('selectAllCheckbox');
-            const checkboxes = document.querySelectorAll('.form-check-input:not(#selectAllCheckbox)');
-            
-            checkboxes.forEach(checkbox => {
-            checkbox.checked = selectAllCheckbox.checked;
-            });
-        }
-    </script>
-    <script>
         function toggleCsModal() {
         const modal = document.getElementById("CsModal");
         modal.style.display = modal.style.display === "none" ? "block" : "none";
@@ -458,4 +468,18 @@
             }
         }
     </script>
+    @if (session('success'))
+    <script>
+        var toast = new bootstrap.Toast(document.getElementById('success-toast'));
+        toast.show();
+    </script>
+    @endif
+
+    @if ($errors->any())
+    <script>
+        var toast = new bootstrap.Toast(document.getElementById('error-toast'));
+        toast.show();
+    </script>
+    @endif
 </div>
+</body>
