@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use App\Models\Image;
 
 class Barang extends Model
 {
@@ -22,7 +23,7 @@ class Barang extends Model
         'berat_barang',
         'deskripsi_barang',
         'harga_barang',
-        'garansi',
+        'tanggal_garansi',
         'status_barang'
     ];
 
@@ -45,9 +46,11 @@ class Barang extends Model
     }
 
     // Add the image relationship
-    public function image()
+    public function images()
     {
-        return $this->hasOne(Image::class, 'barang_id', 'id_barang');
+        return $this->hasMany(Image::class, 'barang_id', 'id_barang');
     }
+
+
 }
    
