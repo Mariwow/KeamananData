@@ -104,7 +104,7 @@ class RequestDonasiController extends Controller
 
         $requestList = $query->orderBy('tgl_request', 'desc')->get();
 
-        $barangDonasi = Barang::with('image')
+        $barangDonasi = Barang::with('images')
             ->where('status_barang', 'didonasikan')
             ->get();
 

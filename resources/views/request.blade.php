@@ -353,7 +353,7 @@
                                                                     <option value="" disabled selected>-- Pilih Barang --</option>
                                                                     @foreach ($barangDonasi as $barang)
                                                                         <option value="{{ $barang->id_barang }}"
-                                                                            data-img="{{ asset('gambarBarang/' . $barang->image->directory) }}"
+                                                                            data-img="{{ asset('gambarBarang/' . $barang->images->first()->directory) }}"
                                                                             data-price="Rp{{ number_format($barang->harga_barang, 0, ',', '.') }}">
                                                                             {{ $barang->nama_barang }}
                                                                         </option>
