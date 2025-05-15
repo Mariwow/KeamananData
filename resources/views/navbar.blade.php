@@ -107,7 +107,13 @@
       </form>
     </div>
 
-    @if (session('id_jabatan') == 8)
+    @if (!session('id_pembeli') && !session('id_organisasi') && !session('id_penitip') && !session('id_pegawai'))
+            <div class="d-flex align-items-center" style="margin-right: 100px;">
+                <a href="{{ route('login') }}">
+                    <button class="btn btn-outline-success me-2" style="width:120px;"></i><strong>LOGIN</strong></button>
+                </a>
+            </div>
+    @elseif (session('id_jabatan') == 8)
       <div style="align-items: center; justify-content: center; display: flex; max-width: 300px; margin-left: 10px;">
         <i class="bi bi-cart-fill me-4" style="font-size: 1.75rem; color: #003c1f;"></i>
         <div class="navbar-profil"id="refoContainer" style="position: relative;">
@@ -123,7 +129,12 @@
               <div class="refo-right">
                 <p onclick="window.location.href='{{ route('profile') }}';"><strong>Pengaturan</strong></p>
                 <p  onclick="window.location.href='{{ route('pesanan') }}';"><strong>Pesanan</strong></p>
-                <button class="log-out" onclick="toggleRefoModal()">Log out <i class="bi bi-box-arrow-right" style="color: white; font-weight: bold;"></i></button>
+                <form id="logoutForm" method="POST" action="{{ route('logout') }}">
+                  @csrf
+                  <button type="button" class="log-out" onclick="confirmLogout()">
+                    Log out <i class="bi bi-box-arrow-right" style="color: white; font-weight: bold;"></i>
+                  </button>
+                </form>
               </div>
             </div>
           </div>
@@ -135,7 +146,7 @@
         <i class="bi bi-cart-fill me-4" style="font-size: 1.75rem; color: #003c1f;"></i>
         <div class="d-flex align-items-center gap-2" id="adminContainer" style="position: relative;">
           <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" onclick="toggleAdminModal()" />
-          <span class="fw-bold d-none d-sm-inline" id="adminName" style="cursor: pointer;" onclick="toggleAdminModal()">Admin</span>
+          <span class="fw-bold d-none d-sm-inline" id="adminName" style="cursor: pointer;" onclick="toggleAdminModal()">{{ session('nama_pegawai') }}</span>
           <div id="adminModal" class="position-absolute top-100 start-0 p-3" style="z-index: 1050; display: none; width: 300px; margin-top: 10px; margin-left: -70px;">
             <div class="bg-white border rounded shadow p-3">
               <p style="color: #016839; cursor: pointer;" onclick="window.location.href='#';"><strong>Pengaturan</strong></p>
@@ -148,7 +159,12 @@
               <hr style="border: 1px solid #ccc; width: 100%; margin: 20px auto;">
               <p style="color: #016839; cursor: pointer;" onclick="window.location.href='/kelolaJabatan';"><strong>Kelola Jabatan</strong></p>
               <div class="d-flex justify-content-end">
-                <button class="btn btn-sm btn-danger" onclick="toggleAdminModal()">Close <i class="bi bi-box-arrow-right"></i></button>
+                <form id="logoutForm" method="POST" action="{{ route('logout') }}">
+                  @csrf
+                  <button type="button" class="log-out" onclick="confirmLogout()">
+                    Log out <i class="bi bi-box-arrow-right" style="color: white; font-weight: bold;"></i>
+                  </button>
+                </form>
               </div>
             </div>
           </div>
@@ -160,7 +176,7 @@
         <i class="bi bi-cart-fill me-4" style="font-size: 1.75rem; color: #003c1f;"></i>
         <div class="d-flex align-items-center gap-2" id="CsContainer" style="position: relative;">
           <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" onclick="toggleCsModal()" />
-          <span class="fw-bold d-none d-sm-inline" id="CsName" style="cursor: pointer;" onclick="toggleCsModal()">CS</span>
+          <span class="fw-bold d-none d-sm-inline" id="CsName" style="cursor: pointer;" onclick="toggleCsModal()">{{ session('nama_pegawai') }}</span>
           <div id="CsModal" class="position-absolute top-100 start-0 p-3" style="z-index: 1050; display: none; width: 300px; margin-top: 10px; margin-left: -70px;">
             <div class="bg-white border rounded shadow p-3">
               <p style="color: #016839; cursor: pointer;" onclick="window.location.href='#';"><strong>Pengaturan</strong></p>
@@ -171,7 +187,12 @@
               <hr style="border: 1px solid #ccc; width: 100%; margin: 20px auto;">
               <p style="color: #016839; cursor: pointer;" onclick="window.location.href='/';"><strong>Kelola Pembayaran</strong></p>
               <div class="d-flex justify-content-end">
-                <button class="btn btn-sm btn-danger" onclick="toggleCsModal()">Close <i class="bi bi-box-arrow-right"></i></button>
+                <form id="logoutForm" method="POST" action="{{ route('logout') }}">
+                  @csrf
+                  <button type="button" class="log-out" onclick="confirmLogout()">
+                    Log out <i class="bi bi-box-arrow-right" style="color: white; font-weight: bold;"></i>
+                  </button>
+                </form>
               </div>
             </div>
           </div>
@@ -182,21 +203,24 @@
         <i class="bi bi-cart-fill me-4" style="font-size: 1.75rem; color: #003c1f;"></i>
         <div class="d-flex align-items-center gap-2" id="penitipContainer" style="position: relative;">
           <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" onclick="togglePenitipModal()" />
-          <span class="fw-bold d-none d-sm-inline" id="penitipName" style="cursor: pointer;" onclick="togglePenitipModal()">Penitip</span>
+          <span class="fw-bold d-none d-sm-inline" id="penitipName" style="cursor: pointer;" onclick="togglePenitipModal()">{{ session('nama_penitip') }}</span>
           <div id="penitipModal" class="position-absolute top-100 start-0 p-3" style="z-index: 1050; display: none; width: 300px; margin-top: 10px; margin-left: -70px;">
             <div style="background: white; border: 1px solid #ccc; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); padding: 16px; display: flex; justify-content: space-between; align-items: flex-start; width: 300px; font-family: sans-serif;">
               <div>
                   <p style="margin: 0; font-weight: bold;">Poin Reward 🪙</p>
-                  <p style="margin: 0; color: #016839; font-weight: bold;">2000</p>
+                  <p style="margin: 0; color: #016839; font-weight: bold;">{{ session('poin_penitip') }}</p>
                   <p style="margin: 16px 0 0 0; font-weight: bold;">Saldo 💸</p>
                   <p style="margin: 0; color: #016839; font-weight: bold;">Rp 200.000</p>
               </div>
               <div style="border-left: 1px solid #ccc; padding-left: 12px;">
                   <p style="margin: 0 0 8px 0; color: #333; cursor: pointer;" onclick="window.location.href='/profilePenitip';">Profil</p>
                   <p style="margin: 0 0 8px 0; color: #333; cursor: pointer;" onclick="window.location.href='/penjualan';">Penjualan</p>
-                  <button class="btn btn-danger" style="margin-top: 12px; font-weight: bold; cursor: pointer;" onclick="togglePenitipModal()">
-                      Keluar <i class="bi bi-box-arrow-right"></i>
-                  </button>
+                  <form id="logoutForm" method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="button" class="log-out" onclick="confirmLogout()">
+                      Log out <i class="bi bi-box-arrow-right" style="color: white; font-weight: bold;"></i>
+                    </button>
+                  </form>
             </div>
           </div>
         </div>
@@ -206,13 +230,18 @@
         <i class="bi bi-cart-fill me-4" style="font-size: 1.75rem; color: #003c1f;"></i>
         <div class="navbar-profil"id="refoContainer" style="position: relative;">
           <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" />
-          <span class="fw-bold d-none d-sm-inline" id="refoName" style="cursor: pointer;">Organisasi</span>  
+          <span class="fw-bold d-none d-sm-inline" id="refoName" style="cursor: pointer;">{{ session('nama_organisasi') }}</span>  
           <!-- modal -->
           <div id="refoModal">
             <div class="refo-modal-content">
               <div class="refo-right">
                 <p onclick="window.location.href='{{ route('requestDonasi') }}';"><strong>Request Donasi</strong></p>
-                <button class="log-out" onclick="toggleRefoModal()">Log out <i class="bi bi-box-arrow-right" style="color: white; font-weight: bold;"></i></button>
+                <form id="logoutForm" method="POST" action="{{ route('logout') }}">
+                  @csrf
+                  <button type="button" class="log-out" onclick="confirmLogout()">
+                    Log out <i class="bi bi-box-arrow-right" style="color: white; font-weight: bold;"></i>
+                  </button>
+                </form>
               </div>
             </div>
           </div>
@@ -223,7 +252,7 @@
         <i class="bi bi-cart-fill me-4" style="font-size: 1.75rem; color: #003c1f;"></i>
         <div class="navbar-profil"id="refoContainer" style="position: relative;">
           <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" />
-          <span class="fw-bold d-none d-sm-inline" id="refoName" style="cursor: pointer;">Owner</span>  
+          <span class="fw-bold d-none d-sm-inline" id="refoName" style="cursor: pointer;">{{ session('nama_pegawai') }}</span>  
           <!-- modal -->
           <div id="refoModal">
             <div class="refo-modal-content">
@@ -231,7 +260,12 @@
                 <p onclick="window.location.href='{{ route('laporan') }}';"><strong>Laporan</strong></p>
                 <p onclick="window.location.href='{{ route('request') }}';"><strong>Request Donasi</strong></p>
                 <p onclick="window.location.href='{{ route('donasi') }}';"><strong>Donasi</strong></p>
-                <button class="log-out" onclick="toggleRefoModal()">Log out <i class="bi bi-box-arrow-right" style="color: white; font-weight: bold;"></i></button>
+                <form id="logoutForm" method="POST" action="{{ route('logout') }}">
+                  @csrf
+                  <button type="button" class="log-out" onclick="confirmLogout()">
+                    Log out <i class="bi bi-box-arrow-right" style="color: white; font-weight: bold;"></i>
+                  </button>
+                </form>
               </div>
             </div>
           </div>
@@ -239,6 +273,7 @@
       </div>
     @endif
   </nav>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </body>
     <script>
       function toggleRefoModal() {
@@ -323,5 +358,23 @@
         modal.style.display = "none";
       }
     });
+  </script>
+  <script>
+    function confirmLogout() {
+      Swal.fire({
+        title: 'Yakin ingin logout?',
+        text: "Kamu akan keluar dari akun dan kembali ke halaman umum.",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#016839',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Ya, logout',
+        cancelButtonText: 'Batal'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          document.getElementById('logoutForm').submit();
+        }
+      });
+    }
   </script>
 </html>

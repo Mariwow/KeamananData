@@ -49,11 +49,15 @@ class PenitipController extends Controller
 
         $validated = $request->validate([
             'nama_penitip' => 'required|string|max:255',
-            'email_penitip' => 'required|email|max:255',
-            'password_penitip' => 'required|string|min:6',
-            'telp_penitip' => 'required|string|max:20',
+            'email_penitip' => 'required|email|regex:/^[\w\.-]+@[\w\.-]+\.(com)$/i|max:255',
+            'password_penitip' => 'required|string|min:6|confirmed',
+            'telp_penitip' => 'required|string|max:20|digits_between:12,15',
             'no_ktp' => 'required|unique:penitip,no_ktp',
             'foto_ktp' => 'required|file|mimes:jpg,jpeg,png|max:2048',
+        ], [
+            'email_penitip.regex' => 'Format email harus menggunakan @ dan diakhiri dengan .com.',
+            'telp_penitip.digits_between' => 'No. Telp harus minimal 12 digit.',
+            'no_ktp.unique' => 'No. KTP sudah terdaftar.',
         ]);
 
         if ($request->hasFile('foto_ktp')) {

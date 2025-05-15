@@ -268,36 +268,8 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
-    <nav>
-        <div style="align-items: center; justify-content: center; display: flex; max-width: 300px;">
-        <a href="{{ route('home') }}">
-            <img src="{{ asset('images/logo.png') }}" alt="logo" class="logo" style="height: 40px;" />
-        </a>
-        </div>
-        <div style="align-items: center; justify-content: space-between; display: flex; max-width: 800px;">
-        <form class="input-text" role="search">
-            <i class="bi bi-search position-absolute" style="margin-left: 15px; color:#898989;"></i>
-            <input class="form-controlNav"  placeholder="Apa yang kau mau..." aria-label="Search">
-        </form>
-        </div>
-        <div style="align-items: center; justify-content: center; display: flex; max-width: 300px; margin-left: 10px;">
-        <i class="bi bi-cart-fill me-4" style="font-size: 1.75rem; color: #003c1f;"></i>
-        <div class="navbar-profil"id="refoContainer" style="position: relative;">
-            <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" />
-            <span class="fw-bold d-none d-sm-inline" id="refoName" style="cursor: pointer;">Organisasi</span>  
-            <!-- modal -->
-            <div id="refoModal">
-            <div class="refo-modal-content">
-                <div class="refo-right">
-                <p onclick="window.location.href='{{ route('requestDonasi') }}';"><strong>Request Donasi</strong></p>
-                <button class="log-out" onclick="toggleRefoModal()">Log out <i class="bi bi-box-arrow-right" style="color: white; font-weight: bold;"></i></button>
-                </div>
-            </div>
-            </div>
-        </div>
-        </div>
-    </nav>
-    <div class="backgroundHome">
+@include('navbar')
+<div class="backgroundHome" style="margin-top: 50px;">
     <div class="container-kelola1" style="flex-direction: column; align-items: stretch;">
         <div>
             <ul class="nav nav-underline custom-tabs" style="margin-top: -30px; margin-left: -20px;">

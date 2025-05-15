@@ -10,6 +10,9 @@ use App\Http\Controllers\loginController;
 use App\Http\Controllers\OrganisasiController;
 use App\Http\Controllers\KategoriController;
 use App\Http\Controllers\RequestDonasiController;
+use App\Http\Controllers\TransaksiPenjualanController;
+use App\Http\Controllers\DonasiController;
+use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\ForgotPasswordController;
 
 Route::get('/', [BarangController::class, 'index2'])->name('umum');
@@ -51,9 +54,7 @@ Route::get('/penjualan', function () {
     return view('penjualan');
 })->name('penjualan');
 
-Route::get('/pesanan', function () {
-    return view('pesanan');
-})->name('pesanan');
+Route::get('/pesanan', [TransaksiPenjualanController::class, 'index'])->name('pesanan');
 
 Route::get('/homeCs', function () {
     return view('homeCs');
@@ -93,9 +94,7 @@ Route::get('/request', function () {
     return view('request');
 })->name('request');
 
-Route::get('/donasi', function () {
-    return view('donasi');
-})->name('donasi');
+Route::get('/donasi', [DonasiController::class, 'index'])->name('donasi');
 
 Route::get('/home', [BarangController::class, 'index'])->name('home');
 Route::get('/home/search', [BarangController::class, 'home'])->name('home.search');
@@ -109,6 +108,7 @@ Route::get('/Terms', function () {
     return view('Terms');
 })->name('Terms');
 
+Route::post('/pegawai/{id}/reset-password', [PegawaiController::class, 'resetPassword'])->name('pegawai.resetPassword');
 Route::put('/pegawai/{id}', [PegawaiController::class, 'update'])->name('pegawai.update');
 Route::delete('/pegawai/{id}', [PegawaiController::class, 'destroy'])->name('pegawai.destroy');
 Route::delete('/pegawai/delete-multiple', [PegawaiController::class, 'destroyMultiple'])->name('pegawai.destroyMultiple');
@@ -139,5 +139,18 @@ Route::get('/kelolaOrganisasi', [OrganisasiController::class, 'index'])->name('k
 Route::delete('/kelolaOrganisasi/{id}', [OrganisasiController::class, 'destroy'])->name('organisasi.destroy');
 Route::put('/kelolaOrganisasi/{id}', [OrganisasiController::class, 'update'])->name('update');
 
+Route::post('/donasi/store', [DonasiController::class, 'store'])->name('donasi.store');
+
+Route::get('/request', [RequestDonasiController::class, 'listAll'])->name('request');
+Route::delete('/donasi/{id}', [DonasiController::class, 'destroy'])->name('donasi.destroy');
+
+Route::post('/logout', function () {
+    Auth::guard('pembeli')->logout();
+    Auth::guard('penitip')->logout();
+    Auth::guard('pegawai')->logout();
+    Auth::guard('organisasi')->logout();
+    session()->flush(); // clear semua session
+    return redirect()->route('umum');
+})->name('logout');
 Route::post('/diskusi', [DiskusiController::class, 'store'])->name('diskusi.store');
 

@@ -50,7 +50,7 @@
       align-items: center;
       gap: 10px;
       border: 1px solid #ccc;
-      margin: 30px 0px 0px 20px;
+      margin: 30px 0px 10px 20px;
       height: 550px;
       width: 1200px;
     }

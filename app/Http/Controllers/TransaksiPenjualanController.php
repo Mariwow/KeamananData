@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\TransaksiPenjualan;
+use App\Models\Transaksi_penjualan;
 use Illuminate\Http\Request;
 
 class TransaksiPenjualanController extends Controller
@@ -10,8 +10,20 @@ class TransaksiPenjualanController extends Controller
     // Display a listing of the resource
     public function index()
     {
-        $transaksi = TransaksiPenjualan::with(['pembeli', 'pegawai'])->get();
-        return response()->json($transaksi);
+        $idPembeli = session('id_pembeli');
+
+        // Ambil transaksi dan urutkan berdasarkan nota_transaksi dari detail_transaksi yang terakhir
+        $transaksis = Transaksi_penjualan::with(['detail_transaksi' => function($query) {
+            $query->orderBy('nota_transaksi', 'desc'); // Urutkan detail transaksi berdasarkan nota_transaksi terbaru
+        }, 'detail_transaksi.barang.penitip'])
+            ->where('id_pembeli', $idPembeli)
+            ->get()
+            ->sortByDesc(function($transaksi) {
+                // Urutkan transaksi berdasarkan nota_transaksi terakhir pada detail transaksi
+                return $transaksi->detail_transaksi->first()->nota_transaksi;
+            });
+
+        return view('pesanan', compact('transaksis'));
     }
 
     // Store a newly created resource in storage

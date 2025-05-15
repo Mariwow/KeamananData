@@ -244,8 +244,8 @@
         @foreach ($barang as $product)
           <a href="{{ route('detail.barang', ['id' => $product->id_barang]) }}" style="text-decoration: none; color: inherit;">
               <div class="card {{ $loop->iteration > 10 ? 'hidden-group d-none' : '' }}" style="width: 14rem; margin: 5px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); border-radius: 8px;">
-                  @if ($product->image)
-                      <img src="{{ asset('gambarBarang/'.$product->image->directory) }}" class="card-img-top" alt="..." style="height: 180px; object-fit: cover; border-top-left-radius: 8px; border-top-right-radius: 8px;">
+                  @if ($product->images)
+                      <img src="{{ asset('gambarBarang/' . optional($product->images->first())->directory) }}" class="card-img-top" alt="..." style="height: 180px; object-fit: cover; border-top-left-radius: 8px; border-top-right-radius: 8px;">
                   @else
                       <img src="{{ asset('images/default.png') }}" class="card-img-top" alt="Default Image" style="height: 180px; object-fit: cover; border-top-left-radius: 8px; border-top-right-radius: 8px;">
                   @endif
@@ -375,18 +375,23 @@
                 }
 
                 data.forEach(product => {
-                    const image = product.image ? `/gambarBarang/${product.image.directory}` : `/images/default.png`;
-                    const card = `
-                        <div class="card" style="width: 14rem; margin: 5px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); border-radius: 8px;">
-                            <img src="${image}" class="card-img-top" alt="..." style="height: 180px; object-fit: cover; border-top-left-radius: 8px; border-top-right-radius: 8px;">
-                            <div class="card-body p-2">
-                                <h6 class="card-title mb-1" style="font-size: 14px; font-weight: bold;">${product.nama_barang}</h6>
-                                <p class="card-text mb-0" style="font-size: 12px;"><strong>Rp${Number(product.harga_barang).toLocaleString('id-ID')}</strong></p>
-                            </div>
-                        </div>
-                    `;
-                    container.insertAdjacentHTML('beforeend', card);
-                });
+                  const image = product.images && product.images.length > 0 
+                      ? `/gambarBarang/${product.images[0].directory}` 
+                      : `/images/default.png`;
+
+                  const card = `
+                      <a href="/detail-barang/${product.id_barang}" style="text-decoration: none; color: inherit;">
+                          <div class="card" style="width: 14rem; margin: 5px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); border-radius: 8px;">
+                              <img src="${image}" class="card-img-top" alt="..." style="height: 180px; object-fit: cover; border-top-left-radius: 8px; border-top-right-radius: 8px;">
+                              <div class="card-body p-2">
+                                  <h6 class="card-title mb-1" style="font-size: 14px; font-weight: bold;">${product.nama_barang}</h6>
+                                  <p class="card-text mb-0" style="font-size: 12px;"><strong>Rp${Number(product.harga_barang).toLocaleString('id-ID')}</strong></p>
+                              </div>
+                          </div>
+                      </a>
+                  `;
+                  container.insertAdjacentHTML('beforeend', card);
+              });
                 // Sembunyikan tombol Show More
             document.getElementById('showMoreBtn').style.display = 'none';
         });
