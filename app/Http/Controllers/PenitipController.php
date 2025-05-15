@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Penitip;
+use App\Models\Barang;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -113,6 +114,31 @@ class PenitipController extends Controller
         $penitip->delete();
 
         return redirect()->back()->with('success', 'Data penitip berhasil dihapus.');
+    }
+    
+    public function showProfile()
+    {
+        // Cek apakah penitip sudah login
+        $id_penitip = session('id_penitip');
+
+        if (!$id_penitip) {
+            return redirect('/login'); // atau ke halaman lain
+        }
+
+        $penitip = Penitip::findOrFail($id_penitip);
+
+        return view('profilePenitip', compact('penitip'));
+    }
+
+    public function daftarBarang()
+    {
+        $id_penitip = session('id_penitip');
+        if (!$id_penitip) return redirect('/login');
+
+        $penitip = Penitip::findOrFail($id_penitip);
+        $barang = Barang::where('id_penitip', $id_penitip)->get();
+
+        return view('daftarBarang', compact('penitip', 'barang'));
     }
 
     // public function logout(Request $request)

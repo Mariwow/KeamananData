@@ -26,10 +26,6 @@ class Diskusi extends Model
         return $this->belongsTo(Barang::class, 'id_barang');
     }
 
-    public function penitip()
-    {
-        return $this->belongsTo(Penitip::class, 'id_penitip');
-    }
 
     public function pembeli()
     {

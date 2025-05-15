@@ -50,8 +50,8 @@
       align-items: center;
       gap: 10px;
       border: 1px solid #ccc;
-      margin: 30px 0px 10px 20px;
-      height: 500px;
+      margin: 30px 0px 0px 20px;
+      height: 100%;
       width: 1200px;
     }
     .fox-img {

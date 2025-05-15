@@ -82,7 +82,7 @@
       text-align: center;
       gap: 20px;
       width: 100%;
-      height: 300px;
+      height: 100%;
     }
     .container-chat{
       background: rgb(255, 255, 255);
@@ -296,16 +296,56 @@
     </div>
     <div class="container-diskusi">
       <p style="font-size: 18px; margin-top: -25px;"><strong>Diskusi Produk</strong></p>
-      <div class="container-chat" style="justify-content: flex-start;">
-        <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" />
-        <div style="text-align: left;">
-          <p style="font-size: 18px"><strong>Refo - Februari 2025</strong></p>
-          <p>Jaketnya terbuat dari bahan apa kak?</p>
-        </div>
-        <button style="background: none; border: none; cursor: pointer; margin-left: 510px;">
-          <a class="bi bi-arrow-up-right-square-fill" style="font-size: 25px; color: #016839;" ></a>
-        </button>
-      </div>
+      @php
+          $isPegawai = session('id_jabatan'); // CS = 3, Admin = 2
+          $idPegawai = session('id_pegawai');
+          $idPembeli = session('id_pembeli') ?? null;
+      @endphp
+
+      @foreach ($barang->diskusiProduk as $diskusi)
+          @php
+              $isFromPegawai = $diskusi->pegawai !== null;
+              $isFromPembeli = $diskusi->pembeli !== null;
+          @endphp
+
+          <div class="container-chat d-flex mb-2"
+              style="justify-content: {{ $isFromPegawai ? 'flex-end' : 'flex-start' }};">
+              
+              @if (!$isFromPegawai)
+                  <img src="{{ asset('images/profile.png') }}" alt="profile"
+                      class="rounded-circle me-2" style="height: 44px; width: 44px;" />
+              @endif
+
+              <div style="text-align: left; background-color: {{ $isFromPegawai ? '#d1f5e0' : '#f1f1f1' }};
+                  border-radius: 10px; padding: 10px; max-width: 60%;">
+                  <p class="mb-1" style="font-size: 16px;">
+                      <strong>
+                          {{ $diskusi->pembeli->nama_pembeli ?? $diskusi->pegawai->nama_pegawai ?? 'Anonim' }}
+                      </strong>
+                  </p>
+                  <p class="mb-0">{{ $diskusi->chat_diskusi }}</p>
+              </div>
+
+              @if ($isFromPegawai)
+                  <img src="{{ asset('images/profile.png') }}" alt="profile"
+                      class="rounded-circle ms-2" style="height: 44px; width: 44px;" />
+              @endif
+          </div>
+      @endforeach
+      @if ($idPembeli || $isPegawai)
+      <form action="{{ route('diskusi.store') }}" method="POST" class="d-flex mt-4" style="gap: 10px;">
+          @csrf
+          <input type="hidden" name="id_barang" value="{{ $barang->id_barang }}">
+
+          <input type="text" name="pesan_diskusi_produk" class="form-control"
+              placeholder="Tulis pertanyaan..." style="width: 100%; max-width: 1000px;">
+
+          <button type="submit" class="btn btn-success" style="background-color: #016839; color: white;">
+              Kirim
+          </button>
+      </form>
+      @endif
+
     </div>
       <div class="container-serupa">
         <p style="font-size: 18px; text-align: center; width: 100%; margin-bottom: 20px;"><strong>Produk Serupa</strong></p>
