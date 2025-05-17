@@ -34,7 +34,7 @@ class PegawaiController extends Controller
             'id_jabatan' => 'required|exists:jabatan,id_jabatan',
             'nama_pegawai' => 'required|string|max:255',
             'email_pegawai' => 'required|email|max:255|unique:pegawai,email_pegawai',
-            'password_pegawai' => 'required|string|min:6|confirmed',
+            'password_pegawai' => 'required|string|min:6',
             'telp_pegawai' => 'required|digits_between:8,15|numeric',
             'tanggal_lahir' => 'required|date',
         ]);

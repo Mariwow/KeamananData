@@ -14,5 +14,12 @@ class Image extends Model
         'barang_id',
         'directory',
     ];
+
+    // Image.php
+    public function barang()
+    {
+        return $this->belongsTo(Barang::class, 'id_barang');
+    }
+
 }
    

@@ -6,6 +6,7 @@
   <title>Login Page</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <style>
     body, html {
       margin: 0;
@@ -217,25 +218,24 @@
         </div>
         <div style="display: flex; align-items: center; gap: 10px; margin-left: auto; margin-top: -20px">
             <div id="toast-container" class="position-fixed top-0 end-0 p-3" style="z-index: 1050;">
-    <div id="success-toast" class="toast align-items-center text-white bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="3000">
-        <div class="d-flex">
-            <div class="toast-body">
-                Sukses! {{ session('success') }}
-            </div>
-            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
-        </div>
-    </div>
+                <div id="success-toast" class="toast align-items-center text-white bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="3000">
+                    <div class="d-flex">
+                        <div class="toast-body">
+                            Sukses! {{ session('success') }}
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                </div>
 
-    <div id="error-toast" class="toast align-items-center text-white bg-danger border-0" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="3000">
-        <div class="d-flex">
-            <div class="toast-body">
-                Gagal! Terjadi kesalahan.
+                <div id="error-toast" class="toast align-items-center text-white bg-danger border-0" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="3000">
+                    <div class="d-flex">
+                        <div class="toast-body">
+                            Gagal! Terjadi kesalahan.
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                </div>
             </div>
-            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
-        </div>
-    </div>
-</div>
-
             <button type="button" class="btn btn-success" style="width: 200px; height: 40px;" data-bs-toggle="modal" data-bs-target="#modalTambahPenitip">
                 <strong><i class="bi bi-plus-square-fill" style="font-size: 20px"></i> Tambah Penitip</strong>
             </button>
@@ -243,9 +243,10 @@
                 <div class="modal-dialog modal-xl">
                     <div class="modal-content rounded-4 p-4">
                         <div class="modal-body">
-                            <form action="{{ route('penitip.register') }}" method="POST" enctype="multipart/form-data">
-                                @csrf
+                            <form id="tambahPenitipForm" action="{{ route('penitip.register') }}" method="POST" enctype="multipart/form-data" onsubmit="event.preventDefault(); confirmTambahPenitip();">
+                            @csrf
                                 <div style="display: flex; gap: 20px;">
+                                    <!-- Kolom Foto -->
                                     <div style="border: 1px solid #ccc; width: 200px; text-align: center;">
                                         <img src="{{ asset('images/fotoprofil.png') }}" alt="Foto Profil" style="width: 150px; height: auto; margin: 20px auto 10px;" />
                                         <button type="button" class="btn btn-outline-light" style="border: 2px solid #ccc; color: #000000; width: 150px; padding: 8px 0; margin: 10px auto;">
@@ -255,37 +256,55 @@
                                             Besar file: maksimum 10 MB.<br>Ekstensi file: JPG, JPEG, PNG
                                         </small>
                                     </div>
+                                    <!-- Kolom Input -->
                                     <div style="flex: 1;">
                                         <div class="mb-2">
                                             <label class="form-label"><strong>Nama</strong></label>
-                                            <input type="text" name="nama_penitip" class="form-control">
+                                            <input type="text" name="nama_penitip" class="form-control @error('nama_penitip') is-invalid @enderror" value="{{ old('nama_penitip') }}">
+                                            @error('nama_penitip')
+                                                <small class="text-danger">{{ $message }}</small>
+                                            @enderror
                                         </div>
                                         <div class="mb-2">
                                             <label class="form-label"><strong>Email</strong></label>
-                                            <input type="email" name="email_penitip" class="form-control">
+                                            <input type="email" name="email_penitip" class="form-control @error('email_penitip') is-invalid @enderror" value="{{ old('email_penitip') }}">
+                                            @error('email_penitip')
+                                                <small class="text-danger">{{ $message }}</small>
+                                            @enderror
                                         </div>
-                                        <div class="mb-3">
+                                        <div class="mb-2">
                                             <label class="form-label"><strong>Password</strong></label>
-                                            <input type="password" name="password_penitip" class="form-control">
+                                            <input type="password" name="password_penitip" class="form-control @error('password_penitip') is-invalid @enderror">
+                                            @error('password_penitip')
+                                                <small class="text-danger">{{ $message }}</small>
+                                            @enderror
                                         </div>
-                                        <div class="mb-3">
+                                        <div class="mb-2">
                                             <label class="form-label"><strong>Konfirmasi Password</strong></label>
                                             <input type="password" name="password_penitip_confirmation" class="form-control">
                                         </div>
-                                        <div class="mb-3">
+                                        <div class="mb-2">
                                             <label class="form-label"><strong>No. Telp</strong></label>
-                                            <input type="text" name="telp_penitip" class="form-control">
+                                            <input type="text" name="telp_penitip" class="form-control @error('telp_penitip') is-invalid @enderror" value="{{ old('telp_penitip') }}">
+                                            @error('telp_penitip')
+                                                <small class="text-danger">{{ $message }}</small>
+                                            @enderror
                                         </div>
-                                        <div class="mb-3">
+                                        <div class="mb-2">
                                             <label class="form-label"><strong>No. KTP</strong></label>
-                                            <input type="text" name="no_ktp" class="form-control">
+                                            <input type="text" name="no_ktp" class="form-control @error('no_ktp') is-invalid @enderror" value="{{ old('no_ktp') }}">
+                                            @error('no_ktp')
+                                                <small class="text-danger">{{ $message }}</small>
+                                            @enderror
                                         </div>
                                         <div class="mb-3">
-                                            <label for="formFile" class="form-label"><strong>Upload KTP</strong></label>
-                                            <input class="form-control" name="foto_ktp" type="file" >
+                                            <label class="form-label"><strong>Upload KTP</strong></label>
+                                            <input class="form-control @error('foto_ktp') is-invalid @enderror" name="foto_ktp" type="file">
+                                            @error('foto_ktp')
+                                                <small class="text-danger">{{ $message }}</small>
+                                            @enderror
                                         </div>
                                         <div class="d-flex justify-content-between">
-                                           
                                             <button type="submit" class="btn btn-success fw-bold px-4" style="background-color: #016839;">Simpan</button>
                                         </div>
                                     </div>
@@ -345,10 +364,10 @@
                     <span class="mt-2">{{ $org['poin_penitip'] ?? 0 }}</span>
                 </div>
                 <div class="col-auto d-flex align-items-start justify-content-end ms-auto" style="gap: 10px;">
-                    <form action="{{ route('penitip.delete', $org->id_penitip) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus penitip ini?')">
+                    <form id="deletePenitipForm{{ $org->id_penitip }}" action="{{ route('penitip.delete', $org->id_penitip) }}" method="POST">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="btn btn-danger btn-sm">
+                        <button type="button" class="btn btn-danger btn-sm" onclick="confirmDeletePenitip('{{ $org->id_penitip }}')">
                             <i class="bi bi-trash3-fill"></i>
                         </button>
                     </form>
@@ -444,6 +463,48 @@
             modal.style.display = "none";
         }
         });
+    </script>
+    <script>
+        function confirmDeletePenitip(id) {
+            Swal.fire({
+                title: 'Yakin ingin menghapus?',
+                text: "Data penitip ini akan dihapus secara permanen!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#016839',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Ya, hapus',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    document.getElementById('deletePenitipForm' + id).submit();
+                }
+            });
+        }
+    </script>
+    @if ($errors->any())
+    <script>
+        var myModal = new bootstrap.Modal(document.getElementById('modalTambahPenitip'));
+        myModal.show();
+    </script>
+    @endif
+    <script>
+        function confirmTambahPenitip() {
+            Swal.fire({
+                title: 'Konfirmasi Tambah Penitip',
+                text: "Yakin ingin menambahkan penitip ini?",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#016839',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Ya, tambahkan',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    document.getElementById('tambahPenitipForm').submit();
+                }
+            });
+        }
     </script>
     <script>
         // Mendapatkan path URL saat ini
