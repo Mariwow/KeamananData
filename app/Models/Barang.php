@@ -55,6 +55,10 @@ class Barang extends Model
     {
         return $this->hasMany(Diskusi::class, 'id_barang', 'id_barang');
     }
+    public function detailPenitipan()
+    {
+        return $this->hasOne(Detail_penitipan::class, 'id_barang');
+    }
 
 }
    

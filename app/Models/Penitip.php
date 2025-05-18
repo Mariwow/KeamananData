@@ -35,4 +35,13 @@ class Penitip extends Model
     {
         return $this->hasMany(Jabatan::class, 'id_jabatan');
     }
+    public function transaksiPenitipan()
+    {
+        return $this->hasMany(Transaksi_penitipan::class, 'id_penitip');
+    }
+
+    public function barang()
+    {
+        return $this->hasMany(Barang::class, 'id_penitip');
+    }
 }

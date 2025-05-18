@@ -90,12 +90,11 @@ Route::get('/laporan', function () {
     return view('laporan');
 })->name('laporan');
 
-Route::get('/request', function () {
-    return view('request');
-})->name('request');
+
 
 Route::get('/donasi', [DonasiController::class, 'index'])->name('donasi');
-
+Route::get('/request', [RequestDonasiController::class, 'listAll'])->name('request');
+Route::get('/requestdonasi1bulan', [RequestDonasiController::class, 'listAllv2'])->name('requestdonasi1bulan'); // ✅
 Route::get('/home', [BarangController::class, 'index'])->name('home');
 Route::get('/home/search', [BarangController::class, 'home'])->name('home.search');
 Route::get('/kelolaPegawai', [PegawaiController::class, 'index'])->name('kelolaPegawai');

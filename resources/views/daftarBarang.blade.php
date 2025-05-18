@@ -253,7 +253,7 @@
     @foreach ($barang as $item)
     <div class="container-daftarBarang">
         <img src="{{ asset('images/gambarBarang' . ($item->gambar_barang ?? 'default.png')) }}" alt="" style="height: 44px; width: 44px;" />
-        <div class="container text-center">
+        <div class="container text-center" style="padding-bottom: 0px; width:100%;">
             <div class="row">
                 <div class="col">
                     <strong>{{ $item->nama_barang }}</strong><br>
@@ -266,12 +266,19 @@
                 <div class="col">
                     <strong>Masa Penjualan</strong><br>
                     <span style="color: #016839; font-weight: bold;">
-                        {{ \Carbon\Carbon::parse($item->tanggal_masuk)->translatedFormat('d M Y') }}
+                        {{
+                            optional(optional($item->detailPenitipan)->transaksiPenitipan)->tanggal_akhir
+                                ? \Carbon\Carbon::parse($item->detailPenitipan->transaksiPenitipan->tanggal_akhir)->translatedFormat('d M Y')
+                                : '-'
+                        }}
                     </span>
                 </div>
             </div>
+
+            @if ($item->status_perpanjangan === 'ya')
+                <span class="badge text-bg-success" style="margin-bottom: 0px; width:100%;">Diperpanjang</span>
+            @endif
         </div>
-        <span class="badge text-bg-success">Success</span>
     </div>
     @endforeach
     <!-- <div class="container-daftarBarang">

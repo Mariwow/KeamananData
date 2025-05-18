@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Request_donasi;
+use App\Models\Organisasi;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 use App\Models\Barang;
@@ -83,13 +84,41 @@ class RequestDonasiController extends Controller
         return redirect()->back()->with('success', 'Request Donasi berhasil diupdate!');
     }
 
+        public function listAllv2(Request $request)
+{
+    $search = $request->query('q');
+    $oneMonthAgo = Carbon::now()->subMonth();
+
+    $query = Request_donasi::with('organisasi')
+        ->where('status_request', 'pending')
+        ->where('tgl_request', '>=', $oneMonthAgo);
+
+    if ($search) {
+        $query->where(function ($q) use ($search) {
+            $q->where('barang_request', 'like', "%{$search}%")
+                ->orWhere('tgl_request', 'like', "%{$search}%")
+                ->orWhere('status_request', 'like', "%{$search}%")
+                ->orWhereHas('organisasi', function ($sub) use ($search) {
+                    $sub->where('nama_organisasi', 'like', "%{$search}%")
+                        ->orWhere('email_organisasi', 'like', "%{$search}%");
+                });
+        });
+    }
+
+    $requestList = $query->orderBy('tgl_request', 'desc')->get();
+
+    return view('requestdonasi1bulan', compact('requestList')); 
+}
+
     public function listAll(Request $request)
     {
         $search = $request->query('q');
 
+        // Query request donasi dengan status pending
         $query = Request_donasi::with('organisasi')
             ->where('status_request', 'pending');
 
+        // Jika ada pencarian
         if ($search) {
             $query->where(function ($q) use ($search) {
                 $q->where('barang_request', 'like', "%{$search}%")
@@ -104,14 +133,27 @@ class RequestDonasiController extends Controller
 
         $requestList = $query->orderBy('tgl_request', 'desc')->get();
 
+        // Ambil organisasi yang belum request dalam 1 bulan terakhir
+        $oneMonthAgo = Carbon::now()->subMonth();
+        $orgSudahRequest = Request_donasi::where('tgl_request', '>=', $oneMonthAgo)
+            ->pluck('id_organisasi')->unique();
+
+        $orgBelumRequest1Bulan = Organisasi::whereNotIn('id_organisasi', $orgSudahRequest)->get();
+
         $barangDonasi = Barang::with('images')
             ->where('status_barang', 'didonasikan')
             ->get();
 
         $historiDonasi = Request_donasi::with('organisasi')
-        ->where('status_request', 'didonasikan')
-        ->latest('tgl_request')->get();
+            ->where('status_request', 'didonasikan')
+            ->latest('tgl_request')->get();
 
-        return view('request', compact('requestList', 'historiDonasi', 'barangDonasi'));
+        return view('request', compact(
+            'requestList',
+            'historiDonasi',
+            'barangDonasi',
+            'orgBelumRequest1Bulan' 
+        ));
     }
+
 }
