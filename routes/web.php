@@ -2,7 +2,7 @@
 
 use App\Http\Controllers\AlamatController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\PembeliController;
+use App\Http\Controllers\DiskusiController;
 use App\Http\Controllers\PenitipController;
 use App\Http\Controllers\PegawaiController;
 use App\Http\Controllers\BarangController;
@@ -13,6 +13,7 @@ use App\Http\Controllers\RequestDonasiController;
 use App\Http\Controllers\TransaksiPenjualanController;
 use App\Http\Controllers\DonasiController;
 use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\ForgotPasswordController;
 
 Route::get('/', [BarangController::class, 'index2'])->name('umum');
 Route::get('/filter-barang/{id_kategori}', [BarangController::class, 'filterByKategori']);
@@ -22,6 +23,11 @@ Route::get('/umum', [BarangController::class, 'umum'])->name('umum.search');
 Route::get('/login', function () {
     return view('login');
 })->name('login');
+Route::get('/lupaPassword', function () {
+    return view('lupaPassword');
+})->name('lupaPassword');
+Route::get('/lupa-password', [ForgotPasswordController::class, 'showForm'])->name('password.request');
+Route::post('/lupa-password', [ForgotPasswordController::class, 'sendReset'])->name('password.email');
 
 
 Route::get('/register', function () {
@@ -84,12 +90,11 @@ Route::get('/laporan', function () {
     return view('laporan');
 })->name('laporan');
 
-Route::get('/request', function () {
-    return view('request');
-})->name('request');
+
 
 Route::get('/donasi', [DonasiController::class, 'index'])->name('donasi');
-
+Route::get('/request', [RequestDonasiController::class, 'listAll'])->name('request');
+Route::get('/requestdonasi1bulan', [RequestDonasiController::class, 'listAllv2'])->name('requestdonasi1bulan'); // ✅
 Route::get('/home', [BarangController::class, 'index'])->name('home');
 Route::get('/home/search', [BarangController::class, 'home'])->name('home.search');
 Route::get('/kelolaPegawai', [PegawaiController::class, 'index'])->name('kelolaPegawai');
@@ -109,6 +114,8 @@ Route::delete('/pegawai/delete-multiple', [PegawaiController::class, 'destroyMul
 Route::post('/pegawai/register', [PegawaiController::class, 'register'])->name('pegawai.register');
 Route::post('/penitip/register', [PenitipController::class, 'register'])->name('penitip.register');
 Route::get('/kelolaPenitip', [PenitipController::class, 'index'])->name('penitip.index');
+Route::get('/profilePenitip', [PenitipController::class, 'showProfile'])->name('penitip.profile');
+Route::get('/daftarBarang', [PenitipController::class, 'daftarBarang'])->name('daftarBarang');
 Route::put('/penitip/{id}', [PenitipController::class, 'update'])->name('penitip.update');
 Route::get('/penitip/search', [PenitipController::class, 'search'])->name('penitip.search');
 Route::post('/penitip/update/{id}', [PenitipController::class, 'update'])->name('penitip.update');
@@ -144,3 +151,5 @@ Route::post('/logout', function () {
     session()->flush(); // clear semua session
     return redirect()->route('umum');
 })->name('logout');
+Route::post('/diskusi', [DiskusiController::class, 'store'])->name('diskusi.store');
+

@@ -139,6 +139,7 @@
             <form action="/pembeli/register" method="POST">
               @csrf 
               <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; width: 100%;">
+                
                   <!-- Baris 1: Nama & Email -->
                   <input type="text" name="nama_pembeli" value="{{ old('nama_pembeli') }}" class="form-controlRegister" placeholder="Masukkan Nama/Organisasi">
                   <!-- Email --><div style="grid-row: span 2;">
@@ -153,7 +154,9 @@
                   <input type="email" name="email_pembeli" value="{{ old('email_pembeli') }}" class="form-controlRegister" placeholder="Masukkan Email">
                   <!-- Baris 2: Nomor Telepon & Password -->
                  <!-- No Telp -->
-                  <input type="tel" name="telp_pembeli" value="{{ old('telp_pembeli') }}" class="form-controlRegister" placeholder="Masukkan Nomor Telepon">
+                  <input type="tel" name="telp_pembeli" value="{{ old('telp_pembeli') }}"
+                  class="form-controlRegister" placeholder="Masukkan Nomor Telepon"
+                  pattern="[0-9]+" inputmode="numeric">
                   <!-- Password -->
                   <input type="password" name="password_pembeli" class="form-controlRegister" placeholder="Masukkan Password">
                   

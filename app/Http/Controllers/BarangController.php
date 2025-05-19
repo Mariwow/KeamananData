@@ -133,6 +133,12 @@ class BarangController extends Controller
         return view('detailBarang', compact('barang', 'barangLain', 'statusGaransi', 'tanggalFormat'));
     }
 
+    public function showDiskusi($id)
+    {
+        $barang = Barang::with(['diskusiProduk.pembeli'])->findOrFail($id);
+        return view('detailBarang', compact('barang'));
+    }
+
     // Update the specified resource in storage
     public function update(Request $request, $id)
     {
@@ -161,5 +167,11 @@ class BarangController extends Controller
         $barang->delete();
 
         return response()->json(['message' => 'Barang deleted successfully']);
+    }
+
+    public function diskusiShow($id)
+    {
+        $barang = Barang::with(['diskusiProduk.pembeli', 'diskusiProduk.pegawai'])->findOrFail($id);
+        return view('detailBarang', compact('barang'));
     }
 }
