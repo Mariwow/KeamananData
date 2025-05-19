@@ -35,6 +35,8 @@ class loginController extends Controller
                 'id_jabatan' => 8,
             ]);
 
+            $path = $request->file('foto_pembeli')->store('foto_pembeli', 'public');
+
             Alamat::create([
                 'id_pembeli' => $pembeli->id_pembeli,
                 'alamat' => $validated['alamat'],
@@ -45,9 +47,7 @@ class loginController extends Controller
                 ->select(DB::raw('MAX(CAST(SUBSTRING(id_organisasi, 4) AS UNSIGNED)) as max_id'))
                 ->value('max_id') ?? 0;
 
-            // Buat ID baru
             $newId = 'ORG' . $lastNumber + 1;
-
 
             Organisasi::create([
                 'id_organisasi' => $newId,
@@ -70,7 +70,6 @@ class loginController extends Controller
             'password' => 'required',
         ]);
       
-        // Cek di tabel Pembeli
         $user = Pembeli::where('email_pembeli', $request->email)->first();
         if ($user && Hash::check($request->password, $user->password_pembeli)) {
             session([
@@ -82,10 +81,9 @@ class loginController extends Controller
                 'poin_pembeli' => $user->poin_pembeli,
                 'id_jabatan' => $user->id_jabatan,
             ]);
-            return redirect('home'); // Pembeli diarahkan ke home
+            return redirect('home'); 
         }
 
-        // Cek di tabel Organisasi
         $user = Organisasi::where('email_organisasi', $request->email)->first();
         if ($user && Hash::check($request->password, $user->password_organisasi)) {
             session([
@@ -97,7 +95,7 @@ class loginController extends Controller
                 'telp_organisasi'     => $user->telp_organisasi,
                 'id_jabatan'          => $user->id_jabatan,
             ]);
-            return redirect('/home'); // Organisasi diarahkan ke home
+            return redirect('/home'); 
         }
 
         $user = Penitip::where('email_penitip', $request->email)->first();
@@ -114,7 +112,7 @@ class loginController extends Controller
                 'foto_ktp'        => $user->foto_ktp,
                 'id_jabatan'      => $user->id_jabatan,
             ]);
-            return redirect('/home'); // Organisasi diarahkan ke home
+            return redirect('/home'); 
         }
 
         $user = Pegawai::where('email_pegawai', $request->email)->first();
@@ -135,7 +133,7 @@ class loginController extends Controller
     
     public function alamat()
     {
-        $id_pembeli = session('id_pembeli'); // pastikan ID pembeli disimpan saat login
+        $id_pembeli = session('id_pembeli'); 
 
         $alamatList = Alamat::where('id_pembeli', $id_pembeli)->get();
 

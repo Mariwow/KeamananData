@@ -11,16 +11,50 @@ use Illuminate\Support\Facades\Hash;
 
 class PenitipController extends Controller
 {
+    // public function index(Request $request)
+    // {
+    //     if (session('id_jabatan') !== 2) {
+    //         return redirect('/home');
+    //     }
+
+    //     $searchTerm = $request->input('search');
+
+    //     if ($searchTerm) {
+    //         $penitipList = Penitip::where(function ($query) use ($searchTerm) {
+    //             $query->where('id_penitip', 'like', '%' . $searchTerm . '%')
+    //                 ->orWhere('nama_penitip', 'like', '%' . $searchTerm . '%')
+    //                 ->orWhere('email_penitip', 'like', '%' . $searchTerm . '%')
+    //                 ->orWhere('telp_penitip', 'like', '%' . $searchTerm . '%')
+    //                 ->orWhere('rating_penitip', 'like', '%' . $searchTerm . '%')
+    //                 ->orWhere('poin_penitip', 'like', '%' . $searchTerm . '%')
+    //                 ->orWhere('badge_penitip', 'like', '%' . $searchTerm . '%')
+    //                 ->orWhere('no_ktp', 'like', '%' . $searchTerm . '%')
+    //                 ->orWhere('id_jabatan', 'like', '%' . $searchTerm . '%');
+    //         })->get();
+    //     } else {
+    //         $penitipList = Penitip::all();
+    //     }
+
+    //     return view('kelolaPenitip', compact('penitipList'));
+    // }
+
     public function index(Request $request)
     {
         if (session('id_jabatan') !== 2) {
-            return redirect('/home'); // Jika bukan pegawai dengan jabatan 2, arahkan ke halaman lain
+            return redirect('/home');
         }
 
         $searchTerm = $request->input('search');
 
+        $penitipQuery = Penitip::whereHas('barang', function ($barangQuery) {
+            $barangQuery->where('status_barang', 'donasi')
+                ->whereHas('donasi', function ($donasiQuery) {
+                    $donasiQuery->whereMonth('tanggal_donasi', 5);
+                });
+        });
+
         if ($searchTerm) {
-            $penitipList = Penitip::where(function ($query) use ($searchTerm) {
+            $penitipQuery->where(function ($query) use ($searchTerm) {
                 $query->where('id_penitip', 'like', '%' . $searchTerm . '%')
                     ->orWhere('nama_penitip', 'like', '%' . $searchTerm . '%')
                     ->orWhere('email_penitip', 'like', '%' . $searchTerm . '%')
@@ -30,10 +64,10 @@ class PenitipController extends Controller
                     ->orWhere('badge_penitip', 'like', '%' . $searchTerm . '%')
                     ->orWhere('no_ktp', 'like', '%' . $searchTerm . '%')
                     ->orWhere('id_jabatan', 'like', '%' . $searchTerm . '%');
-            })->get();
-        } else {
-            $penitipList = Penitip::all();
+            });
         }
+
+        $penitipList = $penitipQuery->get();
 
         return view('kelolaPenitip', compact('penitipList'));
     }
@@ -51,19 +85,20 @@ class PenitipController extends Controller
             'nama_penitip' => 'required|string|max:255',
             'email_penitip' => 'required|email|regex:/^[\w\.-]+@[\w\.-]+\.(com)$/i|max:255',
             'password_penitip' => 'required|string|min:6|confirmed',
-            'telp_penitip' => 'required|string|max:20|digits_between:12,15',
-            'no_ktp' => 'required|unique:penitip,no_ktp',
+            'telp_penitip' => ['required', 'string', 'regex:/^\d{12}$/'],
+            'no_ktp' => ['required', 'string', 'regex:/^\d{16}$/', 'unique:penitip,no_ktp'],
             'foto_ktp' => 'required|file|mimes:jpg,jpeg,png|max:2048',
         ], [
             'email_penitip.regex' => 'Format email harus menggunakan @ dan diakhiri dengan .com.',
-            'telp_penitip.digits_between' => 'No. Telp harus minimal 12 digit.',
+            'telp_penitip.regex' => 'No. Telp harus terdiri dari tepat 12 digit angka.',
+            'no_ktp.regex' => 'No. KTP harus terdiri dari tepat 16 digit angka.',
             'no_ktp.unique' => 'No. KTP sudah terdaftar.',
         ]);
 
         if ($request->hasFile('foto_ktp')) {
             $fotoKtpPath = $request->file('foto_ktp')->store('ktp_images', 'public');
         } else {
-            $fotoKtpPath = null; // atau default path jika tidak ada file
+            $fotoKtpPath = null;
         }
 
         $penitip = Penitip::create([
@@ -87,8 +122,11 @@ class PenitipController extends Controller
     {
         $validated = $request->validate([
             'nama_penitip' => 'required|string|max:255',
-            'email_penitip' => 'required|email|max:255',
-            'telp_penitip' => 'required|string|max:20',
+            'email_penitip' => 'required|email|regex:/^[\w\.-]+@[\w\.-]+\.(com)$/i|max:255',
+            'telp_penitip' => ['required', 'string', 'regex:/^\d{12}$/'],
+        ], [
+            'email_penitip.regex' => 'Format email harus menggunakan @ dan diakhiri dengan .com.',
+            'telp_penitip.regex' => 'No. Telp harus terdiri dari tepat 12 digit angka.',
         ]);
 
         $penitip = Penitip::findOrFail($id);
@@ -106,7 +144,6 @@ class PenitipController extends Controller
     {
         $penitip = Penitip::findOrFail($id);
 
-        // Jika ada file foto KTP yang disimpan, hapus juga dari storage
         if ($penitip->foto_ktp && \Storage::disk('public')->exists($penitip->foto_ktp)) {
             \Storage::disk('public')->delete($penitip->foto_ktp);
         }

@@ -212,7 +212,7 @@
                                 <div class="flex-grow-1">
                                     @foreach ($details as $detail)
                                         <div class="d-flex align-items-center border-bottom pb-2 mb-2">
-                                            <img src="{{ asset('gambarBarang/' .$detail->barang->image->directory)}}" alt="jaket" class="me-3" style="width: 60px; height: 60px; object-fit: cover;">
+                                            <img src="{{ asset('gambarBarang/' . optional($detail->barang->images->first())->directory) }}" alt="jaket" class="me-3" style="width: 60px; height: 60px; object-fit: cover;">
                                             <div>
                                                 <div><strong>{{ $detail->barang->nama_barang }}</strong></div>
                                                 <div class="text-muted small">{{ $detail->barang->penitip->nama_penitip }}</div>

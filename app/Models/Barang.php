@@ -30,7 +30,6 @@ class Barang extends Model
 
     public $timestamps = false;
 
-    // Define relationships
     public function pegawai()
     {
         return $this->belongsTo(Pegawai::class, 'id_pegawai');
@@ -46,7 +45,11 @@ class Barang extends Model
         return $this->belongsTo(Kategori::class, 'id_kategori');
     }
 
-    // Add the image relationship
+    public function donasi()
+    {
+        return $this->hasOne(Donasi::class, 'id_barang');
+    }
+
     public function images()
     {
         return $this->hasMany(Image::class, 'barang_id', 'id_barang');
