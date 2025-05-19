@@ -153,8 +153,15 @@ Route::post('/logout', function () {
     return redirect()->route('umum');
 })->name('logout');
 
+<<<<<<< Updated upstream
 Route::post('/diskusi', [DiskusiController::class, 'store'])->name('diskusi.store');
 
 Route::get('/Penilaian1', [OrganisasiController::class, 'penilaian1A'])->name('Penilaian1');
 
 Route::put('/donasi/{id}', [DonasiController::class, 'update'])->name('donasi.update');
+=======
+Route::get('/Penilaian1', [OrganisasiController::class, 'penilaian1A'])->name('Penilaian1');
+
+Route::put('/donasi/{id}', [DonasiController::class, 'update'])->name('donasi.update');
+
+>>>>>>> Stashed changes
