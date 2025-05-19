@@ -109,17 +109,23 @@
           <p style="font-weight: bold; font-family: 'Lato'; font-size: 20px; margin-top: 5px; color: #016839;">LOGIN</p>
           <form method="POST" action="/login/login">
             @csrf
-            <input type="email" class="form-control" id="email" name="email" placeholder="Masukkan Email Anda" required>
-            <input type="password" class="form-control" id="password" name="password" placeholder="Masukkan Password Anda" required>
+              <input type="email" class="form-control" id="email" name="email" placeholder="Masukkan Email Anda" required>
+              <input type="password" class="form-control" id="password" name="password" placeholder="Masukkan Password Anda" required>
 
+<<<<<<< Updated upstream
             <div style="align-self: flex-start; margin-top: -5px; margin-bottom: 10px;">
               <a href="/lupaPassword" style="font-weight: bold; font-family: 'Lato'; font-size: 14px; color: #016839; text-decoration: underline;">Lupa Password?</a>
             </div>
+=======
+              <div style="align-self: flex-start; margin-top: -5px; margin-bottom: 10px;">
+                <a href="/lupa-password" style="font-weight: bold; font-family: 'Lato'; font-size: 14px; color: #016839; text-decoration: underline;">Lupa Password?</a>
+              </div>
+>>>>>>> Stashed changes
 
-            <div style="display: grid; gap: 10px;">
-              <button type="submit" style="width: 300px; height: 30px; background-color: #016839; color: white; font-size: 16px; font-weight: bold; border: none; border-radius: 10px; cursor: pointer;">
+              <div style="display: grid; gap: 10px;">
+                <button type="submit" style="width: 300px; height: 30px; background-color: #016839; color: white; font-size: 16px; font-weight: bold; border: none; border-radius: 10px; cursor: pointer;">
                 Login
-              </button>
+                </button>
             </div>
 
             <a href="/register" style="font-weight: bold; font-family: 'Lato'; font-size: 14px; color: black;">

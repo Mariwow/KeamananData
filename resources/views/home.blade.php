@@ -101,22 +101,20 @@
       line-height: 1.5;
       border-radius: 0.375rem;
     }
-    /* Make the carousel container have space around it */
+
     #carouselExampleIndicators {
-      margin: 20px 50px 0 50px; /* top, right, bottom, left */
+      margin: 20px 50px 0 50px;
       border-radius: 20px;
       overflow: hidden;
     }
 
-    /* Make sure the images respect the rounded corners */
     .carousel-item img {
-      height: 300px; /* Keep consistent height */
+      height: 300px;
       width: 100%;
       object-fit: cover;
       border-radius: 20px;
     }
 
-    /* Optional: apply inner padding to the slide content */
     .carousel-item {
       padding: 10px;
     }
@@ -191,7 +189,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
-  @include('navbar')
+@include('navbar')
 <div class="backgroundHome" style="margin-top: 50px;">
   <div id="carouselExampleIndicators" class="carousel slide">
     <div class="carousel-indicators">
@@ -263,64 +261,64 @@
 </div>
   <!-- Footer -->
   <footer class="pt-4 px-5">
-            <div class="row">
-                <div class="col-4 col-md">
-                    <h5 class="bold mb-4 mt-4">Reusemart</h5>
-                    <ul class="list-unstyled text-small">
-                        <li>
-                            <p class="m-0 mb-3 bold" style="color: #016839;">Contact us</p>
-                        </li>
-                        <li>
-                            <p class="m-0 mb-2"> reusemart@gmail.com</p>
-                        </li>
-                        <li>
-                            <p class="m-0 mb-2">+62-2345-6789</p>
-                        </li>
-                        <li>
-                            <p class="m-0 mb-2" style="width: 16rem;">Jalan Tambakbayan No.88, Babarsari, Depok,
-                                Sleman</p>
-                        </li>
-                    </ul>
-                </div>
-                <div class="col-4 col-md">
-                    <ul class="ms-5 list-unstyled text-small">
-                        <li><a href="{{ url('about') }}" class="text-decoration-none">
-                                <p class="bold mb-0" style="color:rgb(255, 255, 255); margin-top: 70px;">About</p>
-                            </a></li>
-                        <li><a href="{{ url('Terms') }}" class="text-decoration-none">
-                                <p class="bold mt-2" style="color:rgb(255, 255, 255);">Terms & Condition</p>
-                            </a></li>
-                        <li>
-                            <p class="bold mt-4" style="color:rgb(255, 255, 255);">Follow Us</p>
-                        </li>
-                        <li>
-                            <ul class="list-unstyled d-flex">
-                                <li><a class="link-light" href="https://facebook.com"><i
-                                            class="fa-brands fa-square-facebook fa-2x"></i></a></li>
-                                <li class="ms-3"><a class="link-light" href="https://instagram.com"><i
-                                            class="fa-brands fa-square-instagram fa-2x"></i></a></li>
-                                <li class="ms-3"><a class="link-light" href="https://x.com"><i
-                                            class="fa-brands fa-square-x-twitter fa-2x"></i></a></li>
-                                <li class="ms-3"><a class="link-light" href="https://linkedin.com"><i
-                                            class="fa-brands fa-linkedin fa-2x"></i></a></li>
-                            </ul>
-                        </li>
-                    </ul>
-                </div>
+      <div class="row">
+          <div class="col-4 col-md">
+              <h5 class="bold mb-4 mt-4">Reusemart</h5>
+              <ul class="list-unstyled text-small">
+                  <li>
+                      <p class="m-0 mb-3 bold" style="color: #016839;">Contact us</p>
+                  </li>
+                  <li>
+                      <p class="m-0 mb-2"> reusemart@gmail.com</p>
+                  </li>
+                  <li>
+                      <p class="m-0 mb-2">+62-2345-6789</p>
+                  </li>
+                  <li>
+                      <p class="m-0 mb-2" style="width: 16rem;">Jalan Tambakbayan No.88, Babarsari, Depok,
+                          Sleman</p>
+                  </li>
+              </ul>
+          </div>
+          <div class="col-4 col-md">
+              <ul class="ms-5 list-unstyled text-small">
+                  <li><a href="{{ url('about') }}" class="text-decoration-none">
+                          <p class="bold mb-0" style="color:rgb(255, 255, 255); margin-top: 70px;">About</p>
+                      </a></li>
+                  <li><a href="{{ url('Terms') }}" class="text-decoration-none">
+                          <p class="bold mt-2" style="color:rgb(255, 255, 255);">Terms & Condition</p>
+                      </a></li>
+                  <li>
+                      <p class="bold mt-4" style="color:rgb(255, 255, 255);">Follow Us</p>
+                  </li>
+                  <li>
+                      <ul class="list-unstyled d-flex">
+                          <li><a class="link-light" href="https://facebook.com"><i
+                                      class="fa-brands fa-square-facebook fa-2x"></i></a></li>
+                          <li class="ms-3"><a class="link-light" href="https://instagram.com"><i
+                                      class="fa-brands fa-square-instagram fa-2x"></i></a></li>
+                          <li class="ms-3"><a class="link-light" href="https://x.com"><i
+                                      class="fa-brands fa-square-x-twitter fa-2x"></i></a></li>
+                          <li class="ms-3"><a class="link-light" href="https://linkedin.com"><i
+                                      class="fa-brands fa-linkedin fa-2x"></i></a></li>
+                      </ul>
+                  </li>
+              </ul>
+          </div>
 
-                <div class="col-md-4">
-                    <h5 class="mt-5 text-center text-white bold">Get In Touch</h5>
-                    <h2 class="text-center text-white bold">Join Our Newsletter</p>
-                        <form class="d-flex mt-5">
-                            <input type="email" class="form-control" placeholder="Your email">
-                            <button type="submit" class="btn btn-dark ms-4 rounded-pill">Subscribe</button>
-                        </form>
-                </div>
-            </div>
-            <div class="text-center mt-5">
-                <p class="text-white pb-3 m-0"> Reusemart Copyright © 2025. All rights reserved.</p>
-            </div>
-        </footer>
+          <div class="col-md-4">
+              <h5 class="mt-5 text-center text-white bold">Get In Touch</h5>
+              <h2 class="text-center text-white bold">Join Our Newsletter</p>
+                  <form class="d-flex mt-5">
+                      <input type="email" class="form-control" placeholder="Your email">
+                      <button type="submit" class="btn btn-dark ms-4 rounded-pill">Subscribe</button>
+                  </form>
+          </div>
+      </div>
+      <div class="text-center mt-5">
+          <p class="text-white pb-3 m-0"> Reusemart Copyright © 2025. All rights reserved.</p>
+      </div>
+  </footer>
   <script>
     function toggleRefoModal() {
       const modal = document.getElementById("refoModal");

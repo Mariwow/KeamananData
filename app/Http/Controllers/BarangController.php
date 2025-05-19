@@ -13,6 +13,9 @@ class BarangController extends Controller
     {
         $kategori = Kategori::all();
         $barang = Barang::with(['pegawai', 'penitip', 'kategori', 'images'])->get();
+        // $barang = Barang::with(['pegawai', 'penitip', 'kategori', 'images'])
+        // ->where('status_barang', 'Tersedia')
+        // ->get();
         return view('home', compact('barang', 'kategori'));
 
     }
@@ -20,8 +23,12 @@ class BarangController extends Controller
     public function filterByKategori($id_kategori)
     {
         $barang = Barang::with('images')
-                ->where('id_kategori', $id_kategori)
-                ->get();
+            ->where('id_kategori', $id_kategori)
+            ->get();
+        // $barang = Barang::with('images')
+        //     ->where('id_kategori', $id_kategori)
+        //     ->where('status_barang', 'Tersedia')
+        //     ->get();
 
         return response()->json($barang);
     }
@@ -36,6 +43,8 @@ class BarangController extends Controller
         $query = $request->input('q'); // keyword dari input search
 
         $barang = Barang::with('images');
+        // $barang = Barang::with('images')
+        // ->where('status_barang', 'Tersedia');
 
         if ($query) {
             $barang->where('nama_barang', 'like', '%' . $query . '%');

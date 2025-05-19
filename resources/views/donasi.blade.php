@@ -203,25 +203,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
-    <div class="backgroundHome">
-        <nav class="navbar navbar-light" style="background-color: #ffffff; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
-            <div class="container-fluid d-flex align-items-center justify-content-between px-3 px-md-5 py-2">
-                <div class="d-flex align-items-center" style="margin-left: 100px;">
-                    <img src="{{ asset('images/logo.png') }}" alt="logo" class="logo" style="height: 40px;" />
-                </div>
-                <form class="d-flex align-items-center" role="search">
-                    <input class="form-control me-2 custom-search-input" type="search" placeholder="Search" aria-label="Search">
-                    <button class="btn btn-outline-success custom-search-button" type="submit">Search</button>
-                </form>
-                    <div class="d-flex align-items-center" style="margin-right: 100px;">
-                        <i class="bi bi-cart-fill me-4" style="font-size: 1.75rem; color: #003c1f;"></i>
-                        <div class="d-flex align-items-center gap-2" id="refoContainer" style="position: relative;">
-                            <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" />
-                            <span class="fw-bold d-none d-sm-inline" id="refoName" style="cursor: pointer;">Owner</span>
-                        </div>
-                </div>
-            </div>
-        </nav>
+    @include('navbar')
+    <div class="backgroundHome" style="margin-top: 50px;">
         <div style="display: flex; gap: 20px;">
             <div class="container-profile" style="display: flex; flex-direction: column; gap: 6px; padding: 10px; box-sizing: border-box; margin-left: 20px; align-items: flex-start;">
                 <ul class="nav nav-underline" style="margin-left: 50px; display: flex; gap: 30px;">
@@ -234,15 +217,18 @@
                     <li class="nav-item">
                         <a class="nav-link active" style="color: #016839; font-size: 20px;" aria-current="page" href="{{ route('donasi') }}"><strong>Donasi</strong></a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link" style="color: #016839; font-size: 20px;" href="{{ route('Penilaian1') }}"><strong>Penilaian 1</strong></a>
+                    </li>
                 </ul>
                 <hr style="border: 2px solid #; width: 100%; margin-top: 10px;">
                 <div class="w-100 px-3 ">
-                    <form method="GET" action="{{ route('donasi') }}" class="d-flex align-items-center mb-4" role="search" style="width: 95%; margin: 0 auto;">
+                    <form method="GET" action="{{ route('donasi') }}" class="d-flex align-items-center mb-2" role="search" style="width: 95%; margin: 0 auto;">
                         <i class="bi bi-search position-absolute ms-3" style="color: gray;"></i>
                         <input type="text" name="search" class="form-control ps-5" placeholder="Cari donasi..." value="{{ request('search') }}" style="border-radius: 10px;">
                     </form>
                     <div class="w-100 px-3">
-                        <h4 class="fw-bold mt-4 mb-3" style="color: #016839; margin-left:40px;">Daftar Donasi</h4>
+                        <h4 class="fw-bold mb-3" style="color: #016839; margin-left:40px;">Daftar Donasi</h4>
 
                         <!-- Header -->
                         <div class="d-flex border rounded fw-bold text-center request-item" style="width: 95%; margin: 0 auto;">
@@ -257,6 +243,7 @@
 
                         <!-- Isi -->
                         @foreach ($donasiList as $donasi)
+                            @php $modalId = $donasi->id_donasi; @endphp
                             <div class="d-flex align-items-center border rounded mb-2 request-item"
                                 style="width: 95%; justify-content: center; margin: 10px auto; padding: 10px 0;">
 
@@ -293,12 +280,115 @@
                                 </div>
 
                                 <!-- Aksi -->
-                                <div class="text-center px-2" style="width: 10%;">
+                                <div class="text-center px-2 d-flex" style="width: 10%;">
                                     <form action="{{ route('donasi.destroy', $donasi->id_donasi) }}" method="POST">
                                         @csrf
                                         @method('DELETE')
                                         <button class="btn btn-danger btn-sm px-3" onclick="return confirm('Hapus donasi ini?')">Hapus</button>
                                     </form>
+                                    <button class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#editRequestModal{{ $donasi->request->id_request }}">
+                                        <strong>Ubah</strong>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="modal fade" id="editRequestModal{{ $donasi->request->id_request }}" tabindex="-1" aria-labelledby="editRequestModalLabel{{ $donasi->request->id_request }}" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered" style="max-width: 800px;">
+                                    <div class="modal-content rounded-4 p-4">
+                                        <form action="{{ route('donasi.update', $donasi->id_donasi) }}" method="POST">
+                                            @csrf
+                                            @method('PUT')
+                                            <input type="hidden" name="id_request" value="{{ $donasi->request->id_request }}">
+                                            <input type="hidden" name="id_pegawai" value="{{ session('id_pegawai') }}">
+
+                                            <div class="modal-body">
+                                                <div style="display: flex; gap: 20px;">
+                                                    <!-- Kolom Kiri -->
+                                                    <div style="border: 1px solid #ccc; width: 300px; text-align: center; border-radius: 10px;">
+                                                        <img src="{{ asset('images/fotoprofil.png') }}" alt="Foto Profil" style="width: 200px; height: auto; margin: 20px auto 10px;" />
+                                                        <input type="text" class="form-control3" value="{{ $donasi->request->organisasi->nama_organisasi }}" readonly>
+                                                    </div>
+
+                                                    <!-- Kolom Kanan -->
+                                                    <div style="flex: 1;">
+                                                        <div class="mb-2">
+                                                            <label class="form-label"><strong>Request</strong></label>
+                                                            <input type="text" class="form-control" value="{{ $donasi->request->barang_request }}" readonly>
+                                                        </div>
+
+                                                        <div class="mb-3">
+                                                        <label class="form-label"><strong>Riwayat Request</strong></label>
+                                                        <div style="height: 230px; overflow-y: auto; border: 1px solid #ccc; border-radius: 10px; padding: 10px;">
+                                                            @php
+                                                                $historiOrganisasi = $historiDonasi->where('id_organisasi', $donasi->request->organisasi->id_organisasi);
+                                                            @endphp
+
+                                                            @foreach ($historiOrganisasi as $histori)
+                                                                <div style="display: flex; align-items: center; margin-bottom: 10px; border: 1px solid #ddd; padding: 6px 10px; border-radius: 8px;">
+                                                                    <img src="{{ asset('images/fotoprofil.png') }}" alt="foto" style="width: 40px; height: 40px; object-fit: cover; border-radius: 5px; margin-right: 10px;">
+                                                                    <div>
+                                                                        <strong style="font-size: 14px;">{{ $histori->barang_request }}</strong><br>
+                                                                        <span style="font-size: 12px; color: gray;">{{ \Carbon\Carbon::parse($histori->tgl_request)->format('d M Y') }}</span>
+                                                                    </div>
+                                                                </div>
+                                                            @endforeach
+                                                        </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <div class="my-2"><strong>Barang Donasi</strong></div>
+
+                                                <div class="mb-3">
+                                                    <label class="form-label"><strong>Pilih Barang</strong></label>
+                                                    <select class="form-select" name="id_barang" id="selectBarang{{ $modalId }}" required>
+                                                        <option value="" disabled>-- Pilih Barang --</option>
+                                                        @foreach ($barangDonasi as $barang)
+                                                            <option value="{{ $barang->id_barang }}"
+                                                                data-img="{{ asset('gambarBarang/' . $barang->images->first()->directory) }}"
+                                                                data-price="Rp{{ number_format($barang->harga_barang, 0, ',', '.') }}"
+                                                                {{ $donasi->id_barang == $barang->id_barang ? 'selected' : '' }}>
+                                                                {{ $barang->nama_barang }}
+                                                            </option>
+                                                        @endforeach
+                                                    </select>
+                                                </div>
+
+                                                <div id="previewBarang{{ $modalId }}" class="d-flex align-items-center gap-3 mt-2" style="display: none;">
+                                                    <img id="barangPreviewImg{{ $modalId }}" src="" style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px;">
+                                                    <div>
+                                                        <div id="barangPreviewName{{ $modalId }}" class="fw-bold"></div>
+                                                        <div id="barangPreviewPrice{{ $modalId }}" style="color: gray;"></div>
+                                                    </div>
+                                                </div>
+
+                                                <div class="row mt-4">
+                                                    <div class="col-md-6">
+                                                        <label class="form-label"><strong>Tanggal Diterima</strong></label>
+                                                        <input type="date" class="form-control" name="tanggal_donasi"
+                                                            value="{{ \Carbon\Carbon::parse($donasi->tanggal_donasi)->format('Y-m-d') }}" required>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <label class="form-label"><strong>Nama Penerima</strong></label>
+                                                        <input type="text" class="form-control" name="nama_penerima"
+                                                            value="{{ $donasi->nama_penerima }}" required>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <label class="form-label"><strong>Status Barang</strong></label>
+                                                        <input type="text" class="form-control" name="status_barang"
+                                                            value="{{ $donasi->barang->status_barang ?? '' }}" required>
+                                                    </div>
+                                                </div>
+
+                                                <div class="d-flex justify-content-end mt-4">
+                                                    <button type="button" class="btn btn-outline-success me-2" data-bs-dismiss="modal" style="font-weight: bold;">BATAL</button>
+                                                    <button type="submit" class="btn btn-success" style="width:200px; background-color:#016839; color:white;">
+                                                        <strong>Donasikan</strong>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
                                 </div>
                             </div>
                         @endforeach
@@ -378,6 +468,17 @@
                     this.classList.toggle('fa-eye');
                     this.classList.toggle('fa-eye-slash');
                 });
+            });
+        </script>
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const selected = select.options[select.selectedIndex];
+                if (selected && selected.dataset.img) {
+                    img.src = selected.dataset.img;
+                    name.textContent = selected.textContent;
+                    price.textContent = selected.dataset.price;
+                    preview.style.display = 'flex';
+                }
             });
         </script>
     </div>

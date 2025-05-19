@@ -39,9 +39,18 @@ class DonasiController extends Controller
             });
         }
 
+        $historiDonasi = Request_donasi::with('organisasi')
+            ->where('status_request', 'didonasikan')
+            ->orderByDesc('tgl_request')
+            ->get();
+
+        $barangDonasi = \App\Models\Barang::with('images')
+            ->where('status_barang', 'didonasikan')
+            ->get();
+
         $donasiList = $donasiQuery->get();
 
-        return view('donasi', compact('donasiList'));
+        return view('donasi', compact('donasiList', 'barangDonasi', 'historiDonasi'));
     }
 
 
@@ -113,18 +122,26 @@ class DonasiController extends Controller
         $donasi = Donasi::findOrFail($id);
 
         $validated = $request->validate([
-            'tanggal_donasi' => 'sometimes|required|date',
-            'nama_penerima' => 'sometimes|required|string|max:255',
-            'id_request' => 'nullable|exists:request_donasi,id_request',
-            'id_pegawai' => 'sometimes|required|exists:pegawai,id_pegawai',
-            'id_barang' => 'sometimes|required|exists:barang,id_barang',
-            'id_penitip' => 'sometimes|required|exists:penitip,id_penitip',
+            'tanggal_donasi' => 'required|date',
+            'nama_penerima' => 'required|string|max:255',
+            'id_request' => 'required|exists:request_donasi,id_request',
+            'id_pegawai' => 'required|exists:pegawai,id_pegawai',
+            'id_barang' => 'required|exists:barang,id_barang',
         ]);
 
+        // Update donasi
         $donasi->update($validated);
 
-        return response()->json($donasi);
+        // Update status barang
+        if ($request->has('status_barang')) {
+            $barang = Barang::findOrFail($request->id_barang);
+            $barang->status_barang = $request->status_barang;
+            $barang->save();
+        }
+
+        return redirect()->route('donasi')->with('success', 'Donasi berhasil diperbarui.');
     }
+
 
     // Remove the specified resource from storage
     public function destroy($id)

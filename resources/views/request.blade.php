@@ -256,6 +256,9 @@
                     <li class="nav-item">
                         <a class="nav-link" style="color: #016839; font-size: 20px;" href="{{ route('donasi') }}"><strong>Donasi</strong></a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link" style="color: #016839; font-size: 20px;" href="{{ route('Penilaian1') }}"><strong>Penilaian 1</strong></a>
+                    </li>
                 </ul>
                 <hr style="border: 2px solid #; width: 100%; margin-top: 10px;">
                 <div class="w-100 px-3 ">
@@ -499,6 +502,38 @@
                 document.getElementById('id_penitip_input' + requestId).value = idPenitip;
             }
         </script>
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        @if (session('success'))
+            <script>
+                document.addEventListener('DOMContentLoaded', function () {
+                    Swal.fire({
+                        toast: true,
+                        position: 'top-end',
+                        icon: 'success',
+                        title: "{{ session('success') }}",
+                        showConfirmButton: false,
+                        timer: 3000,
+                        timerProgressBar: true
+                    });
+                });
+            </script>
+            @endif
+
+            @if (session('error'))
+            <script>
+                document.addEventListener('DOMContentLoaded', function () {
+                    Swal.fire({
+                        toast: true,
+                        position: 'top-end',
+                        icon: 'error',
+                        title: "{{ session('error') }}",
+                        showConfirmButton: false,
+                        timer: 3000,
+                        timerProgressBar: true
+                    });
+                });
+            </script>
+            @endif
     </div>
 </body>
 </html>
