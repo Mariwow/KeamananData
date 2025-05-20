@@ -284,9 +284,9 @@
                                     <form action="{{ route('donasi.destroy', $donasi->id_donasi) }}" method="POST">
                                         @csrf
                                         @method('DELETE')
-                                        <button class="btn btn-danger btn-sm px-3" onclick="return confirm('Hapus donasi ini?')">Hapus</button>
+                                        <button class="btn btn-danger btn-sm px-3" style="color: white;" onclick="return confirm('Hapus donasi ini?')"><strong>Hapus</strong></button>
                                     </form>
-                                    <button class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#editRequestModal{{ $donasi->request->id_request }}">
+                                    <button class="btn btn-success btn-sm mx-2" style="color: white;" data-bs-toggle="modal" data-bs-target="#editRequestModal{{ $donasi->request->id_request }}">
                                         <strong>Ubah</strong>
                                     </button>
                                 </div>
@@ -337,31 +337,6 @@
                                                     </div>
                                                 </div>
 
-                                                <div class="my-2"><strong>Barang Donasi</strong></div>
-
-                                                <div class="mb-3">
-                                                    <label class="form-label"><strong>Pilih Barang</strong></label>
-                                                    <select class="form-select" name="id_barang" id="selectBarang{{ $modalId }}" required>
-                                                        <option value="" disabled>-- Pilih Barang --</option>
-                                                        @foreach ($barangDonasi as $barang)
-                                                            <option value="{{ $barang->id_barang }}"
-                                                                data-img="{{ asset('gambarBarang/' . $barang->images->first()->directory) }}"
-                                                                data-price="Rp{{ number_format($barang->harga_barang, 0, ',', '.') }}"
-                                                                {{ $donasi->id_barang == $barang->id_barang ? 'selected' : '' }}>
-                                                                {{ $barang->nama_barang }}
-                                                            </option>
-                                                        @endforeach
-                                                    </select>
-                                                </div>
-
-                                                <div id="previewBarang{{ $modalId }}" class="d-flex align-items-center gap-3 mt-2" style="display: none;">
-                                                    <img id="barangPreviewImg{{ $modalId }}" src="" style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px;">
-                                                    <div>
-                                                        <div id="barangPreviewName{{ $modalId }}" class="fw-bold"></div>
-                                                        <div id="barangPreviewPrice{{ $modalId }}" style="color: gray;"></div>
-                                                    </div>
-                                                </div>
-
                                                 <div class="row mt-4">
                                                     <div class="col-md-6">
                                                         <label class="form-label"><strong>Tanggal Diterima</strong></label>
@@ -375,8 +350,10 @@
                                                     </div>
                                                     <div class="col-md-6">
                                                         <label class="form-label"><strong>Status Barang</strong></label>
-                                                        <input type="text" class="form-control" name="status_barang"
-                                                            value="{{ $donasi->barang->status_barang ?? '' }}" required>
+                                                        <select name="status_barang" class="form-control" required>
+                                                            <option value="terdonasikan" {{ ($donasi->barang->status_barang ?? '') == 'terdonasikan' ? 'selected' : '' }}>Terdonasikan</option>
+                                                            <option value="didonasikan" {{ ($donasi->barang->status_barang ?? '') == 'didonasikan' ? 'selected' : '' }}>Didonasikan</option>
+                                                        </select>
                                                     </div>
                                                 </div>
 
