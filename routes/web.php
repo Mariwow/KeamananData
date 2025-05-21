@@ -3,6 +3,7 @@
 use App\Http\Controllers\AlamatController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DiskusiController;
+use App\Http\Controllers\PembeliController;
 use App\Http\Controllers\PenitipController;
 use App\Http\Controllers\PegawaiController;
 use App\Http\Controllers\BarangController;
@@ -152,4 +153,18 @@ Route::post('/logout', function () {
     return redirect()->route('umum');
 })->name('logout');
 Route::post('/diskusi', [DiskusiController::class, 'store'])->name('diskusi.store');
+
+Route::get('/profile', [PembeliController::class, 'showProfil'])->name('profile');
+
+Route::post('/perpanjang-penitipan/{id_barang}', [PenitipController::class, 'perpanjangMasaPenitipan'])
+    ->name('penitipan.perpanjang');
+
+Route::get('/penitip/barang', [PenitipController::class, 'daftarBarang'])->name('penitip.daftarBarang');
+
+Route::post('/ambilBarang/{id_barang}', [PenitipController::class, 'ambilBarang'])
+    ->name('penitipan.ambilBarang');
+
+
+
+
 

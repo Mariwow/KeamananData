@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Penitip;
 use App\Models\Barang;
+use App\Models\Transaksi_penitipan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Carbon\Carbon;
 
 class PenitipController extends Controller
 {
@@ -75,7 +77,7 @@ class PenitipController extends Controller
     public function register(Request $request)
     {
         $lastNumber = DB::table('penitip')
-
+ 
             ->select(DB::raw('MAX(CAST(SUBSTRING(id_penitip, 2) AS UNSIGNED)) as max_id'))
             ->value('max_id') ?? 0;
 
@@ -167,15 +169,56 @@ class PenitipController extends Controller
         return view('profilePenitip', compact('penitip'));
     }
 
-    public function daftarBarang()
+    public function daftarBarang(Request $request)
     {
         $id_penitip = session('id_penitip');
         if (!$id_penitip) return redirect('/login');
 
+        $searchTerm = $request->input('search');
+
+        $barangQuery = Barang::where('id_penitip', $id_penitip)
+            ->with(['detailPenitipan.transaksiPenitipan']);
+
+        if ($searchTerm) {
+            $barangQuery->where(function ($query) use ($searchTerm) {
+                $query->where('nama_barang', 'like', '%' . $searchTerm . '%')
+                    ->orWhere('status_barang', 'like', '%' . $searchTerm . '%')
+                    ->orWhere('harga_barang', 'like', '%' . $searchTerm . '%')
+                    ->orWhere('tanggal_masuk', 'like', '%' . $searchTerm . '%')
+                    ->orWhere('tanggal_akhir', 'like', '%' . $searchTerm . '%')
+                    ->orWhere('batas_ambil', 'like', '%' . $searchTerm . '%');
+            });
+        }
+
+        $barang = $barangQuery->get();
         $penitip = Penitip::findOrFail($id_penitip);
-        $barang = Barang::where('id_penitip', $id_penitip)->get();
 
         return view('daftarBarang', compact('penitip', 'barang'));
+    }
+
+    public function perpanjangMasaPenitipan($id_barang)
+    {
+        $barang = Barang::findOrFail($id_barang);
+
+        if ($barang->status_perpanjangan === 'YA') {
+            return redirect()->back()->with('error', 'Masa penitipan hanya bisa diperpanjang satu kali.');
+        }
+
+        $barang->tanggal_akhir = Carbon::parse($barang->tanggal_akhir)->addDays(30);
+        $barang->batas_ambil = Carbon::parse($barang->tanggal_akhir)->addDays(3);
+        $barang->status_perpanjangan = 'YA';
+        $barang->save();
+
+        return redirect()->back()->with('success', 'Masa penitipan berhasil diperpanjang 30 hari.');
+    }
+
+    public function ambilBarang($id_barang)
+    {
+        $barang = Barang::findOrFail($id_barang);
+        $barang->status_barang = 'DIAMBIL';
+        $barang->save();
+
+        return redirect()->back()->with('success', 'Barang berhasil diubah menjadi DIAMBIL');
     }
 
     // public function logout(Request $request)
