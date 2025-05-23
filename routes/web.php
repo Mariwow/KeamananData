@@ -3,7 +3,6 @@
 use App\Http\Controllers\AlamatController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DiskusiController;
-use App\Http\Controllers\PembeliController;
 use App\Http\Controllers\PenitipController;
 use App\Http\Controllers\PegawaiController;
 use App\Http\Controllers\BarangController;
@@ -15,6 +14,7 @@ use App\Http\Controllers\TransaksiPenjualanController;
 use App\Http\Controllers\DonasiController;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\ForgotPasswordController;
+use App\Http\Controllers\DetailPenitipanController;
 
 Route::get('/', [BarangController::class, 'index2'])->name('umum');
 Route::get('/filter-barang/{id_kategori}', [BarangController::class, 'filterByKategori']);
@@ -91,6 +91,9 @@ Route::get('/laporan', function () {
     return view('laporan');
 })->name('laporan');
 
+Route::get('/request', function () {
+    return view('request');
+})->name('request');
 
 Route::get('/donasi', [DonasiController::class, 'index'])->name('donasi');
 Route::get('/request', [RequestDonasiController::class, 'listAll'])->name('request');
@@ -151,6 +154,24 @@ Route::post('/logout', function () {
     session()->flush(); // clear semua session
     return redirect()->route('umum');
 })->name('logout');
+
+Route::get('/Penilaian1', [OrganisasiController::class, 'penilaian1A'])->name('Penilaian1');
+
+Route::put('/donasi/{id}', [DonasiController::class, 'update'])->name('donasi.update');
+Route::get('/Penilaian1', [OrganisasiController::class, 'penilaian1A'])->name('Penilaian1');
+
+Route::put('/donasi/{id}', [DonasiController::class, 'update'])->name('donasi.update');
+
+Route::get('/penitipanBarang', function () {
+    return view('penitipanBarang');
+})->name('penitipanBarang');
+
+Route::get('/penitipanBarang', [BarangController::class, 'viewPenitipanBarang'])->name('penitipanBarang');
+
+Route::get('/tambahBarang', [BarangController::class, 'create'])->name('tambah.barang');
+
+Route::post('/barang/store', [BarangController::class, 'store'])->name('barang.store');
+
 Route::post('/diskusi', [DiskusiController::class, 'store'])->name('diskusi.store');
 
 Route::get('/profile', [PembeliController::class, 'showProfil'])->name('profile');
@@ -184,10 +205,3 @@ Route::get('/detailPengambilan', function () {
 
 Route::get('/detailPengiriman/{id_transaksi}', [TransaksiPenjualanController::class, 'detailPengiriman'])->name('detailPengiriman');
 Route::get('/detailPengambilan/{id_transaksi}', [TransaksiPenjualanController::class, 'detailPengambilan'])->name('detailPengambilan');
-
-
-
-
-
-
-
