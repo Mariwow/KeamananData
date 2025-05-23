@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Models\Image;
 use App\Models\Diskusi;
+use App\Models\DetailPenitipan;
 
 class Barang extends Model
 {
@@ -28,11 +29,12 @@ class Barang extends Model
         'status_barang',
         'tanggal_masuk',
         'tanggal_akhir',
-        'batas_ambil'
+        'batas_ambil',
     ];
 
     public $timestamps = false;
 
+    // Define relationships
     public function pegawai()
     {
         return $this->belongsTo(Pegawai::class, 'id_pegawai');
@@ -53,6 +55,7 @@ class Barang extends Model
         return $this->hasOne(Donasi::class, 'id_barang');
     }
 
+    // Add the image relationship
     public function images()
     {
         return $this->hasMany(Image::class, 'barang_id', 'id_barang');
@@ -61,10 +64,22 @@ class Barang extends Model
     {
         return $this->hasMany(Diskusi::class, 'id_barang', 'id_barang');
     }
+
     public function detailPenitipan()
     {
-        return $this->hasOne(Detail_penitipan::class, 'id_barang');
+        return $this->hasOne(DetailPenitipan::class, 'id_barang', 'id_barang');
+    }
+
+    public function transaksiPenitipan()
+    {
+        return $this->hasOneThrough(
+            \App\Models\Transaksi_penitipan::class,
+            \App\Models\DetailPenitipan::class,
+            'id_barang',                 // Foreign key on detail_penitipan
+            'id_transaksi_penitipan',   // Foreign key on transaksi_penitipan
+            'id_barang',                // Local key on barang
+            'id_transaksi_penitipan'    // Local key on detail_penitipan
+        );
     }
 
 }
-   
