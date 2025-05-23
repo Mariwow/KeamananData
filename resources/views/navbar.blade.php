@@ -272,7 +272,7 @@
         </div>
       </div>
       @elseif (session('id_jabatan') == 4)
-      <div style="align-items: center; justify-content: center; display: flex; max-width: 300px; margin-left: 10px;">
+        <div style="align-items: center; justify-content: center; display: flex; max-width: 300px; margin-left: 10px;">
         <i class="bi bi-cart-fill me-4" style="font-size: 1.75rem; color: #003c1f;"></i>
         <div class="navbar-profil"id="refoContainer" style="position: relative;">
           <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" />
@@ -295,8 +295,8 @@
           </div>
         </div>
       </div>
-    @endif
-  </nav>
+      @endif
+    </nav>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </body>
     <script>
