@@ -96,7 +96,8 @@ Route::get('/request', function () {
 })->name('request');
 
 Route::get('/donasi', [DonasiController::class, 'index'])->name('donasi');
-
+Route::get('/request', [RequestDonasiController::class, 'listAll'])->name('request');
+Route::get('/requestdonasi1bulan', [RequestDonasiController::class, 'listAllv2'])->name('requestdonasi1bulan'); // ✅
 Route::get('/home', [BarangController::class, 'index'])->name('home');
 Route::get('/home/search', [BarangController::class, 'home'])->name('home.search');
 Route::get('/kelolaPegawai', [PegawaiController::class, 'index'])->name('kelolaPegawai');
@@ -154,8 +155,6 @@ Route::post('/logout', function () {
     return redirect()->route('umum');
 })->name('logout');
 
-Route::post('/diskusi', [DiskusiController::class, 'store'])->name('diskusi.store');
-
 Route::get('/Penilaian1', [OrganisasiController::class, 'penilaian1A'])->name('Penilaian1');
 
 Route::put('/donasi/{id}', [DonasiController::class, 'update'])->name('donasi.update');
@@ -172,3 +171,37 @@ Route::get('/penitipanBarang', [BarangController::class, 'viewPenitipanBarang'])
 Route::get('/tambahBarang', [BarangController::class, 'create'])->name('tambah.barang');
 
 Route::post('/barang/store', [BarangController::class, 'store'])->name('barang.store');
+
+Route::post('/diskusi', [DiskusiController::class, 'store'])->name('diskusi.store');
+
+Route::get('/profile', [PembeliController::class, 'showProfil'])->name('profile');
+
+Route::post('/perpanjang-penitipan/{id_barang}', [PenitipController::class, 'perpanjangMasaPenitipan'])
+    ->name('penitipan.perpanjang');
+
+Route::get('/penitip/barang', [PenitipController::class, 'daftarBarang'])->name('penitip.daftarBarang');
+
+Route::post('/ambilBarang/{id_barang}', [PenitipController::class, 'ambilBarang'])
+    ->name('penitipan.ambilBarang');
+
+Route::get('/pengirimanBarang', function () {
+    return view('pengirimanBarang'); 
+});
+
+Route::get('/pengambilanBarang', function () {
+    return view('pengambilanBarang'); 
+});
+
+Route::get('/pengirimanBarang', [TransaksiPenjualanController::class, 'showPengirimanBarang'])->name('transaksi.pengirimanBarang');
+Route::get('/pengambilanBarang', [TransaksiPenjualanController::class, 'showPengambilanBarang'])->name('transaksi.pengambilanBarang');
+
+Route::get('/detailPengiriman', function () {
+    return view('detailPengiriman'); // pastikan ada resources/views/login.blade.php
+});
+
+Route::get('/detailPengambilan', function () {
+    return view('detailPengambilan');
+});
+
+Route::get('/detailPengiriman/{id_transaksi}', [TransaksiPenjualanController::class, 'detailPengiriman'])->name('detailPengiriman');
+Route::get('/detailPengambilan/{id_transaksi}', [TransaksiPenjualanController::class, 'detailPengambilan'])->name('detailPengambilan');
