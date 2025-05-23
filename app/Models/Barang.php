@@ -50,6 +50,11 @@ class Barang extends Model
         return $this->belongsTo(Kategori::class, 'id_kategori');
     }
 
+    public function donasi()
+    {
+        return $this->hasOne(Donasi::class, 'id_barang');
+    }
+
     // Add the image relationship
     public function images()
     {
