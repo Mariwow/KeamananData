@@ -128,4 +128,33 @@ class TransaksiPenjualanController extends Controller
 
         return response()->json(['message' => 'Transaksi penjualan deleted successfully']);
     }
+    public function indexCheckout()
+    {
+        $cart = session('cart', []);
+        $selectedItems = session('checkout_items', []);
+
+        // Ambil hanya item yang dipilih
+        $checkoutItems = [];
+        foreach ($selectedItems as $id) {
+            if (isset($cart[$id])) {
+                $checkoutItems[$id] = $cart[$id];
+            }
+        }
+
+        return view('checkout', compact('checkoutItems'));
+    }
+
+
+    public function checkout(Request $request)
+    {
+        $selectedItems = $request->input('checkout_items');
+
+        if (!$selectedItems) {
+            return back()->with('error', 'Silakan pilih setidaknya satu barang sebelum checkout.');
+        }
+
+        session(['checkout_items' => $selectedItems]);
+
+        return redirect()->route('Transaksi_penjualan.indexCheckout')->with('success', 'Berhasil menambahkan checkout');
+    }
 }

@@ -205,3 +205,12 @@ Route::get('/detailPengambilan', function () {
 
 Route::get('/detailPengiriman/{id_transaksi}', [TransaksiPenjualanController::class, 'detailPengiriman'])->name('detailPengiriman');
 Route::get('/detailPengambilan/{id_transaksi}', [TransaksiPenjualanController::class, 'detailPengambilan'])->name('detailPengambilan');
+
+Route::get('/cart', [barangController::class, 'indexCart'])->name('barang.indexCart');
+Route::post('/cart/add', [barangController::class, 'addCart'])->name('barang.addCart');
+Route::delete('/cart/{id}', [barangController::class, 'remove'])->name('barang.remove');
+
+
+Route::post('/checkout', [TransaksiPenjualanController::class, 'checkout'])->name('Transaksi_penjualan.checkout');
+
+Route::get('/checkout', [TransaksiPenjualanController::class, 'indexCheckout'] )->name('Transaksi_penjualan.indexCheckout');
