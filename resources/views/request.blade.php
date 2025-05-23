@@ -251,10 +251,21 @@
                         <a class="nav-link" style="color: #016839; font-size: 20px;" href="{{ route('laporan') }}"><strong>Laporan</strong></a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link active" style="color: #016839; font-size: 20px;" aria-current="page" href="#"><strong>Request Donasi</strong></a>
+                        <a class="nav-link {{ request()->routeIs('request') ? 'active' : '' }}" 
+                        style="color: #016839; font-size: 20px;" href="{{ route('request') }}">
+                        <strong>Request Donasi</strong>
+                        </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" style="color: #016839; font-size: 20px;" href="{{ route('donasi') }}"><strong>Donasi</strong></a>
+                        <a class="nav-link" style="color: #016839; font-size: 20px;" href="{{ route('donasi') }}">
+                        <strong>Donasi</strong>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('requestdonasi1bulan') ? 'active' : '' }}" 
+                        style="color: #016839; font-size: 20px;" href="{{ route('requestdonasi1bulan') }}">
+                        <strong>Request Donasi 1 Bulan</strong>
+                        </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" style="color: #016839; font-size: 20px;" href="{{ route('Penilaian1') }}"><strong>Penilaian 1</strong></a>

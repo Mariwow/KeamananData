@@ -27,4 +27,9 @@ class Transaksi_penitipan extends Model
     {
         return $this->belongsTo(Pegawai::class, 'id_pegawai');
     }
+
+    public function detailPenitipan()
+    {
+        return $this->hasMany(Detail_penitipan::class, 'id_transaksi_penitipan');
+    }
 }
