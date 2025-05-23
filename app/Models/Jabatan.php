@@ -17,3 +17,4 @@ class Jabatan extends Model
         'role',
     ];
 }
+
