@@ -59,23 +59,6 @@ class PegawaiController extends Controller
         return redirect()->route('kelolaPegawai')->with('success', 'Pegawai berhasil ditambahkan.');
     }
 
-    // // Store a newly created resource in storage
-    // public function store(Request $request)
-    // {
-    //     $validated = $request->validate([
-    //         'id_pegawai' => 'required|unique:pegawai,id_pegawai',
-    //         'id_jabatan' => 'required|exists:jabatan,id_jabatan',
-    //         'nama_pegawai' => 'required|string|max:255',
-    //         'email_pegawai' => 'required|email|max:255',
-    //         'password_pegawai' => 'required|string|min:6',
-    //         'telp_pegawai' => 'required|string|max:20',
-    //     ]);
-
-    //     $pegawai = Pegawai::create($validated);
-
-    //     return response()->json($pegawai, 201);
-    // }
-
     // Display the specified resource
     public function show($id)
     {

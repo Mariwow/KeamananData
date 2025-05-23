@@ -6,6 +6,9 @@ use App\Models\Kategori;
 use App\Models\Barang;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use App\Models\DetailPenitipan;
+use Illuminate\Support\Str;
+use App\Models\Image;
 
 class BarangController extends Controller
 {
@@ -13,6 +16,9 @@ class BarangController extends Controller
     {
         $kategori = Kategori::all();
         $barang = Barang::with(['pegawai', 'penitip', 'kategori', 'images'])->get();
+        // $barang = Barang::with(['pegawai', 'penitip', 'kategori', 'images'])
+        // ->where('status_barang', 'Tersedia')
+        // ->get();
         return view('home', compact('barang', 'kategori'));
 
     }
@@ -20,8 +26,12 @@ class BarangController extends Controller
     public function filterByKategori($id_kategori)
     {
         $barang = Barang::with('images')
-                ->where('id_kategori', $id_kategori)
-                ->get();
+            ->where('id_kategori', $id_kategori)
+            ->get();
+        // $barang = Barang::with('images')
+        //     ->where('id_kategori', $id_kategori)
+        //     ->where('status_barang', 'Tersedia')
+        //     ->get();
 
         return response()->json($barang);
     }
@@ -36,6 +46,8 @@ class BarangController extends Controller
         $query = $request->input('q'); // keyword dari input search
 
         $barang = Barang::with('images');
+        // $barang = Barang::with('images')
+        // ->where('status_barang', 'Tersedia');
 
         if ($query) {
             $barang->where('nama_barang', 'like', '%' . $query . '%');
@@ -71,10 +83,9 @@ class BarangController extends Controller
         return view('umum', compact('kategori', 'barang'));
     }
 
-    // Store a newly created resource in storage
     public function store(Request $request)
     {
-        $validated = $request->validate([
+        $request->validate([
             'id_barang' => 'required|string|unique:barang,id_barang',
             'id_pegawai' => 'required|exists:pegawai,id_pegawai',
             'id_penitip' => 'required|exists:penitip,id_penitip',
@@ -84,27 +95,58 @@ class BarangController extends Controller
             'deskripsi_barang' => 'nullable|string',
             'harga_barang' => 'required|numeric',
             'garansi' => 'nullable|date',
-            'foto_barang.*' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'tanggal_masuk' => 'required|date',
+            'tanggal_akhir' => 'required|date',
+            'status_barang' => 'required|string',
+            'foto_barang.*' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048'
         ]);
 
         if (!$request->hasFile('foto_barang') || count($request->file('foto_barang')) < 2) {
-            return response()->json(['error' => 'Minimal 2 foto harus diunggah'], 422);
+            return back()->with('error', 'Minimal 2 foto harus diunggah');
         }
 
-        $barang = Barang::create($validated);
+        // Simpan barang ke database
+        $barang = Barang::create([
+            'id_barang' => $request->id_barang,
+            'id_pegawai' => $request->id_pegawai,
+            'id_penitip' => $request->id_penitip,
+            'id_kategori' => $request->id_kategori,
+            'nama_barang' => $request->nama_barang,
+            'berat_barang' => $request->berat_barang,
+            'deskripsi_barang' => $request->deskripsi_barang,
+            'harga_barang' => $request->harga_barang,
+            'tanggal_garansi' => $request->garansi,
+            'status_barang' => $request->status_barang,
+            'tanggal_masuk' => $request->tanggal_masuk,
+            'tanggal_akhir' => $request->tanggal_akhir,
+            'batas_ambil' => $request->tanggal_akhir,
+        ]);
 
+        // Simpan gambar ke folder dan database
         foreach ($request->file('foto_barang') as $foto) {
-            // Pakai nama asli tanpa timestamp (bisa menimpa file yang sudah ada)
-            $imageName = $foto->getClientOriginalName();
-            $foto->move(public_path('gambarBarang'), $imageName);
+            $filename = Str::random(10) . '_' . $foto->getClientOriginalName();
+            $foto->move(public_path('gambarBarang'), $filename);
 
-            BarangPhoto::create([
+            Image::create([
                 'barang_id' => $barang->id_barang,
-                'directory' => 'gambarBarang/' . $imageName,
+                'directory' => $filename
             ]);
         }
 
-        return response()->json($barang, 201);
+        // Simpan ke tabel detail_penitipan
+        DetailPenitipan::create([
+            'nota_penitipan' => now()->format('Y.m.') . $barang->id_barang, // format nota: tahun.bulan.id
+            'id_transaksi_penitipan' => null, // nanti bisa diisi saat proses penitipan lengkap
+            'id_barang' => $barang->id_barang
+        ]);
+
+        return redirect()->route('penitipanBarang')->with('success', 'Barang berhasil ditambahkan.');
+    }
+
+    public function create()
+    {
+        $kategori = Kategori::all();
+        return view('tambahBarang', compact('kategori'));
     }
 
     // Display the specified resource
@@ -173,5 +215,37 @@ class BarangController extends Controller
     {
         $barang = Barang::with(['diskusiProduk.pembeli', 'diskusiProduk.pegawai'])->findOrFail($id);
         return view('detailBarang', compact('barang'));
+    }
+
+    public function viewPenitipanBarang(Request $request)
+    {
+        $search = $request->input('search');
+
+        $barang = Barang::with(['penitip', 'kategori', 'pegawai', 'images', 'transaksiPenitipan.pegawai'])
+            ->when($search, function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('nama_barang', 'like', "%$search%")
+                    ->orWhere('berat_barang', 'like', "%$search%")
+                    ->orWhere('harga_barang', 'like', "%$search%")
+                    ->orWhere('status_barang', 'like', "%$search%")
+                    ->orWhere('tanggal_masuk', 'like', "%$search%")
+                    ->orWhere('tanggal_akhir', 'like', "%$search%")
+                    ->orWhereHas('penitip', function ($q2) use ($search) {
+                        $q2->where('nama_penitip', 'like', "%$search%");
+                    })
+                    ->orWhereHas('kategori', function ($q2) use ($search) {
+                        $q2->where('kategori', 'like', "%$search%");
+                    })
+                    ->orWhereHas('pegawai', function ($q2) use ($search) {
+                        $q2->where('nama_pegawai', 'like', "%$search%");
+                    })
+                    ->orWhereHas('transaksiPenitipan.pegawai', function ($q2) use ($search) {
+                        $q2->where('nama_pegawai', 'like', "%$search%");
+                    });
+                });
+            })
+            ->get();
+
+        return view('penitipanBarang', compact('barang'));
     }
 }

@@ -29,7 +29,7 @@ return [
         ],
         'api' => [
             'driver' => 'sanctum',
-            'provider' => 'users',
+            'provider' => 'pegawai_gudangs',
         ],
     ],
 
@@ -55,6 +55,11 @@ return [
         ],
 
         'organisasis' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\Organisasi::class,
+        ],
+
+        'pegawai_gudangs' => [
             'driver' => 'eloquent',
             'model' => App\Models\Organisasi::class,
         ],

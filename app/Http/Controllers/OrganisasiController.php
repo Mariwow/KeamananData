@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Organisasi;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
 
 class OrganisasiController extends Controller
 {
@@ -74,5 +76,18 @@ class OrganisasiController extends Controller
         $organisasi->delete();
 
         return redirect()->back()->with('success', 'Organisasi dihapus!');
+    }
+
+    public function penilaian1A()
+    {
+        $sebulanLalu = Carbon::now()->subMonth();
+
+        $organisasiList = Organisasi::whereNotIn('id_organisasi', function ($query) use ($sebulanLalu) {
+            $query->select('id_organisasi')
+                ->from('request_donasi')
+                ->where('tgl_request', '>=', $sebulanLalu);
+        })->get();
+
+        return view('Penilaian1', compact('organisasiList'));
     }
 }
