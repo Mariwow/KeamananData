@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Models\Image;
 use App\Models\Diskusi;
+use App\Models\DetailPenitipan;
 
 class Barang extends Model
 {
@@ -25,7 +26,10 @@ class Barang extends Model
         'deskripsi_barang',
         'harga_barang',
         'tanggal_garansi',
-        'status_barang'
+        'status_barang',
+        'tanggal_masuk',
+        'tanggal_akhir',
+        'batas_ambil',
     ];
 
     public $timestamps = false;
@@ -54,6 +58,23 @@ class Barang extends Model
     public function diskusiProduk()
     {
         return $this->hasMany(Diskusi::class, 'id_barang', 'id_barang');
+    }
+
+    public function detailPenitipan()
+    {
+        return $this->hasOne(DetailPenitipan::class, 'id_barang', 'id_barang');
+    }
+
+    public function transaksiPenitipan()
+    {
+        return $this->hasOneThrough(
+            \App\Models\Transaksi_penitipan::class,
+            \App\Models\DetailPenitipan::class,
+            'id_barang',                 // Foreign key on detail_penitipan
+            'id_transaksi_penitipan',   // Foreign key on transaksi_penitipan
+            'id_barang',                // Local key on barang
+            'id_transaksi_penitipan'    // Local key on detail_penitipan
+        );
     }
 
 }

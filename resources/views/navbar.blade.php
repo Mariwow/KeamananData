@@ -281,6 +281,7 @@
             <div id="refoModal">
               <div class="refo-modal-content">
                 <div class="refo-left">
+                  <p onclick="window.location.href='{{ route('penitipanBarang') }}';"><strong>Penitipan Barang</strong></p>
                   <form id="logoutForm" method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="button" class="log-out" onclick="confirmLogout()">

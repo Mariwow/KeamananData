@@ -14,6 +14,7 @@ use App\Http\Controllers\TransaksiPenjualanController;
 use App\Http\Controllers\DonasiController;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\ForgotPasswordController;
+use App\Http\Controllers\DetailPenitipanController;
 
 Route::get('/', [BarangController::class, 'index2'])->name('umum');
 Route::get('/filter-barang/{id_kategori}', [BarangController::class, 'filterByKategori']);
@@ -161,3 +162,13 @@ Route::put('/donasi/{id}', [DonasiController::class, 'update'])->name('donasi.up
 Route::get('/Penilaian1', [OrganisasiController::class, 'penilaian1A'])->name('Penilaian1');
 
 Route::put('/donasi/{id}', [DonasiController::class, 'update'])->name('donasi.update');
+
+Route::get('/penitipanBarang', function () {
+    return view('penitipanBarang');
+})->name('penitipanBarang');
+
+Route::get('/penitipanBarang', [BarangController::class, 'viewPenitipanBarang'])->name('penitipanBarang');
+
+Route::get('/tambahBarang', [BarangController::class, 'create'])->name('tambah.barang');
+
+Route::post('/barang/store', [BarangController::class, 'store'])->name('barang.store');

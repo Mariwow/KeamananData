@@ -16,9 +16,6 @@ class Transaksi_penitipan extends Model
         'id_transaksi_penitipan',
         'id_penitip',
         'id_pegawai',
-        'tanggal_masuk',
-        'tanggal_akhir',
-        'batas_ambil',
     ];
 
     public function penitip()
