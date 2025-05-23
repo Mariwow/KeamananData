@@ -83,6 +83,44 @@ class TransaksiPenjualanController extends Controller
         return response()->json($transaksi);
     }
 
+    public function showPengirimanBarang()
+    {
+        $transaksi = Transaksi_penjualan::with('detail_transaksi')
+            ->where('metode_pengiriman', 'antar kurir')
+            ->get();
+
+        return view('pengirimanBarang', compact('transaksi'));
+    }
+
+    public function showPengambilanBarang()
+    {
+        $transaksi = Transaksi_penjualan::with('detail_transaksi')
+            ->where('metode_pengiriman', 'ambil sendiri')
+            ->get();
+
+        return view('pengambilanBarang', compact('transaksi'));
+    }
+
+    public function detailPengiriman($id_transaksi)
+    {
+        $transaksiPengiriman = Transaksi_penjualan::with([
+            'detail_transaksi.barang.images',
+            'detail_transaksi.barang.penitip'
+        ])->findOrFail($id_transaksi);
+
+        return view('detailPengiriman', compact('transaksiPengiriman'));
+    }
+
+    public function detailPengambilan($id_transaksi)
+    {
+        $transaksiPengambilan = Transaksi_penjualan::with([
+            'detail_transaksi.barang.images',
+            'detail_transaksi.barang.penitip'
+        ])->findOrFail($id_transaksi);
+
+        return view('detailPengambilan', compact('transaksiPengambilan'));
+    }
+
     public function destroy($id)
     {
         $transaksi = TransaksiPenjualan::findOrFail($id);
