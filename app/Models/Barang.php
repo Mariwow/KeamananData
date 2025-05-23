@@ -83,4 +83,3 @@ class Barang extends Model
     }
 
 }
-   
