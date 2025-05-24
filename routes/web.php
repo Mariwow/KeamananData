@@ -205,3 +205,10 @@ Route::get('/detailPengambilan', function () {
 
 Route::get('/detailPengiriman/{id_transaksi}', [TransaksiPenjualanController::class, 'detailPengiriman'])->name('detailPengiriman');
 Route::get('/detailPengambilan/{id_transaksi}', [TransaksiPenjualanController::class, 'detailPengambilan'])->name('detailPengambilan');
+
+Route::get('/cetakNotaKurir/{id_transaksi}', [TransaksiPenjualanController::class, 'cetakNotaKurir'])->name('cetakNotaKurir');
+
+Route::get('/testpdf', function () {
+    $pdf = Pdf::loadHTML('<h1>Test PDF GD Extension</h1><p>Ini tes generate PDF</p>');
+    return $pdf->stream('test.pdf');
+});

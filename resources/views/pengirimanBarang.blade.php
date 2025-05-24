@@ -231,37 +231,97 @@
             <div class="container-daftarBarang">
                 <div class="container text-center" style="padding-bottom: 0px; width:100%;">
                     <div class="row">
-                        <div class="col">
+                        <div class="col border-end pe-4">
                             <strong>ID Transaksi</strong><br>
                             <span style="color: #016839; font-weight: bold;"> {{ $t->id_transaksi }}</span>
                         </div>
-                        <div class="col">
+                        <div class="col border-end pe-4">
+                            <strong>Nama Pembeli</strong><br>
+                            <span style="color: #016839; font-weight: bold;">
+                                {{ $t->pembeli->nama_pembeli ?? '-' }}
+                            </span>
+                        </div>
+                        <div class="col border-end pe-4">
+                            <strong>Item</strong><br>
+                            <span style="color: #016839; font-weight: bold;">
+                                @foreach($t->detail_transaksi->take(2) as $detail)
+                                    <li>{{ $detail->barang->nama_barang }}</li>
+                                @endforeach
+                            </span>
+                        </div>
+                        <div class="col border-end pe-4">
                             <strong>Tanggal Lunas</strong><br>
                             <span style="color: #016839; font-weight: bold;"> {{ optional(optional($t->tanggal_lunas))
                                 ? \Carbon\Carbon::parse($t->tanggal_lunas)->translatedFormat('d M Y')
                                 : '-' }}
                             </span>
                         </div>
-                        <div class="col">
-                            <strong>Alamat Pengiriman</strong><br>
-                            <span style="color: #016839; font-weight: bold;"> {{ $t->alamat_pengiriman }}</span>
-                        </div>
-                        <div class="col">
+                        <div class="col border-end pe-4">
                             <strong>Status Transaksi</strong><br>
                             <span style="font-weight: bold; color: {{ strtolower($t->status_transaksi) == 'gagal' ? 'red' : '#016839' }};">
                                 {{ $t->status_transaksi }}
                             </span>
                         </div>
-                        <div class="col">
+                        <div class="col border-end pe-4">
                             <div class="d-flex flex-column">
                                 <a href="{{ url('/detailPengiriman/' . $t->id_transaksi) }}" class="btn btn-success text-white mb-2">
                                     <strong>Lihat Detail</strong>
                                 </a>
                                 @if(strtolower($t->status_transaksi) != 'gagal')
-                                    <button type="button" class="btn btn-danger text-white">
+                                    <button type="button" class="btn btn-danger text-white" data-bs-toggle="modal" data-bs-target="#jadwalPengambilanModal">
                                         <strong>Buat Jadwal</strong>
                                     </button>
+                                    <div class="modal fade" id="jadwalPengambilanModal" tabindex="-1" aria-labelledby="jadwalPengambilanModalLabel" aria-hidden="true">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h1 class="modal-title fs-5" id="exampleModalLabel">Jadwal Pengambilan Barang <strong>ID Transaksi {{ $t->id_transaksi }}</strong></h1>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body text-start">
+                                                <p><strong>Pembeli :</strong>
+                                                    <span style="color: #016839;"><strong>{{ $t->pembeli->nama_pembeli ?? '-' }}</strong></span>
+                                                </p>
+                                                <p><strong>Nama Barang :</strong>
+                                                    <span style="color: #016839;"><strong>{{ $t->detail_transaksi->take(2)->pluck('barang.nama_barang')->implode(', ') }}</strong></span>
+                                                </p>
+                                                <p><strong>Total Harga Barang :</strong>
+                                                    <span style="color: #016839;"><strong>Rp {{ number_format($t->total_harga_barang, 0, ',', '.') }}</strong></span>
+                                                </p>
+                                                <p><strong>Ongkir :</strong>
+                                                    <span style="color: #016839;"><strong>Rp {{ number_format($t->ongkir, 0, ',', '.') }}</strong></span>
+                                                </p>
+                                                <p ><strong>Total Harga :</strong> 
+                                                    <span style="color: #016839;"><strong>Rp {{ number_format($t->total_harga, 0, ',', '.') }}</strong></span>
+                                                </p>
+                                                @php
+                                                    $waktuTransaksi = \Carbon\Carbon::parse($t->tanggal_pesan);
+                                                    $batasWaktu = $waktuTransaksi->copy()->setTime(16, 0); // jam 4 sore
+                                                    $hariIni = $waktuTransaksi->toDateString();
+                                                    $besok = $waktuTransaksi->copy()->addDay()->toDateString();
+
+                                                    // Cek apakah lewat jam 4 sore
+                                                    $tanggalMinPengiriman = $waktuTransaksi->gt($batasWaktu) ? $besok : $hariIni;
+                                                @endphp
+
+                                                <p><strong>Jadwal Pengiriman :</strong></p>
+                                                <input type="date" name="tanggal_kirim" id="tanggal_kirim"
+                                                    class="form-control"
+                                                    min="{{ $tanggalMinPengiriman }}"
+                                                    value="{{ $tanggalMinPengiriman }}">
+                                                <small class="text-muted">*Pengiriman tidak bisa dilakukan di hari yang sama jika transaksi masuk setelah jam 16:00</small>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                <button type="button" class="btn btn-primary">Save changes</button>
+                                            </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 @endif
+                               <a href="{{ route('cetakNotaKurir', ['id_transaksi' => $t->id_transaksi]) }}" class="btn btn-success text-white mb-2">
+                                    <strong>Download Nota</strong>
+                                </a>
                             </div>
                         </div>
                     </div>
