@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Transaksi_penjualan;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
 
 
 class TransaksiPenjualanController extends Controller
@@ -137,6 +138,42 @@ class TransaksiPenjualanController extends Controller
         return back()->with('success', 'Jadwal berhasil disimpan');
     }
 
+    public function aturJadwalPengambilan(Request $request, $id_transaksi)
+    {
+        $request->validate([
+            'tanggal_kirim_ambil' => 'required|date',
+        ]);
+
+        $jadwal = Transaksi_penjualan::findOrFail($id_transaksi);
+        $jadwal->tanggal_kirim_ambil = $request->tanggal_kirim_ambil;
+
+        // Cek jika sudah lewat 2 hari dari tanggal_kirim_ambil dan status belum berubah
+        $tanggalAmbil = Carbon::parse($request->tanggal_kirim_ambil);
+        $sekarang = Carbon::now();
+
+        if ($sekarang->diffInDays($tanggalAmbil, false) < -2 && $jadwal->status_transaksi != 'diambil') {
+            $jadwal->status_transaksi = 'gagal';
+        }
+
+        $jadwal->save();
+
+        return back()->with('success', 'Jadwal berhasil disimpan');
+    }
+
+    public function updateStatus(Request $request, $id_transaksi)
+    {
+        $transaksi = Transaksi_penjualan::findOrFail($id_transaksi);
+        $transaksi->status_transaksi = $request->status_transaksi;
+
+        if ($request->status_transaksi == 'Selesai') {
+            $transaksi->tanggal_kirim_ambil = now();
+        }
+
+        $transaksi->save();
+
+        return redirect()->back();
+    }
+
     // public function cetakNotaKurir($id_transaksi)
     // {
     //     $notaKurir = Transaksi_penjualan::with([
@@ -157,6 +194,22 @@ class TransaksiPenjualanController extends Controller
         ])->findOrFail($id_transaksi);
 
         $pdf = PDF::loadView('pdfKurir', compact('notaKurir'))
+                ->setPaper('A4', 'portrait');
+
+        $filename = 'nota_transaksi_' . $id_transaksi . '.pdf';
+
+        return $pdf->download($filename); // agar langsung terunduh
+    }
+
+    public function cetakNotaPembeli($id_transaksi)
+    {
+        $notaPembeli = Transaksi_penjualan::with([
+            'pembeli.alamat',
+            'pegawai',
+            'detail_transaksi.barang'
+        ])->findOrFail($id_transaksi);
+
+        $pdf = PDF::loadView('pdfPembeli', compact('notaPembeli'))
                 ->setPaper('A4', 'portrait');
 
         $filename = 'nota_transaksi_' . $id_transaksi . '.pdf';

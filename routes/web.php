@@ -207,6 +207,7 @@ Route::get('/detailPengiriman/{id_transaksi}', [TransaksiPenjualanController::cl
 Route::get('/detailPengambilan/{id_transaksi}', [TransaksiPenjualanController::class, 'detailPengambilan'])->name('detailPengambilan');
 
 Route::get('/cetakNotaKurir/{id_transaksi}', [TransaksiPenjualanController::class, 'cetakNotaKurir'])->name('cetakNotaKurir');
+Route::get('/cetakNotaPembeli/{id_transaksi}', [TransaksiPenjualanController::class, 'cetakNotaPembeli'])->name('cetakNotaPembeli');
 
 Route::get('/testpdf', function () {
     $pdf = Pdf::loadHTML('<h1>Test PDF GD Extension</h1><p>Ini tes generate PDF</p>');
@@ -214,3 +215,5 @@ Route::get('/testpdf', function () {
 });
 
 Route::post('/aturJadwal/{id_transaksi}/atur-jadwal', [TransaksiPenjualanController::class, 'aturJadwal'])->name('atur.jadwal');
+Route::post('/update-status/{id_transaksi}', [TransaksiPenjualanController::class, 'updateStatus'])->name('update.status');
+Route::post('/aturJadwalPengambilan/{id_transaksi}/atur-jadwalPengambilan', [TransaksiPenjualanController::class, 'aturJadwalPengambilan'])->name('atur.jadwalPengambilan');

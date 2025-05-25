@@ -251,7 +251,8 @@
                         </div>
                         <div class="col border-end pe-4">
                             <strong>Tanggal Lunas</strong><br>
-                            <span style="color: #016839; font-weight: bold;"> {{ optional(optional($t->tanggal_lunas))
+                            <span style="color: #016839; font-weight: bold;"> 
+                                {{ optional(optional($t->tanggal_lunas))
                                 ? \Carbon\Carbon::parse($t->tanggal_lunas)->translatedFormat('d M Y')
                                 : '-' }}
                             </span>
@@ -331,11 +332,14 @@
                             </div>
                         </div>
                     </div>
-                    {{-- Pesan dan tombol download nota di luar kontainer jadwal --}}
                     @if(!empty($t->tanggal_kirim_ambil) && $t->tanggal_kirim_ambil != '0000-00-00')
-                        <p class="text-success fw-bold mb-2">
-                            Jadwal pengiriman telah diatur pada tanggal {{ \Carbon\Carbon::parse($t->tanggal_kirim_ambil)->format('d-m-Y') }}
-                        </p>
+                        <div style="display: flex; justify-content: flex-end; margin-top: 20px;">
+                            <p class="fw-bold m-0" style="color:rgb(249, 108, 33)">
+                                Jadwal pengiriman telah diatur pada tanggal {{ optional(optional($t->tanggal_kirim_ambil))
+                                ? \Carbon\Carbon::parse($t->tanggal_kirim_ambil)->translatedFormat('d M Y')
+                                : '-' }}
+                            </p>
+                        </div>
                     @endif
                 </div>
             </div>
