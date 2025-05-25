@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Transaksi_penjualan;
 use Illuminate\Http\Request;
+use Barryvdh\DomPDF\Facade\Pdf;
+
 
 class TransaksiPenjualanController extends Controller
 {
@@ -104,6 +106,7 @@ class TransaksiPenjualanController extends Controller
     public function detailPengiriman($id_transaksi)
     {
         $transaksiPengiriman = Transaksi_penjualan::with([
+            'pembeli',
             'detail_transaksi.barang.images',
             'detail_transaksi.barang.penitip'
         ])->findOrFail($id_transaksi);
@@ -119,6 +122,46 @@ class TransaksiPenjualanController extends Controller
         ])->findOrFail($id_transaksi);
 
         return view('detailPengambilan', compact('transaksiPengambilan'));
+    }
+
+    public function aturJadwal(Request $request, $id_transaksi)
+    {
+        $request->validate([
+            'tanggal_kirim_ambil' => 'required|date',
+        ]);
+
+        $jadwal = Transaksi_penjualan::findOrFail($id_transaksi);
+        $jadwal->tanggal_kirim_ambil = $request->tanggal_kirim_ambil;
+        $jadwal->save();
+
+        return back()->with('success', 'Jadwal berhasil disimpan');
+    }
+
+    // public function cetakNotaKurir($id_transaksi)
+    // {
+    //     $notaKurir = Transaksi_penjualan::with([
+    //         'pembeli.alamat',
+    //         'pegawai',
+    //         'detail_transaksi.barang'
+    //     ])->findOrFail($id_transaksi);
+
+    //     return view('pdfKurir', compact('notaKurir'));
+    // }
+
+    public function cetakNotaKurir($id_transaksi)
+    {
+        $notaKurir = Transaksi_penjualan::with([
+            'pembeli.alamat',
+            'pegawai',
+            'detail_transaksi.barang'
+        ])->findOrFail($id_transaksi);
+
+        $pdf = PDF::loadView('pdfKurir', compact('notaKurir'))
+                ->setPaper('A4', 'portrait');
+
+        $filename = 'nota_transaksi_' . $id_transaksi . '.pdf';
+
+        return $pdf->download($filename); // agar langsung terunduh
     }
 
     public function destroy($id)
