@@ -212,3 +212,5 @@ Route::get('/testpdf', function () {
     $pdf = Pdf::loadHTML('<h1>Test PDF GD Extension</h1><p>Ini tes generate PDF</p>');
     return $pdf->stream('test.pdf');
 });
+
+Route::post('/aturJadwal/{id_transaksi}/atur-jadwal', [TransaksiPenjualanController::class, 'aturJadwal'])->name('atur.jadwal');

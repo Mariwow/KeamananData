@@ -124,6 +124,19 @@ class TransaksiPenjualanController extends Controller
         return view('detailPengambilan', compact('transaksiPengambilan'));
     }
 
+    public function aturJadwal(Request $request, $id_transaksi)
+    {
+        $request->validate([
+            'tanggal_kirim_ambil' => 'required|date',
+        ]);
+
+        $jadwal = Transaksi_penjualan::findOrFail($id_transaksi);
+        $jadwal->tanggal_kirim_ambil = $request->tanggal_kirim_ambil;
+        $jadwal->save();
+
+        return back()->with('success', 'Jadwal berhasil disimpan');
+    }
+
     // public function cetakNotaKurir($id_transaksi)
     // {
     //     $notaKurir = Transaksi_penjualan::with([
