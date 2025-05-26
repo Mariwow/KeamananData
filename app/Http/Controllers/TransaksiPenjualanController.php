@@ -90,6 +90,7 @@ class TransaksiPenjualanController extends Controller
     {
         $transaksi = Transaksi_penjualan::with('detail_transaksi')
             ->where('metode_pengiriman', 'antar kurir')
+            ->orderBy('id_transaksi', 'desc')
             ->get();
 
         return view('pengirimanBarang', compact('transaksi'));
@@ -99,6 +100,7 @@ class TransaksiPenjualanController extends Controller
     {
         $transaksi = Transaksi_penjualan::with('detail_transaksi')
             ->where('metode_pengiriman', 'ambil sendiri')
+            ->orderBy('id_transaksi', 'desc')
             ->get();
 
         return view('pengambilanBarang', compact('transaksi'));

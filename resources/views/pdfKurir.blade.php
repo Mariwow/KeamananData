@@ -12,12 +12,11 @@
     }
 
     .receipt {
-      width: 400px;
+      width: 100%;
+      max-width: 700px;
       margin: auto;
       padding: 30px;
       border: 1px solid #ccc;
-      position: relative;
-      z-index: 1;
     }
 
     .receipt::after {
@@ -59,14 +58,25 @@
       margin: 2px 0;
     }
 
-    .items {
+    .items-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
       margin-top: 15px;
     }
 
-    .items div {
-      display: flex;
-      justify-content: space-between;
-      margin: 2px 0;
+    .items-table td {
+      padding: 4px 6px;
+    }
+
+    .items-table td.name {
+      text-align: left;
+      width: 70%;
+    }
+
+    .items-table td.value {
+      text-align: right;
+      width: 30%;
     }
 
     .footer {
@@ -88,38 +98,43 @@
     <div class="logo">
     </div>
     <div class="header">Jl. Green Eco Park No. 456 Yogyakarta</div>
-
     <div class="section">
       <div>No Nota : {{ $notaKurir->detail_transaksi->first()->nota_transaksi ?? '-' }}</div>
       <div>Tanggal pesan : {{ date('d/m/Y H:i', strtotime($notaKurir->tanggal_pesan)) }}</div>
       <div>Lunas pada : {{ date('d/m/Y H:i', strtotime($notaKurir->tanggal_lunas)) }}</div>
       <div>Tanggal kirim : {{ date('d/m/Y', strtotime($notaKurir->tanggal_kirim_ambil)) }}</div>
     </div>
-
     <div class="section">
       <div><strong>Pembeli:</strong> {{ $notaKurir->pembeli->email_pembeli }} / {{$notaKurir->pembeli->nama_pembeli }}</div>
       <div>{{ optional($notaKurir->pembeli->alamat->first())->alamat_lengkap ?? '-' }}</div>
       <div><strong>Delivery:</strong> {{$notaKurir->metode_pengiriman }} ({{ $notaKurir->pegawai->nama_pegawai }})</div>
     </div>
-
-    <div class="items">
-      @php
-        $totalBarang = 0;
-      @endphp
+    <table class="items-table">
+      @php $totalBarang = 0; @endphp
       @foreach($notaKurir->detail_transaksi as $detail)
-        <div>
-          <span>{{ $detail->barang->nama_barang }}</span>
-          <span>{{ number_format($detail->barang->harga_barang, 0, ',', '.') }}</span>
-        </div>
+        <tr>
+          <td class="name">{{ $detail->barang->nama_barang }}</td>
+          <td class="value">{{ number_format($detail->barang->harga_barang, 0, ',', '.') }}</td>
+        </tr>
         @php $totalBarang += $detail->barang->harga_barang; @endphp
       @endforeach
-      <div>Total<strong><span>{{ number_format($totalBarang, 0, ',', '.') }}</span></strong></div>
-      <div>Ongkos Kirim<strong>{{ number_format($notaKurir->ongkos_kirim, 0, ',', '.') }}</strong></div>
-      <div>Total<strong>{{ number_format($notaKurir->total_harga, 0, ',', '.') }}</strong></div>
-      <div>Potongan {{ $notaKurir->potongan_poin / 100 }} poin <strong>-{{ number_format($notaKurir->potongan_poin, 0, ',', '.') }}</strong></div>
-      <div><strong><span>Total Bayar : {{ number_format($notaKurir->total_setelah_poin, 0, ',', '.') }}</span></strong></div>
-    </div>
-
+      <tr>
+        <td class="name"><strong>Total</strong></td>
+        <td class="value"><strong>{{ number_format($totalBarang, 0, ',', '.') }}</strong></td>
+      </tr>
+      <tr>
+        <td class="name">Ongkos Kirim</td>
+        <td class="value">{{ number_format($notaKurir->ongkos_kirim, 0, ',', '.') }}</td>
+      </tr>
+      <tr>
+        <td class="name">Potongan {{ $notaKurir->potongan_poin / 100 }} poin</td>
+        <td class="value">-{{ number_format($notaKurir->potongan_poin, 0, ',', '.') }}</td>
+      </tr>
+      <tr>
+        <td class="name"><strong>Total Bayar</strong></td>
+        <td class="value"><strong>{{ number_format($notaKurir->total_setelah_poin, 0, ',', '.') }}</strong></td>
+      </tr>
+    </table>
     <div class="section">
       <div>Poin dari pesanan ini : {{ $notaKurir->poin_pesanan }}</div>
       <div>Total poin customer : {{ $notaKurir->total_poin }}</div>

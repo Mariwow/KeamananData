@@ -289,11 +289,11 @@
                                 </a>
                                 @if(strtolower($t->status_transaksi) != 'gagal')
                                     @if(strtolower($t->status_transaksi) != 'gagal' && (empty($t->tanggal_kirim_ambil) || $t->tanggal_kirim_ambil == '0000-00-00'))
-                                        <button type="button" class="btn btn-danger text-white" data-bs-toggle="modal" data-bs-target="#jadwalPengambilanModal">
+                                        <button type="button" class="btn btn-danger text-white" data-bs-toggle="modal" data-bs-target="#jadwalPengambilanModal{{ $t->id_transaksi }}">
                                             <strong>Buat Jadwal</strong>
                                         </button>
                                     @endif
-                                    <div class="modal fade" id="jadwalPengambilanModal" tabindex="-1" aria-labelledby="jadwalPengambilanModalLabel" aria-hidden="true">
+                                    <div class="modal fade" id="jadwalPengambilanModal{{ $t->id_transaksi }}" tabindex="-1" aria-labelledby="jadwalPengambilanModalLabel" aria-hidden="true">
                                         <div class="modal-dialog">
                                             <form action="{{ route('atur.jadwalPengambilan', $t->id_transaksi) }}" method="POST">
                                                 @csrf
