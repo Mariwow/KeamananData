@@ -6,6 +6,8 @@ use App\Models\Transaksi_penjualan;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
+use App\Models\Komisi;
+use Illuminate\Support\Str;
 
 
 class TransaksiPenjualanController extends Controller
@@ -58,7 +60,7 @@ class TransaksiPenjualanController extends Controller
         return response()->json($transaksi);
     }
 
-    public function update(Request $request, $id)
+    public function hunter(Request $request, $id)
     {
         $transaksi = TransaksiPenjualan::findOrFail($id);
 
@@ -81,7 +83,7 @@ class TransaksiPenjualanController extends Controller
             'status_transaksi' => 'sometimes|required|string|max:255',
         ]);
 
-        $transaksi->update($validated);
+        $transaksi->hunter($validated);
 
         return response()->json($transaksi);
     }
@@ -169,9 +171,55 @@ class TransaksiPenjualanController extends Controller
 
         if ($request->status_transaksi == 'Selesai') {
             $transaksi->tanggal_kirim_ambil = now();
-        }
+            $transaksi->save();
 
-        $transaksi->save();
+            foreach ($transaksi->detail_transaksi as $detail) {
+                $barang = $detail->barang;
+                if (!$barang) continue;
+
+                $harga = $barang->harga_barang;
+                $id_penitip = $barang->id_penitip;
+                $id_pegawai = $barang->id_pegawai; // hunter disimpan di id_pegawai
+                $statusPerpanjangan = strtolower($barang->status_perpanjangan ?? 'tidak');
+
+                // Inisialisasi komisi
+                $komisi_penitip = 0;
+                $komisi_reusemart = 0;
+                $komisi_pegawai = 0;
+
+                if ($statusPerpanjangan === 'ya') {
+                    if ($id_pegawai) {
+                        // Hunter ada
+                        $komisi_penitip = round(0.70 * $harga, 2);
+                        $komisi_reusemart = round(0.25 * $harga, 2);
+                        $komisi_pegawai = round(0.05 * $harga, 2);
+                    } else {
+                        // Tanpa hunter
+                        $komisi_penitip = round(0.70 * $harga, 2);
+                        $komisi_reusemart = round(0.30 * $harga, 2);
+                    }
+                } else {
+                    // Barang tidak diperpanjang
+                    $komisi_penitip = round(0.80 * $harga, 2);
+                    $komisi_reusemart = round(0.20 * $harga, 2);
+                }
+
+                $komisiSudahAda = Komisi::where('id_barang', $barang->id_barang)->exists();
+
+                if (!$komisiSudahAda) {
+                    Komisi::create([
+                        'komisi_pegawai' => $komisi_pegawai,
+                        'komisi_penitip' => $komisi_penitip,
+                        'komisi_reusemart' => $komisi_reusemart,
+                        'id_barang' => $barang->id_barang,
+                        'id_pegawai' => $id_pegawai,
+                        'id_penitip' => $id_penitip,
+                    ]);
+                }
+            }
+        } else {
+            $transaksi->save();
+        }
 
         return redirect()->back();
     }

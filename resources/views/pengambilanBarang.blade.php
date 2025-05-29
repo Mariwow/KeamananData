@@ -288,7 +288,7 @@
                                     <strong>Lihat Detail</strong>
                                 </a>
                                 @if(strtolower($t->status_transaksi) != 'gagal')
-                                    @if(strtolower($t->status_transaksi) != 'gagal' && (empty($t->tanggal_kirim_ambil) || $t->tanggal_kirim_ambil == '0000-00-00'))
+                                    @if(strtolower($t->status_transaksi) != 'gagal' && (empty($t->tanggal_kirim_ambil) || $t->tanggal_kirim_ambil == '0000-00-00 00:00:00'))
                                         <button type="button" class="btn btn-danger text-white" data-bs-toggle="modal" data-bs-target="#jadwalPengambilanModal{{ $t->id_transaksi }}">
                                             <strong>Buat Jadwal</strong>
                                         </button>
@@ -347,7 +347,7 @@
                             </div>
                         </div>
                     </div>
-                    @if(!empty($t->tanggal_kirim_ambil) && $t->tanggal_kirim_ambil != '0000-00-00' && $t->status_transaksi != 'Selesai')
+                    @if(!empty($t->tanggal_kirim_ambil) && $t->tanggal_kirim_ambil != '0000-00-00 00:00:00' && $t->status_transaksi != 'Selesai')
                         <div class="mt-2 text-warning">
                             <strong>Menunggu pengambilan sebelum:</strong> {{ \Carbon\Carbon::parse($t->tanggal_kirim_ambil)->translatedFormat('d M Y') }}
                         </div>

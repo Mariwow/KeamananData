@@ -200,13 +200,13 @@ class PenitipController extends Controller
     {
         $barang = Barang::findOrFail($id_barang);
 
-        if ($barang->status_perpanjangan === 'YA') {
+        if ($barang->status_perpanjangan === 'ya') {
             return redirect()->back()->with('error', 'Masa penitipan hanya bisa diperpanjang satu kali.');
         }
 
         $barang->tanggal_akhir = Carbon::parse($barang->tanggal_akhir)->addDays(30);
         $barang->batas_ambil = Carbon::parse($barang->tanggal_akhir)->addDays(3);
-        $barang->status_perpanjangan = 'YA';
+        $barang->status_perpanjangan = 'ya';
         $barang->save();
 
         return redirect()->back()->with('success', 'Masa penitipan berhasil diperpanjang 30 hari.');
@@ -215,7 +215,7 @@ class PenitipController extends Controller
     public function ambilBarang($id_barang)
     {
         $barang = Barang::findOrFail($id_barang);
-        $barang->status_barang = 'DIAMBIL';
+        $barang->status_barang = 'diambil';
         $barang->save();
 
         return redirect()->back()->with('success', 'Barang berhasil diubah menjadi DIAMBIL');
