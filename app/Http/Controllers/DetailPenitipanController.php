@@ -17,13 +17,11 @@ class DetailPenitipanController extends Controller
     // Store a newly created resource in storage
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'nota_penitipan' => 'required|string|unique:detail_penitipan,nota_penitipan',
-            'id_transaksi_penitipan' => 'required|exists:transaksi_penitipan,id_transaksi_penitipan',
-            'id_barang' => 'required|exists:barang,id_barang',
+        DetailPenitipan::create([
+            'nota_penitipan' => $formattedNota,
+            'id_transaksi_penitipan' => $transaksi->id_transaksi_penitipan,
+            'id_barang' => $barang->id_barang
         ]);
-
-        $detail = DetailPenitipan::create($validated);
 
         return response()->json($detail, 201);
     }

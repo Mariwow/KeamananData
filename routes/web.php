@@ -181,6 +181,9 @@ Route::post('/perpanjang-penitipan/{id_barang}', [PenitipController::class, 'per
 
 Route::get('/penitip/barang', [PenitipController::class, 'daftarBarang'])->name('penitip.daftarBarang');
 
+Route::put('/barang/{id}', [BarangController::class, 'update'])->name('barang.update');
+Route::get('/barang/{id}/edit', [BarangController::class, 'edit'])->name('barang.edit');
+
 Route::post('/ambilBarang/{id_barang}', [PenitipController::class, 'ambilBarang'])
     ->name('penitipan.ambilBarang');
 
@@ -215,6 +218,7 @@ Route::get('/testpdf', function () {
 });
 
 Route::post('/aturJadwal/{id_transaksi}/atur-jadwal', [TransaksiPenjualanController::class, 'aturJadwal'])->name('atur.jadwal');
+
 Route::post('/update-status/{id_transaksi}', [TransaksiPenjualanController::class, 'updateStatus'])->name('update.status');
 Route::post('/aturJadwalPengambilan/{id_transaksi}/atur-jadwalPengambilan', [TransaksiPenjualanController::class, 'aturJadwalPengambilan'])->name('atur.jadwalPengambilan');
 Route::get('/cek-status-hangus', function () {
@@ -233,4 +237,6 @@ Route::get('/cek-status-hangus', function () {
 });
 
 Route::get('/pengambilanBarang-Hangus', [TransaksiPenjualanController::class, 'index2'])->name('pengambilan.hangus');
+
+Route::get('/nota-penitipan/{nota}', [BarangController::class, 'cetakNota'])->name('penitipan.nota');
 
