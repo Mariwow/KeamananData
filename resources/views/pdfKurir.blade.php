@@ -90,7 +90,7 @@
     <div class="header">Jl. Green Eco Park No. 456 Yogyakarta</div>
 
     <div class="section">
-      <div>No Nota : {{ $notaKurir->id_transaksi }}</div>
+      <div>No Nota : {{ $notaKurir->detail_transaksi->first()->nota_transaksi ?? '-' }}</div>
       <div>Tanggal pesan : {{ date('d/m/Y H:i', strtotime($notaKurir->tanggal_pesan)) }}</div>
       <div>Lunas pada : {{ date('d/m/Y H:i', strtotime($notaKurir->tanggal_lunas)) }}</div>
       <div>Tanggal kirim : {{ date('d/m/Y', strtotime($notaKurir->tanggal_kirim_ambil)) }}</div>

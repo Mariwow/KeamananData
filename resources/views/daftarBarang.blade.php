@@ -284,7 +284,7 @@
                     </span>
                 </div> -->
                 <div class="col">
-                    @if($item->status_perpanjangan !== 'YA')
+                    @if($item->status_perpanjangan !== 'ya')
                         <button type="button" class="btn btn-success text-white" data-bs-toggle="modal" data-bs-target="#perpanjangModal{{ $item->id_barang }}">
                             <strong>Perpanjang</strong>
                         </button>
@@ -316,7 +316,7 @@
                             </div>
                         </div>
                     @endif
-                    @if ($item->status_barang !== 'DIAMBIL')
+                    @if ($item->status_barang !== 'diambil')
                     <button type="button" class="btn btn-danger text-white" data-bs-toggle="modal" data-bs-target="#ambilModal{{ $item->id_barang }}">
                         <strong>Ambil</strong>
                     </button>
