@@ -207,7 +207,7 @@
             <div>
                 <ul class="nav nav-underline custom-tabs" style="margin-top: -30px; margin-left: -20px;">
                     <li class="nav-item" style="margin-right: 20px;">
-                        <a class="nav-link" id="tab-kelolaBarang" onclick="window.location.href='/kelolaBarang';"><strong>Kelola Barang</strong></a>
+                        <a class="nav-link" id="tab-kelolaBarang" onclick="window.location.href='/penitipanBarang';"><strong>Kelola Barang</strong></a>
                     </li>
                     <li class="nav-item" style="margin-right: 20px;">
                         <a class="nav-link" id="tab-pengambilan" onclick="window.location.href='/pengambilanBarang';"><strong>Pengambilan Barang</strong></a>

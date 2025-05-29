@@ -143,84 +143,127 @@
     <div class="backgroundHome" style="margin-top: 40px;">
         <div class="container mt-5">
             <div class="container-penitipan"style="flex-direction: column; align-items: stretch; margin-bottom: 30px;">
+                <a href="{{ route('penitipanBarang') }}" class="btn btn-success" style="width: 200px; height: 40px; color:white;">
+                    <strong><i class="fa-solid fa-arrow-left" style="font-size: 18px;"></i> Kembali</strong>
+                </a>
                 <form action="{{ route('barang.store') }}" method="POST" enctype="multipart/form-data">
                     @csrf
-                    <div class="container-penitipan" style="flex-direction: column; align-items: stretch; margin-bottom: 30px;">
-                        <h4 class="mb-3">Tambah Barang Baru</h4>
-                        <div class="row mb-3">
-                            <div class="col">
-                                <label for="id_barang" class="form-label">ID Barang</label>
-                                <input type="text" class="form-control" name="id_barang" required>
-                            </div>
-                            <div class="col">
-                                <label for="nama_barang" class="form-label">Nama Barang</label>
-                                <input type="text" class="form-control" name="nama_barang" required>
-                            </div>
-                        </div>
 
-                        <div class="row mb-3">
-                            <div class="col">
-                                <label for="id_kategori" class="form-label">Kategori</label>
-                                <select name="id_kategori" class="form-control" required>
-                                    @foreach ($kategori as $kat)
-                                        <option value="{{ $kat->id_kategori }}">{{ $kat->kategori }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="col">
-                                <label for="id_pegawai" class="form-label">ID Pegawai (Hunter)</label>
-                                <input type="text" class="form-control" name="id_pegawai" required>
-                            </div>
-                            <div class="col">
-                                <label for="id_penitip" class="form-label">ID Penitip</label>
-                                <input type="text" class="form-control" name="id_penitip" required>
-                            </div>
-                        </div>
+                    <!-- ✅ WRAPPER untuk semua barang -->
+                    <div id="barangContainer">
+                        <div class="barang-item container-penitipan" style="flex-direction: column; align-items: stretch; margin-bottom: 30px;">
+                            <h4 class="mb-3">Tambah Barang Baru</h4>
 
-                        <div class="mb-3">
-                            <label for="deskripsi_barang" class="form-label">Deskripsi Barang</label>
-                            <textarea name="deskripsi_barang" class="form-control" rows="2"></textarea>
-                        </div>
-
-                        <div class="row mb-3">
-                            <div class="col">
-                                <label for="berat_barang" class="form-label">Berat Barang (kg)</label>
-                                <input type="number" step="0.01" class="form-control" name="berat_barang" required>
+                            <div class="row mb-3">
+                                <div class="col">
+                                    <label for="nama_barang" class="form-label">Nama Barang</label>
+                                    <input type="text" class="form-control" name="nama_barang[]" required>
+                                </div>
                             </div>
-                            <div class="col">
-                                <label for="harga_barang" class="form-label">Harga Barang</label>
-                                <input type="number" class="form-control" name="harga_barang" required>
+
+                            <div class="row mb-3">
+                                <div class="col">
+                                    <label for="id_kategori" class="form-label">Kategori</label>
+                                    <select name="id_kategori[]" class="form-control" required>
+                                        @foreach ($kategori as $kat)
+                                            <option value="{{ $kat->id_kategori }}">{{ $kat->kategori }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="col">
+                                    <label for="id_pegawai" class="form-label">Pilih Pegawai (Hunter)</label>
+                                    <select name="id_pegawai[]" class="form-control" required>
+                                        <option value="" disabled selected>-- Pilih Hunter --</option>
+                                        @foreach ($hunter as $h)
+                                            <option value="{{ $h->id_pegawai }}">{{ $h->nama_pegawai }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+
+                                <div class="col">
+                                    <label for="id_qc" class="form-label">Pilih Pegawai QC</label>
+                                    <select name="id_qc" class="form-control" required>
+                                        <option value="" disabled selected>-- Pilih QC --</option>
+                                        @foreach ($qcList as $qc)
+                                            <option value="{{ $qc->id_pegawai }}">{{ $qc->nama_pegawai }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+
+                                <div class="col">
+                                    <label for="id_penitip" class="form-label">Pilih Penitip</label>
+                                    <select name="id_penitip[]" class="form-control" required>
+                                        <option value="" disabled selected>-- Pilih Penitip --</option>
+                                        @foreach ($penitip as $p)
+                                            <option value="{{ $p->id_penitip }}">{{ $p->nama_penitip }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="deskripsi_barang" class="form-label">Deskripsi Barang</label>
+                                <textarea name="deskripsi_barang[]" class="form-control" rows="2"></textarea>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col">
+                                    <label for="berat_barang" class="form-label">Berat Barang (kg)</label>
+                                    <input type="number" step="0.01" class="form-control" name="berat_barang[]" required>
+                                </div>
+                                <div class="col">
+                                    <label for="harga_barang" class="form-label">Harga Barang</label>
+                                    <input type="number" class="form-control" name="harga_barang[]" required>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <label class="form-label">Memiliki Garansi?</label>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="has_garansi[0]" value="yes">
+                                    <label class="form-check-label">Ya</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="has_garansi[0]" value="no" checked>
+                                    <label class="form-check-label">Tidak</label>
+                                </div>
+                            </div>
+
+                            <div class="row mb-3 garansiContainer" style="display: none;">
+                                <div class="col">
+                                    <label class="form-label">Tanggal Garansi</label>
+                                    <input type="date" class="form-control" name="garansi[]">
+                                </div>
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col">
+                                    <label for="tanggal_masuk" class="form-label">Tanggal Masuk Gudang</label>
+                                    <input type="date" class="form-control" name="tanggal_masuk[]" value="{{ now()->toDateString() }}" readonly>
+                                </div>
+                                <div class="col">
+                                    <label for="tanggal_akhir" class="form-label">Tanggal Akhir (30 hari setelah masuk)</label>
+                                    <input type="date" class="form-control" name="tanggal_akhir[]" value="{{ now()->addDays(30)->toDateString() }}" readonly>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="status_barang" class="form-label">Status Barang</label>
+                                <input type="text" class="form-control" name="status_barang[]" value="Tersedia" readonly>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="foto_barang[]" class="form-label">Foto Barang (min. 2)</label>
+                                <input type="file" class="form-control image-input" name="foto_barang_0[]" multiple required>
+                                <div class="preview-container d-flex gap-2 mt-2 flex-wrap"></div>
                             </div>
                         </div>
+                    </div>
 
-                        <div class="row mb-3">
-                            <div class="col">
-                                <label for="garansi" class="form-label">Tanggal Garansi</label>
-                                <input type="date" class="form-control" name="garansi">
-                            </div>
-                            <div class="col">
-                                <label for="tanggal_masuk" class="form-label">Tanggal Masuk Gudang</label>
-                                <input type="date" class="form-control" name="tanggal_masuk" value="{{ now()->toDateString() }}" readonly>
-                            </div>
-                            <div class="col">
-                                <label for="tanggal_akhir" class="form-label">Tanggal Akhir (30 hari setelah masuk)</label>
-                                <input type="date" class="form-control" name="tanggal_akhir" value="{{ now()->addDays(30)->toDateString() }}" readonly>
-                            </div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="status_barang" class="form-label">Status Barang</label>
-                            <input type="text" class="form-control" name="status_barang" value="Tersedia" readonly>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="foto_barang[]" class="form-label">Foto Barang (min. 2)</label>
-                            <input type="file" class="form-control" name="foto_barang[]" multiple required>
-                        </div>
-
-                        <div class="text-end">
-                            <button type="submit" class="btn btn-success">Simpan</button>
-                        </div>
+                    <!-- ✅ Tombol Tambah dan Simpan -->
+                    <div class="text-end d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-secondary" onclick="tambahBarang()">+ Tambah Barang</button>
+                        <button type="submit" class="btn btn-success">Simpan</button>
                     </div>
                 </form>
             </div>
@@ -301,6 +344,150 @@
       });
     });
   </script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // Delegasi event: toggle garansi di tiap barang-item
+    document.getElementById('barangContainer').addEventListener('change', function (e) {
+        if (e.target.name.startsWith('has_garansi')) {
+            const barangItem = e.target.closest('.barang-item');
+            const showGaransi = e.target.value === 'yes';
+            const garansiContainer = barangItem.querySelector('.garansiContainer');
+            if (garansiContainer) {
+                garansiContainer.style.display = showGaransi ? 'block' : 'none';
+            }
+        }
+    });
+
+    // Trigger toggle awal untuk item pertama
+    document.querySelectorAll('.barang-item').forEach((item) => {
+        const checkedRadio = item.querySelector('input[name^="has_garansi"]:checked');
+        if (checkedRadio) {
+            const event = new Event('change');
+            checkedRadio.dispatchEvent(event);
+        }
+    });
+});
+</script>
+
+<script>
+function tambahBarang() {
+    const container = document.getElementById('barangContainer');
+    const barangItems = container.querySelectorAll('.barang-item');
+    const lastBarang = barangItems[barangItems.length - 1];
+    const clone = lastBarang.cloneNode(true);
+    const index = barangItems.length;
+
+    // Bersihkan nilai input
+    clone.querySelectorAll('input, select, textarea').forEach((input) => {
+        if (input.type === 'radio') {
+            input.checked = false;
+        } else if (input.type === 'file') {
+            input.value = '';
+        } else if (!input.readOnly) {
+            input.value = '';
+        }
+    });
+
+    // Reset nama radio
+    clone.querySelectorAll('input[type=radio]').forEach((radio) => {
+        const base = radio.name.split('[')[0];
+        radio.name = `${base}[${index}]`;
+    });
+
+    // Reset nama file input
+    clone.querySelectorAll('input[type=file]').forEach((fileInput) => {
+        fileInput.name = `foto_barang_${index}[]`;
+    });
+
+    // Kosongkan preview
+    const previewContainer = clone.querySelector('.preview-container');
+    if (previewContainer) previewContainer.innerHTML = '';
+
+    // Tambahkan tombol hapus jika belum ada
+    let deleteBtn = clone.querySelector('.btn-hapus-barang');
+    if (!deleteBtn) {
+        deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.className = 'btn btn-danger btn-sm mt-3 btn-hapus-barang';
+        deleteBtn.innerText = 'Hapus Barang Ini';
+        clone.appendChild(deleteBtn);
+    }
+
+    container.appendChild(clone);
+}
+</script>
+
+<script>
+document.addEventListener('click', function (e) {
+    if (e.target.classList.contains('btn-hapus-barang')) {
+        const container = document.getElementById('barangContainer');
+        const barangItems = container.querySelectorAll('.barang-item');
+
+        if (barangItems.length > 1) {
+            e.target.closest('.barang-item').remove();
+        } else {
+            alert("Minimal harus ada 1 barang.");
+        }
+    }
+});
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Event delegasi untuk preview gambar
+        document.getElementById('barangContainer').addEventListener('change', function (e) {
+            if (e.target && e.target.classList.contains('image-input')) {
+                const input = e.target;
+                const previewContainer = input.closest('.mb-3').querySelector('.preview-container');
+                previewContainer.innerHTML = ''; // Hapus preview lama
+
+                const files = input.files;
+                if (files) {
+                    [...files].forEach(file => {
+                        if (!file.type.startsWith('image/')) return;
+
+                        const reader = new FileReader();
+                        reader.onload = function (e) {
+                            const img = document.createElement('img');
+                            img.src = e.target.result;
+                            img.style.width = '100px';
+                            img.style.height = '100px';
+                            img.style.objectFit = 'cover';
+                            img.style.border = '1px solid #ccc';
+                            img.style.borderRadius = '8px';
+                            img.style.marginRight = '8px';
+                            previewContainer.appendChild(img);
+                        };
+                        reader.readAsDataURL(file);
+                    });
+                }
+            }
+        });
+    });
+</script>
+
+<script>
+document.querySelector('form').addEventListener('submit', function (e) {
+    const barangItems = document.querySelectorAll('.barang-item');
+
+    for (let i = 0; i < barangItems.length; i++) {
+        const fileInput = barangItems[i].querySelector(`input[name="foto_barang_${i}[]"]`);
+        const fileCount = fileInput.files.length;
+
+        if (fileCount < 2) {
+            e.preventDefault();
+            alert(`Barang ke-${i + 1} harus memiliki minimal 2 foto.`);
+            return;
+        }
+
+        if (fileCount > 5) {
+            e.preventDefault();
+            alert(`Barang ke-${i + 1} maksimal hanya boleh memiliki 5 foto.`);
+            return;
+        }
+    }
+});
+</script>
 
 </div>
 </body>

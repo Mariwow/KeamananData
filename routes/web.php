@@ -181,6 +181,9 @@ Route::post('/perpanjang-penitipan/{id_barang}', [PenitipController::class, 'per
 
 Route::get('/penitip/barang', [PenitipController::class, 'daftarBarang'])->name('penitip.daftarBarang');
 
+Route::put('/barang/{id}', [BarangController::class, 'update'])->name('barang.update');
+Route::get('/barang/{id}/edit', [BarangController::class, 'edit'])->name('barang.edit');
+
 Route::post('/ambilBarang/{id_barang}', [PenitipController::class, 'ambilBarang'])
     ->name('penitipan.ambilBarang');
 
@@ -214,3 +217,5 @@ Route::get('/testpdf', function () {
 });
 
 Route::post('/aturJadwal/{id_transaksi}/atur-jadwal', [TransaksiPenjualanController::class, 'aturJadwal'])->name('atur.jadwal');
+
+Route::get('/nota-penitipan/{nota}', [BarangController::class, 'cetakNota'])->name('penitipan.nota');
