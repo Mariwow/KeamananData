@@ -115,7 +115,9 @@
             </div>
     @elseif (session('id_jabatan') == 8)
       <div style="align-items: center; justify-content: center; display: flex; max-width: 300px; margin-left: 10px;">
-        <i class="bi bi-cart-fill me-4" style="font-size: 1.75rem; color: #003c1f;"></i>
+        <a href="{{ route('barang.indexCart') }}" style="color: #003c1f; text-decoration: none;">
+          <i class="bi bi-cart-fill me-4" style="font-size: 1.75rem; color: #003c1f; cursor: pointer"></i>
+        </a>
         <div class="navbar-profil"id="refoContainer" style="position: relative;">
           <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" onclick="toggleRefoModal()"/>
           <span class="fw-bold d-none d-sm-inline" id="refoName" style="cursor: pointer;" onclick="toggleRefoModal()">{{ session('nama_pembeli', 'Refo') }}</span>

@@ -6,9 +6,6 @@
   <title>Keranjang</title>
   
   <style>
-    td{
-      margin-top: 100px;
-    }
     .container-keranjang {
       display: flex;
       justify-content: center;

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AlamatController;
+use App\Models\Transaksi_penjualan;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DiskusiController;
 use App\Http\Controllers\PenitipController;
@@ -214,3 +215,12 @@ Route::delete('/cart/{id}', [barangController::class, 'remove'])->name('barang.r
 Route::post('/checkout', [TransaksiPenjualanController::class, 'checkout'])->name('Transaksi_penjualan.checkout');
 
 Route::get('/checkout', [TransaksiPenjualanController::class, 'indexCheckout'] )->name('Transaksi_penjualan.indexCheckout');
+
+Route::post('chcekout/store', [TransaksiPenjualanController::class, 'store'])->name('Transaksi_penjualan.store');
+
+Route::post('/transaksi/{id}/upload-bukti', [TransaksiPenjualanController::class, 'uploadBukti'])->name('transaksi.uploadBukti');
+
+
+Route::get('/pembayaran', [TransaksiPenjualanController::class, 'indexBelumDibayar'])->name('transaksi.indexBelumDibayar');
+
+Route::put('/pembayaran/{id}', [TransaksiPenjualanController::class, 'indexSudahDibayar'])->name('transaksi.indexSudahDibayar');

@@ -282,9 +282,9 @@
                 @endif
                 <hr></hr>
                 <form method="POST" action="{{ route('barang.addCart') }}">
-                  @csrf                
-                  <button type="button" class="btn btn-outline-success" style="width: 400px; margin-left: 30px;"><strong>Beli Sekarang</strong></button>
-                  <input type="hidden" name="id_barang" value="{{ $barang->id_barang }}">
+                  @csrf
+                  <input type="hidden" name="id_barang" value="{{ $barang->id_barang }}">                
+                    <button type="input" class="btn btn-outline-success" style="width: 400px; margin-left: 30px;"><strong>Beli Sekarang</strong></button>
                     <button type="input" class="btn btn-outline-success" style="margin-left: 22px"><i class="bi bi-cart-plus"></i></button>
                 </form>
                 <div class="container-gratong" style="display: flex; align-items: center;">
