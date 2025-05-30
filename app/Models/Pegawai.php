@@ -10,7 +10,7 @@ use Laravel\Sanctum\HasApiTokens;
 
 class Pegawai extends Model
 {
-    use HasApiTokens;
+    use HasApiToken, Notifiable;
     protected $table = 'pegawai';
     protected $primaryKey = 'id_pegawai';
     public $incrementing = false;
