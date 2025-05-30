@@ -2,13 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Alamat;
 use App\Models\Transaksi_penjualan;
+use App\Models\Pembeli;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use App\Models\Komisi;
 use Illuminate\Support\Str;
-
+use Illuminate\Support\Facades\DB;
 
 class TransaksiPenjualanController extends Controller
 {
@@ -30,29 +32,95 @@ class TransaksiPenjualanController extends Controller
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'id_pembeli' => 'required|exists:pembeli,id_pembeli',
-            'id_pegawai' => 'required|exists:pegawai,id_pegawai',
-            'tanggal_pesan' => 'required|date',
-            'tanggal_lunas' => 'nullable|date',
-            'tanggal_kirim_ambil' => 'nullable|date',
-            'metode_pengiriman' => 'required|string|max:255',
-            'alamat_pengiriman' => 'required|string|max:255',
-            'total_harga_barang' => 'required|numeric',
-            'ongkos_kirim' => 'required|numeric',
-            'total_harga' => 'required|numeric',
-            'potongan_poin' => 'nullable|numeric',
-            'total_setelah_poin' => 'required|numeric',
-            'bukti_transfer' => 'nullable|string|max:255',
-            'poin_pesanan' => 'nullable|integer',
-            'total_poin' => 'nullable|integer',
-            'status_transaksi' => 'required|string|max:255',
-        ]);
+        $id_pembeli = session('id_pembeli');
 
-        $transaksi = TransaksiPenjualan::create($validated);
+        // Ambil pegawai terakhir dari transaksi penitipan (sesuai asumsi kamu)
+        $id_pegawai = DB::table('transaksi_penitipan')
+            ->orderByDesc('id_transaksi_penitipan')
+            ->value('id_pegawai');
 
-        return response()->json($transaksi, 201);
+        // Ambil ID terakhir dari transaksi penjualan dan tambahkan 1
+        $lastId = DB::table('transaksi_penjualan')->max('id_transaksi');
+        $nextId = $lastId + 1;
+
+        // Simpan transaksi baru
+        $transaksi = new Transaksi_penjualan();
+        $transaksi->id_transaksi = $nextId;
+        $transaksi->id_pembeli = $id_pembeli;
+        $transaksi->id_pegawai = $id_pegawai;
+        $transaksi->tanggal_pesan = Carbon::now()->setTimezone('Asia/Jakarta');
+        $transaksi->tanggal_lunas = null;
+        $transaksi->tanggal_kirim_ambil = null;
+        $transaksi->metode_pengiriman = $request->input('pengiriman');
+        $transaksi->metode_pengiriman = $request->input('pengiriman');
+
+        $id_alamat = $request->input('id_alamat');
+        $alamat_pengiriman = DB::table('alamat')
+            ->where('id_alamat', $id_alamat)
+            ->value('alamat');
+        $transaksi->alamat_pengiriman = $alamat_pengiriman;
+
+        $transaksi->total_harga_barang = $request->input('total_barang'); // sebelum diskon
+        $transaksi->ongkos_kirim = $request->input('ongkir'); // 100000 jika < 1.5jt dan pakai kurir
+        $transaksi->total_harga = $request->input('total_harga'); // barang + ongkir
+        $transaksi->potongan_poin = $request->input('poin');
+        $transaksi->total_setelah_poin = $request->input('total_setelah_poin');
+        $transaksi->bukti_transfer = null;
+        $transaksi->poin_pesanan = null;
+        $transaksi->total_poin = null;
+        $transaksi->status_transaksi = 'belum dibayar'; // atau addHours(1), terserah kamu
+
+        $transaksi->save();
+
+        // Ambil nota_transaksi terakhir (dari detail_transaksi)
+        $lastNota = DB::table('detail_transaksi')
+            ->orderByDesc('nota_transaksi')
+            ->value('nota_transaksi');
+
+        $lastNumber = 0;
+
+        // Kalau ada, ambil angka setelah 'yy.mm.'
+        if ($lastNota && preg_match('/\d{2}\.\d{2}\.(\d+)/', $lastNota, $matches)) {
+            $lastNumber = (int)$matches[1];
+        }
+
+        $nextNumber = str_pad($lastNumber + 1, 2, '0', STR_PAD_LEFT); // jadikan dua digit, contoh: 01, 02
+        $prefix = date('y.m.'); // contoh: 24.01.
+        $notaTransaksi = $prefix . $nextNumber;
+
+        $cart = session('cart', []);
+        $selectedItems = session('checkout_items', []);
+        $checkoutItems = [];
+
+        foreach ($selectedItems as $id_barang) {
+            if (isset($cart[$id_barang])) {
+                $checkoutItems[$id_barang] = $cart[$id_barang];
+            }
+        }
+
+        // Sekarang $checkoutItems sudah berisi
+        foreach ($checkoutItems as $id_barang => $item) {
+            DB::table('detail_transaksi')->insert([
+                'nota_transaksi' => $notaTransaksi,
+                'id_transaksi' => $transaksi->id_transaksi,
+                'id_barang' => $id_barang,
+            ]);
+            DB::table('barang')
+                ->where('id_barang', $id_barang)
+                ->update(['status_barang' => 'terjual']);
+            if ($transaksi->potongan_poin > 0) {
+                DB::table('pembeli')
+                    ->where('id_pembeli', $id_pembeli)
+                    ->decrement('poin_pembeli', $transaksi->potongan_poin);
+            }
+        }
+
+        session()->forget(['cart', 'checkout_items']);
+
+        return redirect()->route('pesanan')
+            ->with('success', 'Transaksi berhasil dibuat. Silakan lanjutkan pembayaran dalam 1 menit.');
     }
+
 
     public function show($id)
     {
@@ -273,5 +341,115 @@ class TransaksiPenjualanController extends Controller
         $transaksi->delete();
 
         return response()->json(['message' => 'Transaksi penjualan deleted successfully']);
+    }
+    public function indexCheckout()
+{
+       $id_pembeli = session('id_pembeli');
+    if (!$id_pembeli) {
+        return redirect('/login')->with('error', 'Silakan login terlebih dahulu.');
+    }
+
+    // Ambil poin & alamat pembeli
+    $pembeli = Pembeli::find($id_pembeli);
+    $alamatList = Alamat::where('id_pembeli', $id_pembeli)->get();
+
+    // Ambil data barang yang dipilih dari session cart
+    $cart = session('cart', []);
+    $selectedItems = session('checkout_items', []);
+    $checkoutItems = [];
+
+    foreach ($selectedItems as $id) {
+        if (isset($cart[$id])) {
+            $checkoutItems[$id] = $cart[$id];
+        }
+    }
+
+    return view('checkout', compact('checkoutItems', 'alamatList', 'pembeli'));
+    }
+
+
+    public function checkout(Request $request)
+    {
+        $selectedItems = $request->input('checkout_items');
+
+        if (!$selectedItems) {
+            return back()->with('error', 'Silakan pilih setidaknya satu barang sebelum checkout.');
+        }
+
+        session(['checkout_items' => $selectedItems]);
+
+        return redirect()->route('Transaksi_penjualan.indexCheckout')->with('success', 'Berhasil menambahkan checkout');
+    }
+
+    public function checkoutMenu()
+    {
+       $id_pembeli = session('id_pembeli');
+    if (!$id_pembeli) {
+        return redirect('/login')->with('error', 'Silakan login terlebih dahulu.');
+    }
+
+    // Ambil poin & alamat pembeli
+    $pembeli = Pembeli::find($id_pembeli);
+    $alamatList = Alamat::where('id_pembeli', $id_pembeli)->where('alamat', 'LIKE' , '%yogyakarta%')->get();
+    
+
+    // Ambil data barang yang dipilih dari session cart
+    $cart = session('cart', []);
+    $selectedItems = session('checkout_items', []);
+    $checkoutItems = [];
+
+    foreach ($selectedItems as $id) {
+        if (isset($cart[$id])) {
+            $checkoutItems[$id] = $cart[$id];
+        }
+    }
+
+    return view('checkout', compact('checkoutItems', 'alamatList', 'pembeli'));
+    }
+
+    public function uploadBukti(Request $request, $id_transaksi)
+    {
+        $request->validate([
+            'bukti_transfer' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048',
+        ]);
+
+        $transaksi = Transaksi_penjualan::findOrFail($id_transaksi);
+        if ($request->hasFile('bukti_transfer')) {
+            $file = $request->file('bukti_transfer');
+            $filename = time() . '_' . $file->getClientOriginalName();
+            $file->move(public_path('bukti_transfer'), $filename);
+            $transaksi->bukti_transfer = $filename;
+            $transaksi->status_transaksi = 'diproses';
+            $transaksi->save();
+        }
+        return redirect()->back()->with('success', 'Bukti transfer berhasil dikirim!');
+    }
+
+    public function indexBelumDibayar()
+    {
+        if (session('id_jabatan') !== 2) {
+            return redirect('/home');
+        }
+
+        $transaksis = Transaksi_penjualan::with(['pembeli', 'detail_transaksi.barang'])
+        ->where('status_transaksi', 'diproses')
+        ->orderByDesc('tanggal_pesan')
+        ->get();
+
+    return view('pembayaran', compact('transaksis'));
+    }
+    public function indexSudahDibayar(Request $request, $id)
+    {
+        $status = $request->input('request'); // Ambil nilai 'request' dari input hidden
+
+        if (!in_array($status, ['disiapkan', 'gagal'])) {
+            return back()->with('error', 'Status tidak valid.');
+        }
+
+        $transaksi = Transaksi_penjualan::findOrFail($id);
+        $transaksi->status_transaksi = $status;
+        $transaksi->save();
+
+        return redirect()->back()->with('success', 'Status berhasil diperbarui!');
     }
 }

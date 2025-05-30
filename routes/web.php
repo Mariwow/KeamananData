@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AlamatController;
+use App\Models\Transaksi_penjualan;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DiskusiController;
 use App\Http\Controllers\PenitipController;
@@ -240,3 +241,20 @@ Route::get('/pengambilanBarang-Hangus', [TransaksiPenjualanController::class, 'i
 
 Route::get('/nota-penitipan/{nota}', [BarangController::class, 'cetakNota'])->name('penitipan.nota');
 
+Route::get('/cart', [barangController::class, 'indexCart'])->name('barang.indexCart');
+Route::post('/cart/add', [barangController::class, 'addCart'])->name('barang.addCart');
+Route::delete('/cart/{id}', [barangController::class, 'remove'])->name('barang.remove');
+
+
+Route::post('/checkout', [TransaksiPenjualanController::class, 'checkout'])->name('Transaksi_penjualan.checkout');
+
+Route::get('/checkout', [TransaksiPenjualanController::class, 'indexCheckout'] )->name('Transaksi_penjualan.indexCheckout');
+
+Route::post('chcekout/store', [TransaksiPenjualanController::class, 'store'])->name('Transaksi_penjualan.store');
+
+Route::post('/transaksi/{id}/upload-bukti', [TransaksiPenjualanController::class, 'uploadBukti'])->name('transaksi.uploadBukti');
+
+
+Route::get('/pembayaran', [TransaksiPenjualanController::class, 'indexBelumDibayar'])->name('transaksi.indexBelumDibayar');
+
+Route::put('/pembayaran/{id}', [TransaksiPenjualanController::class, 'indexSudahDibayar'])->name('transaksi.indexSudahDibayar');

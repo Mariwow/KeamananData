@@ -281,8 +281,12 @@
                     <span class="badge bg-success">Garansi masih berlaku hingga {{ $tanggalFormat }}</span>
                 @endif
                 <hr></hr>
-                <button type="button" class="btn btn-outline-success" style="width: 400px; margin-left: 30px;"><strong>Beli Sekarang</strong></button>
-                <button type="button" class="btn btn-outline-success" style="margin-left: 20px"><i class="fa-regular fa-heart"></i></button>
+                <form method="POST" action="{{ route('barang.addCart') }}">
+                  @csrf
+                  <input type="hidden" name="id_barang" value="{{ $barang->id_barang }}">                
+                    <button type="input" class="btn btn-outline-success" style="width: 400px; margin-left: 30px;"><strong>Beli Sekarang</strong></button>
+                    <button type="input" class="btn btn-outline-success" style="margin-left: 22px"><i class="bi bi-cart-plus"></i></button>
+                </form>
                 <div class="container-gratong" style="display: flex; align-items: center;">
                     <i class="fa-solid fa-truck-fast" style="font-size: 48px; color: #016839;"></i>
                     <div style="margin-left: 20px;">

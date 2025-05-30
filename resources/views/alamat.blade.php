@@ -166,7 +166,7 @@
                                         <i class="bi bi-trash me-2"></i>Hapus
                                     </button>
                                 </form>
-                                    <button class="btn" style="background-color: #016839; color: white; font-weight: bold; border-radius: 10px; width: 150px;"data-bs-toggle="modal" data-bs-target="#editAddressModal{{ $alamat->id_alamat }}">
+                                    <button class="submit" style="background-color: #016839; color: white; font-weight: bold; border-radius: 10px; width: 150px;"data-bs-toggle="modal" data-bs-target="#editAddressModal{{ $alamat->id_alamat }}">
                                         <i class="bi bi-pencil-fill me-2"></i>Ubah
                                     </button>
                             </div>

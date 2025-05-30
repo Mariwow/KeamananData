@@ -187,20 +187,17 @@
 <body>
 @include('navbar')
 <div class="backgroundHome" style="margin-top: 50px;">
-  <div class="container-kelola1" style="flex-direction: column; align-items: stretch;">
+  <div class="container-kelola1" style="flex-direction: column; align-items: stretch; cursor:pointer;">
     <div>
     <ul class="nav nav-underline custom-tabs" style="margin-top: -30px; margin-left: -20px;">
             <li class="nav-item" style="margin-right: 20px;">
                 <a class="nav-link" id="tab-penitip" onclick="window.location.href='/kelolaPenitip';"><strong>Penitip</strong></a>
             </li>
             <li class="nav-item" style="margin-right: 20px;">
-                <a class="nav-link" id="tab-merchandise" onclick="window.location.href='/kelolaMerchandise';"><strong>Pesan</strong></a>
+                <a class="nav-link" id="tab-merchandise"><strong>Pesan</strong></a>
             </li>
             <li class="nav-item" style="margin-right: 20px;">
-                <a class="nav-link" id="tab-pegawai" onclick="window.location.href='/kelolaPegawai';"><strong>Pembayaran</strong></a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" id="tab-jabatan" onclick="window.location.href='/kelolaPenitip';"><strong>Penitip</strong></a>
+                <a class="nav-link" id="tab-pegawai" onclick="window.location.href='/pembayaran';"><strong>Pembayaran</strong></a>
             </li>
         </ul>
     </div>
