@@ -1,6 +1,7 @@
 <?php
 
 return [
+
     'defaults' => [
         'guard' => env('AUTH_GUARD', 'web'),
         'passwords' => env('AUTH_PASSWORD_BROKER', 'users'),
@@ -29,7 +30,7 @@ return [
         ],
         'api' => [
             'driver' => 'sanctum',
-            'provider' => 'pegawai_gudangs',
+            'provider' => 'pegawais', // ✅ fix di sini
         ],
     ],
 
@@ -55,11 +56,6 @@ return [
         ],
 
         'organisasis' => [
-            'driver' => 'eloquent',
-            'model' => App\Models\Organisasi::class,
-        ],
-
-        'pegawai_gudangs' => [
             'driver' => 'eloquent',
             'model' => App\Models\Organisasi::class,
         ],

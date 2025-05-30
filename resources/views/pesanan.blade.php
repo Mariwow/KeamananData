@@ -542,25 +542,6 @@
         });
     </script>
 
-<script>
-    const batasWaktu = new Date("{{ $transaksi->batas_pembayaran }}").getTime();
-    const countdownEl = document.getElementById("countdown");
-
-    const interval = setInterval(() => {
-        const now = new Date().getTime();
-        const distance = batasWaktu - now;
-
-        if (distance < 0) {
-            clearInterval(interval);
-            countdownEl.innerText = "Waktu habis!";
-        } else {
-            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
-            countdownEl.innerText = `${minutes}m ${seconds}s`;
-        }
-    }, 1000);
-</script>
-
 <div id="countdown"></div>
 
 </body>
