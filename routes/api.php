@@ -23,7 +23,7 @@ use App\Http\Controllers\TransaksiPenitipanController;
 use App\Http\Controllers\TransaksiPenjualanController;
 use App\Http\Controllers\Auth\MobileLoginController;
 
-Route::post('/login', [MobileLoginController::class, 'login']);
+Route::post('/login', [MobileLoginController::class, 'loginMobile']);
 
 Route::middleware('auth:sanctum')->get('/me', function (Request $request) {
     return response()->json([

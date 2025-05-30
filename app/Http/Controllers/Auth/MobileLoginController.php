@@ -11,7 +11,7 @@ use App\Models\Pegawai;
 
 class MobileLoginController extends Controller
 {
-    public function login(Request $request)
+    public function loginMobile(Request $request)
     {
         $request->validate([
             'email' => 'required|email',
@@ -20,50 +20,76 @@ class MobileLoginController extends Controller
 
         // 1. Pembeli
         $pembeli = Pembeli::where('email_pembeli', $request->email)->first();
-        if ($pembeli && Hash::check($request->password, $pembeli->password_pembeli)) {
-            $token = $pembeli->createToken("flutter-pembeli")->plainTextToken;
+        if ($pembeli) {
+            if (Hash::check($request->password, $pembeli->password_pembeli)) {
+                $token = $pembeli->createToken("flutter-pembeli")->plainTextToken;
 
-            return response()->json([
-                'success' => true,
-                'token' => $token,
-                'role' => 'pembeli',
-                'user' => $pembeli,
-            ]);
+                return response()->json([
+                    'success' => true,
+                    'token' => $token,
+                    'role' => 'pembeli',
+                    'user' => $pembeli,
+                ]);
+            } else {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Password salah untuk akun pembeli.',
+                ], 401);
+            }
         }
 
         // 2. Penitip
         $penitip = Penitip::where('email_penitip', $request->email)->first();
-        if ($penitip && Hash::check($request->password, $penitip->password_penitip)) {
-            $token = $penitip->createToken("flutter-penitip")->plainTextToken;
+        if ($penitip) {
+            if (Hash::check($request->password, $penitip->password_penitip)) {
+                $token = $penitip->createToken("flutter-penitip")->plainTextToken;
 
-            return response()->json([
-                'success' => true,
-                'token' => $token,
-                'role' => 'penitip',
-                'user' => $penitip,
-            ]);
+                return response()->json([
+                    'success' => true,
+                    'token' => $token,
+                    'role' => 'penitip',
+                    'user' => $penitip,
+                ]);
+            } else {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Password salah untuk akun penitip.',
+                ], 401);
+            }
         }
 
-        // 3. Pegawai: hanya Hunter (5) dan Kurir (6)
-        $pegawai = Pegawai::where('email_pegawai', $request->email)
-                          ->whereIn('id_jabatan', [5, 6])
-                          ->first();
+        // 3. Pegawai (Hunter dan Kurir saja)
+        $pegawai = Pegawai::where('email_pegawai', $request->email)->first();
+        if ($pegawai) {
+            if (!in_array($pegawai->id_jabatan, [5, 6])) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Role pegawai ini tidak diizinkan login lewat aplikasi mobile.',
+                ], 403);
+            }
 
-        if ($pegawai && Hash::check($request->password, $pegawai->password_pegawai)) {
-            $role = $pegawai->id_jabatan == 5 ? 'hunter' : 'kurir';
-            $token = $pegawai->createToken("flutter-{$role}")->plainTextToken;
+            if (Hash::check($request->password, $pegawai->password_pegawai)) {
+                $role = $pegawai->id_jabatan == 5 ? 'hunter' : 'kurir';
+                $token = $pegawai->createToken("flutter-{$role}")->plainTextToken;
 
-            return response()->json([
-                'success' => true,
-                'token' => $token,
-                'role' => $role,
-                'user' => $pegawai,
-            ]);
+                return response()->json([
+                    'success' => true,
+                    'token' => $token,
+                    'role' => $role,
+                    'user' => $pegawai,
+                ]);
+            } else {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Password salah untuk akun pegawai.',
+                ], 401);
+            }
         }
 
+        // Jika email tidak ditemukan di semua role
         return response()->json([
             'success' => false,
-            'message' => 'Email atau password salah',
-        ], 401);
+            'message' => 'Email tidak ditemukan.',
+        ], 404);
     }
 }
