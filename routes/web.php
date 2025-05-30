@@ -182,6 +182,9 @@ Route::post('/perpanjang-penitipan/{id_barang}', [PenitipController::class, 'per
 
 Route::get('/penitip/barang', [PenitipController::class, 'daftarBarang'])->name('penitip.daftarBarang');
 
+Route::put('/barang/{id}', [BarangController::class, 'update'])->name('barang.update');
+Route::get('/barang/{id}/edit', [BarangController::class, 'edit'])->name('barang.edit');
+
 Route::post('/ambilBarang/{id_barang}', [PenitipController::class, 'ambilBarang'])
     ->name('penitipan.ambilBarang');
 
@@ -206,6 +209,37 @@ Route::get('/detailPengambilan', function () {
 
 Route::get('/detailPengiriman/{id_transaksi}', [TransaksiPenjualanController::class, 'detailPengiriman'])->name('detailPengiriman');
 Route::get('/detailPengambilan/{id_transaksi}', [TransaksiPenjualanController::class, 'detailPengambilan'])->name('detailPengambilan');
+
+Route::get('/cetakNotaKurir/{id_transaksi}', [TransaksiPenjualanController::class, 'cetakNotaKurir'])->name('cetakNotaKurir');
+Route::get('/cetakNotaPembeli/{id_transaksi}', [TransaksiPenjualanController::class, 'cetakNotaPembeli'])->name('cetakNotaPembeli');
+
+Route::get('/testpdf', function () {
+    $pdf = Pdf::loadHTML('<h1>Test PDF GD Extension</h1><p>Ini tes generate PDF</p>');
+    return $pdf->stream('test.pdf');
+});
+
+Route::post('/aturJadwal/{id_transaksi}/atur-jadwal', [TransaksiPenjualanController::class, 'aturJadwal'])->name('atur.jadwal');
+
+Route::post('/update-status/{id_transaksi}', [TransaksiPenjualanController::class, 'updateStatus'])->name('update.status');
+Route::post('/aturJadwalPengambilan/{id_transaksi}/atur-jadwalPengambilan', [TransaksiPenjualanController::class, 'aturJadwalPengambilan'])->name('atur.jadwalPengambilan');
+Route::get('/cek-status-hangus', function () {
+    $transaksis = \App\Models\Transaksi_penjualan::whereNotNull('tanggal_kirim_ambil')
+        ->whereDate('tanggal_kirim_ambil', '<', now()->toDateString())
+        ->whereNotIn('status_transaksi', ['Selesai', 'Hangus'])
+        ->get();
+
+    foreach ($transaksis as $t) {
+        $t->status_transaksi = 'Hangus';
+        $t->status_barang = 'Barang Untuk Donasi';
+        $t->save();
+    }
+
+    return 'Status hangus diperbarui (' . $transaksis->count() . ' data)';
+});
+
+Route::get('/pengambilanBarang-Hangus', [TransaksiPenjualanController::class, 'index2'])->name('pengambilan.hangus');
+
+Route::get('/nota-penitipan/{nota}', [BarangController::class, 'cetakNota'])->name('penitipan.nota');
 
 Route::get('/cart', [barangController::class, 'indexCart'])->name('barang.indexCart');
 Route::post('/cart/add', [barangController::class, 'addCart'])->name('barang.addCart');

@@ -17,16 +17,11 @@ class TransaksiPenitipanController extends Controller
     // Store a newly created transaksi penitipan
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'id_transaksi_penitipan' => 'required|string|unique:transaksi_penitipan,id_transaksi_penitipan',
-            'id_penitip' => 'required|exists:penitip,id_penitip',
-            'id_pegawai' => 'required|exists:pegawai,id_pegawai',
-            'tanggal_masuk' => 'required|date',
-            'tanggal_akhir' => 'required|date|after:tanggal_masuk',
-            'batas_ambil' => 'required|date|after:tanggal_akhir',
+        $transaksi = Transaksi_penitipan::create([
+            'id_transaksi_penitipan' => (string) now()->timestamp . rand(10, 99),
+            'id_penitip' => $request->id_penitip,
+            'id_pegawai' => $request->id_qc
         ]);
-
-        $transaksiPenitipan = Transaksi_penitipan::create($validated);
 
         return response()->json($transaksiPenitipan, 201);
     }
@@ -46,9 +41,6 @@ class TransaksiPenitipanController extends Controller
         $validated = $request->validate([
             'id_penitip' => 'sometimes|required|exists:penitip,id_penitip',
             'id_pegawai' => 'sometimes|required|exists:pegawai,id_pegawai',
-            'tanggal_masuk' => 'sometimes|required|date',
-            'tanggal_akhir' => 'sometimes|required|date|after:tanggal_masuk',
-            'batas_ambil' => 'sometimes|required|date|after:tanggal_akhir',
         ]);
 
         $transaksiPenitipan->update($validated);

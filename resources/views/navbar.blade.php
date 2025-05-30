@@ -283,7 +283,7 @@
           <div id="refoModal">
             <div class="refo-modal-content">
               <div class="refo-left">
-                <p onclick="window.location.href='/kelolaBarang';"><strong>Kelola Barang</strong></p>
+                <p onclick="window.location.href='/penitipanBarang';"><strong>Kelola Barang</strong></p>
                 <p onclick="window.location.href='/pengambilanBarang';"><strong>Pengambilan Barang</strong></p>
                 <p onclick="window.location.href='/pengirimanBarang';"><strong>Pengiriman Barang</strong></p>
                 <form id="logoutForm" method="POST" action="{{ route('logout') }}">

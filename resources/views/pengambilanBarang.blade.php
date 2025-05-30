@@ -207,7 +207,7 @@
             <div>
                 <ul class="nav nav-underline custom-tabs" style="margin-top: -30px; margin-left: -20px;">
                     <li class="nav-item" style="margin-right: 20px;">
-                        <a class="nav-link" id="tab-kelolaBarang" onclick="window.location.href='/kelolaBarang';"><strong>Kelola Barang</strong></a>
+                        <a class="nav-link" id="tab-kelolaBarang" onclick="window.location.href='/penitipanBarang';"><strong>Kelola Barang</strong></a>
                     </li>
                     <li class="nav-item" style="margin-right: 20px;">
                         <a class="nav-link" id="tab-pengambilan" onclick="window.location.href='/pengambilanBarang';"><strong>Pengambilan Barang</strong></a>
@@ -231,56 +231,127 @@
             <div class="container-daftarBarang">
                 <div class="container text-center" style="padding-bottom: 0px; width:100%;">
                     <div class="row">
-                        <div class="col">
+                        <div class="col border-end pe-4">
                             <strong>ID Transaksi</strong><br>
                             <span style="color: #016839; font-weight: bold;"> {{ $t->id_transaksi }}</span>
                         </div>
-                        <div class="col">
+                        <div class="col border-end pe-4">
+                            <strong>Nama Pembeli</strong><br>
+                            <span style="color: #016839; font-weight: bold;">
+                                {{ $t->pembeli->nama_pembeli ?? '-' }}
+                            </span>
+                        </div>
+                         <div class="col border-end pe-4">
+                            <strong>Item</strong><br>
+                            <span style="color: #016839; font-weight: bold;">
+                                @foreach($t->detail_transaksi->take(2) as $detail)
+                                    <li>{{ $detail->barang->nama_barang }}</li>
+                                @endforeach
+                            </span>
+                        </div>
+                        <div class="col border-end pe-4">
                             <strong>Tanggal Lunas</strong><br>
-                            <span style="color: #016839; font-weight: bold;"> {{ optional(optional($t->tanggal_lunas))
-                                ? \Carbon\Carbon::parse($t->tanggal_lunas)->translatedFormat('d M Y')
-                                : '-' }}
+                            <span style="color: #016839; font-weight: bold;">
+                                @if(empty($t->tanggal_lunas) || $t->tanggal_lunas == '0000-00-00')
+                                    -
+                                @else
+                                    {{ \Carbon\Carbon::parse($t->tanggal_lunas)->translatedFormat('d M Y') }}
+                                @endif
                             </span>
                         </div>
-                        <div class="col">
+                        <div class="col border-end pe-4">
                             <strong>Status Transaksi</strong><br>
-                            <span style="font-weight: bold; color: {{ strtolower($t->status_transaksi) == 'gagal' ? 'red' : '#016839' }};">
-                                {{ $t->status_transaksi }}
-                            </span>
+                            @if(strtolower($t->status_transaksi) == 'gagal')
+                                <span style="font-weight: bold; color: red;">
+                                    {{ $t->status_transaksi }}
+                                </span>
+                            @else
+                                <form action="{{ route('update.status', $t->id_transaksi) }}" method="POST">
+                                    @csrf
+                                    <select name="status_transaksi" class="form-select form-select-sm" {{ $t->status_transaksi == 'Selesai' ? 'disabled' : '' }} onchange="this.form.submit()">
+                                        <option value="Disiapkan" {{ $t->status_transaksi == 'Disiapkan' ? 'selected' : '' }}>Disiapkan</option>
+                                        <option value="Selesai" {{ $t->status_transaksi == 'Selesai' ? 'selected' : '' }}>Selesai</option>
+                                    </select>
+                                </form>
+                            @endif
                         </div>
-                        <div class="col">
+                        <div class="col border-end pe-4">
                             <div class="d-flex flex-column">
+                                @if($t->status_transaksi == 'Selesai')
+                                        <strong>Tanggal Ambil</strong>
+                                        <span style="color: #016839; font-weight: bold;">{{ \Carbon\Carbon::parse($t->tanggal_kirim_ambil)->translatedFormat('d M Y') }}</span>
+                                    <a href="{{ route('cetakNotaPembeli', ['id_transaksi' => $t->id_transaksi]) }}"  class="btn btn-success text-white mb-2 mt-2">
+                                        <strong>Nota</strong>
+                                    </a>
+                                @endif
                                 <a href="{{ url('/detailPengambilan/' . $t->id_transaksi) }}" class="btn btn-success text-white mb-2">
                                     <strong>Lihat Detail</strong>
                                 </a>
                                 @if(strtolower($t->status_transaksi) != 'gagal')
-                                    <button type="button" class="btn btn-danger text-white" data-bs-toggle="modal" data-bs-target="#jadwalPengambilanModal">
-                                        <strong>Buat Jadwal</strong>
-                                    </button>
-                                    <div class="modal fade" id="jadwalPengambilanModal" tabindex="-1" aria-labelledby="jadwalPengambilanModalLabel" aria-hidden="true">
+                                    @if(strtolower($t->status_transaksi) != 'gagal' && (empty($t->tanggal_kirim_ambil) || $t->tanggal_kirim_ambil == '0000-00-00 00:00:00'))
+                                        <button type="button" class="btn btn-danger text-white" data-bs-toggle="modal" data-bs-target="#jadwalPengambilanModal{{ $t->id_transaksi }}">
+                                            <strong>Buat Jadwal</strong>
+                                        </button>
+                                    @endif
+                                    <div class="modal fade" id="jadwalPengambilanModal{{ $t->id_transaksi }}" tabindex="-1" aria-labelledby="jadwalPengambilanModalLabel" aria-hidden="true">
                                         <div class="modal-dialog">
-                                            <div class="modal-content">
-                                            <div class="modal-header">
-                                                <h1 class="modal-title fs-5" id="exampleModalLabel">Jadwal Pengambilan Barang <strong>ID Transaksi {{ $t->id_transaksi }}</strong></h1>
-                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                            </div>
-                                            <div class="modal-body">
-                                                
-                                                <p><strong>Total Harga Barang:</strong> Rp {{ number_format($t->total_harga_barang, 0, ',', '.') }}</p>
-                                                <p><strong>Ongkir:</strong> Rp {{ number_format($t->ongkir, 0, ',', '.') }}</p>
-                                                <p><strong>Total Harga:</strong> <span style="color: #016839;"><strong>Rp {{ number_format($t->total_harga, 0, ',', '.') }}</strong></span></p>
-                                            </div>
-                                            <div class="modal-footer">
-                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                                                <button type="button" class="btn btn-primary">Save changes</button>
-                                            </div>
-                                            </div>
+                                            <form action="{{ route('atur.jadwalPengambilan', $t->id_transaksi) }}" method="POST">
+                                                @csrf
+                                                <div class="modal-content">
+                                                    <div class="modal-header">
+                                                        <h1 class="modal-title fs-5" id="exampleModalLabel">Jadwal Pengambilan Barang <strong>ID Transaksi {{ $t->id_transaksi }}</strong></h1>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                    </div>
+                                                    <div class="modal-body text-start">
+                                                        <p><strong>Pembeli :</strong>
+                                                            <span style="color: #016839;"><strong>{{ $t->pembeli->nama_pembeli ?? '-' }}</strong></span>
+                                                        </p>
+                                                        <p><strong>Nama Barang :</strong>
+                                                            <span style="color: #016839;"><strong>{{ $t->detail_transaksi->take(2)->pluck('barang.nama_barang')->implode(', ') }}</strong></span>
+                                                        </p>
+                                                        <p><strong>Total Harga Barang :</strong>
+                                                            <span style="color: #016839;"><strong>Rp {{ number_format($t->total_harga_barang, 0, ',', '.') }}</strong></span>
+                                                        </p>
+                                                        <p><strong>Ongkir :</strong>
+                                                            <span style="color: #016839;"><strong>Rp {{ number_format($t->ongkir, 0, ',', '.') }}</strong></span>
+                                                        </p>
+                                                        <p ><strong>Total Harga :</strong> 
+                                                            <span style="color: #016839;"><strong>Rp {{ number_format($t->total_harga, 0, ',', '.') }}</strong></span>
+                                                        </p>
+                                                        @php
+                                                            $tanggalLunas = \Carbon\Carbon::parse($t->tanggal_lunas);
+                                                            $maxTanggal = $tanggalLunas->copy()->addDays(2)->format('Y-m-d');
+                                                        @endphp
+                                                        <p><strong>Jadwal Pengambilan :</strong></p>
+                                                        <input type="date" name="tanggal_kirim_ambil" id="tanggal_kirim"
+                                                            class="form-control"
+                                                            min="{{ $tanggalLunas->format('Y-m-d') }}"
+                                                            max="{{ $maxTanggal }}"
+                                                            value="{{ $tanggalLunas->format('Y-m-d') }}" required>
+                                                        <small class="text-muted">*Jadwal maksimal 2 hari setelah tanggal lunas.</small>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                        <button type="submit" class="btn btn-primary">Save changes</button>
+                                                    </div>
+                                                </div>
+                                            </form>
                                         </div>
+                                    </div>
+                                @endif
+                                @if($t->status_transaksi == 'Gagal' && !empty($t->keterangan))
+                                    <div class="mt-2 text-danger">
+                                        <strong>Catatan:</strong> {{ $t->keterangan }}
                                     </div>
                                 @endif
                             </div>
                         </div>
                     </div>
+                    @if(!empty($t->tanggal_kirim_ambil) && $t->tanggal_kirim_ambil != '0000-00-00 00:00:00' && $t->status_transaksi != 'Selesai')
+                        <div class="mt-2 text-warning">
+                            <strong>Menunggu pengambilan sebelum:</strong> {{ \Carbon\Carbon::parse($t->tanggal_kirim_ambil)->translatedFormat('d M Y') }}
+                        </div>
+                    @endif
                 </div>
             </div>
             @endforeach

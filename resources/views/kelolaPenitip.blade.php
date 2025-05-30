@@ -532,7 +532,6 @@
         toast.show();
     </script>
     @endif
-
     @if ($errors->any())
     <script>
         var toast = new bootstrap.Toast(document.getElementById('error-toast'));

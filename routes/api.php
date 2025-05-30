@@ -21,19 +21,16 @@ use App\Http\Controllers\RequestDonasiController;
 use App\Http\Controllers\TopSellerController;
 use App\Http\Controllers\TransaksiPenitipanController;
 use App\Http\Controllers\TransaksiPenjualanController;
+use App\Http\Controllers\Auth\MobileLoginController;
 
-Route::post('/pembeli/register', [PembeliController::class, 'register']);
+Route::post('/login', [MobileLoginController::class, 'login']);
 
-Route::post('/pembeli/login', [PembeliController::class, 'login']);
-
-Route::post('/pembeli/register-form', [PembeliController::class, 'registerFromForm']);
-
-Route::post('/penitip/register', [PenitipController::class, 'register']);
-
-Route::post('/pegawai/register', [PegawaiController::class, 'register']);
-
-Route::post('/penitip/login', [PenitipController::class, 'login']);
-Route::get('/penitip', [PenitipController::class, 'index']);
+Route::middleware('auth:sanctum')->get('/me', function (Request $request) {
+    return response()->json([
+        'user' => $request->user(),
+        'role' => class_basename(get_class($request->user()))
+    ]);
+});
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', function (Request $request) {

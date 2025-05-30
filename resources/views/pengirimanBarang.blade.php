@@ -69,7 +69,7 @@
       gap: 10px;
       border: 1px solid #ccc;
       margin: 30px 0px 0px 170px;
-      height: 550px;
+      height: auto;
       width: 1200px;
     }
     .container-daftarBarang{
@@ -207,7 +207,7 @@
             <div>
                 <ul class="nav nav-underline custom-tabs" style="margin-top: -30px; margin-left: -20px;">
                     <li class="nav-item" style="margin-right: 20px;">
-                        <a class="nav-link" id="tab-kelolaBarang" onclick="window.location.href='/kelolaBarang';"><strong>Kelola Barang</strong></a>
+                        <a class="nav-link" id="tab-kelolaBarang" onclick="window.location.href='/penitipanBarang';"><strong>Kelola Barang</strong></a>
                     </li>
                     <li class="nav-item" style="margin-right: 20px;">
                         <a class="nav-link" id="tab-pengambilan" onclick="window.location.href='/pengambilanBarang';"><strong>Pengambilan Barang</strong></a>
@@ -231,40 +231,116 @@
             <div class="container-daftarBarang">
                 <div class="container text-center" style="padding-bottom: 0px; width:100%;">
                     <div class="row">
-                        <div class="col">
+                        <div class="col border-end pe-4">
                             <strong>ID Transaksi</strong><br>
                             <span style="color: #016839; font-weight: bold;"> {{ $t->id_transaksi }}</span>
                         </div>
-                        <div class="col">
+                        <div class="col border-end pe-4">
+                            <strong>Nama Pembeli</strong><br>
+                            <span style="color: #016839; font-weight: bold;">
+                                {{ $t->pembeli->nama_pembeli ?? '-' }}
+                            </span>
+                        </div>
+                        <div class="col border-end pe-4">
+                            <strong>Item</strong><br>
+                            <span style="color: #016839; font-weight: bold;">
+                                @foreach($t->detail_transaksi->take(2) as $detail)
+                                    <li>{{ $detail->barang->nama_barang }}</li>
+                                @endforeach
+                            </span>
+                        </div>
+                        <div class="col border-end pe-4">
                             <strong>Tanggal Lunas</strong><br>
-                            <span style="color: #016839; font-weight: bold;"> {{ optional(optional($t->tanggal_lunas))
+                            <span style="color: #016839; font-weight: bold;"> 
+                                {{ optional(optional($t->tanggal_lunas))
                                 ? \Carbon\Carbon::parse($t->tanggal_lunas)->translatedFormat('d M Y')
                                 : '-' }}
                             </span>
                         </div>
-                        <div class="col">
-                            <strong>Alamat Pengiriman</strong><br>
-                            <span style="color: #016839; font-weight: bold;"> {{ $t->alamat_pengiriman }}</span>
-                        </div>
-                        <div class="col">
+                        <div class="col border-end pe-4">
                             <strong>Status Transaksi</strong><br>
                             <span style="font-weight: bold; color: {{ strtolower($t->status_transaksi) == 'gagal' ? 'red' : '#016839' }};">
                                 {{ $t->status_transaksi }}
                             </span>
                         </div>
-                        <div class="col">
+                        <div class="col border-end pe-4">
                             <div class="d-flex flex-column">
                                 <a href="{{ url('/detailPengiriman/' . $t->id_transaksi) }}" class="btn btn-success text-white mb-2">
                                     <strong>Lihat Detail</strong>
                                 </a>
                                 @if(strtolower($t->status_transaksi) != 'gagal')
-                                    <button type="button" class="btn btn-danger text-white">
-                                        <strong>Buat Jadwal</strong>
-                                    </button>
+                                    @if(strtolower($t->status_transaksi) != 'gagal' && (empty($t->tanggal_kirim_ambil) || $t->tanggal_kirim_ambil == '0000-00-00 00:00:00'))
+                                        <button type="button" class="btn btn-danger text-white" data-bs-toggle="modal" data-bs-target="#jadwalPengirimanModal{{ $t->id_transaksi }}">
+                                            <strong>Buat Jadwal</strong>
+                                        </button>
+                                    @endif
+                                    <div class="modal fade" id="jadwalPengirimanModal{{ $t->id_transaksi }}" tabindex="-1" aria-labelledby="jadwalPengirimanModalLabel" aria-hidden="true">
+                                        <div class="modal-dialog">
+                                            <form action="{{ route('atur.jadwal', $t->id_transaksi) }}" method="POST">
+                                                @csrf
+                                                <div class="modal-content">
+                                                    <div class="modal-header">
+                                                        <h1 class="modal-title fs-5" id="exampleModalLabel">Jadwal Pengambilan Barang <strong>ID Transaksi {{ $t->id_transaksi }}</strong></h1>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                    </div>
+                                                    <div class="modal-body text-start">
+                                                        <p><strong>Pembeli :</strong>
+                                                            <span style="color: #016839;"><strong>{{ $t->pembeli->nama_pembeli ?? '-' }}</strong></span>
+                                                        </p>
+                                                        <p><strong>Nama Barang :</strong>
+                                                            <span style="color: #016839;"><strong>{{ $t->detail_transaksi->take(2)->pluck('barang.nama_barang')->implode(', ') }}</strong></span>
+                                                        </p>
+                                                        <p><strong>Total Harga Barang :</strong>
+                                                            <span style="color: #016839;"><strong>Rp {{ number_format($t->total_harga_barang, 0, ',', '.') }}</strong></span>
+                                                        </p>
+                                                        <p><strong>Ongkir :</strong>
+                                                            <span style="color: #016839;"><strong>Rp {{ number_format($t->ongkir, 0, ',', '.') }}</strong></span>
+                                                        </p>
+                                                        <p ><strong>Total Harga :</strong> 
+                                                            <span style="color: #016839;"><strong>Rp {{ number_format($t->total_harga, 0, ',', '.') }}</strong></span>
+                                                        </p>
+                                                        @php
+                                                            $tanggalLunas = \Carbon\Carbon::parse($t->tanggal_lunas);
+                                                            $batasWaktu = $tanggalLunas->copy()->setTime(16, 0);
+                                                            $hariTanggalLunas = $tanggalLunas->toDateString(); // ambil tanggalnya aja
+                                                            $besok = $tanggalLunas->copy()->addDay()->toDateString(); // besok dari tanggal lunas
+
+                                                            // tentukan tanggal minimal pengiriman
+                                                            $tanggalMinPengiriman = $tanggalLunas->gt($batasWaktu) ? $besok : $hariTanggalLunas;
+                                                        @endphp
+                                                        <p><strong>Jadwal Pengiriman :</strong></p>
+                                                        <input type="date" name="tanggal_kirim_ambil" id="tanggal_kirim"
+                                                                class="form-control"
+                                                                min="{{ $tanggalMinPengiriman }}"
+                                                                value="{{ $tanggalMinPengiriman }}" required>
+                                                        <small class="text-muted">*Pengiriman tidak bisa dilakukan di hari yang sama jika transaksi masuk setelah jam 16:00</small>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                        <button type="submit" class="btn btn-primary">Save changes</button>
+                                                    </div>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                @endif
+                                @if(!empty($t->tanggal_kirim_ambil) && $t->tanggal_kirim_ambil != '0000-00-00 00:00:00')
+                                    <a href="{{ route('cetakNotaKurir', ['id_transaksi' => $t->id_transaksi]) }}" class="btn btn-success text-white">
+                                        <strong>Nota Kurir</strong>
+                                    </a>
                                 @endif
                             </div>
                         </div>
                     </div>
+                    @if(!empty($t->tanggal_kirim_ambil) && $t->tanggal_kirim_ambil != '0000-00-00 00:00:00')
+                        <div style="display: flex; justify-content: flex-end; margin-top: 20px;">
+                            <p class="fw-bold m-0" style="color:rgb(249, 108, 33)">
+                                Jadwal pengiriman telah diatur pada tanggal {{ optional(optional($t->tanggal_kirim_ambil))
+                                ? \Carbon\Carbon::parse($t->tanggal_kirim_ambil)->translatedFormat('d M Y')
+                                : '-' }}
+                            </p>
+                        </div>
+                    @endif
                 </div>
             </div>
             @endforeach

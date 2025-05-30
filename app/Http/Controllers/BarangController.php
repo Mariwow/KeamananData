@@ -7,8 +7,11 @@ use App\Models\Barang;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use App\Models\DetailPenitipan;
+use App\Models\Transaksi_penitipan;
 use Illuminate\Support\Str;
 use App\Models\Image;
+use Illuminate\Support\Facades\DB;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class BarangController extends Controller
 {
@@ -85,60 +88,94 @@ class BarangController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'id_barang' => 'required|string|unique:barang,id_barang',
-            'id_pegawai' => 'required|exists:pegawai,id_pegawai',
-            'id_penitip' => 'required|exists:penitip,id_penitip',
-            'id_kategori' => 'required|exists:kategori,id_kategori',
-            'nama_barang' => 'required|string|max:255',
-            'berat_barang' => 'required|numeric',
-            'deskripsi_barang' => 'nullable|string',
-            'harga_barang' => 'required|numeric',
-            'garansi' => 'nullable|date',
-            'tanggal_masuk' => 'required|date',
-            'tanggal_akhir' => 'required|date',
-            'status_barang' => 'required|string',
-            'foto_barang.*' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048'
+        $validated = $request->validate([
+            'id_pegawai' => 'required|array',
+            'id_pegawai.*' => 'exists:pegawai,id_pegawai',
+            'id_penitip' => 'required|array',
+            'id_penitip.*' => 'exists:penitip,id_penitip',
+            'id_kategori' => 'required|array',
+            'id_kategori.*' => 'exists:kategori,id_kategori',
+            'nama_barang' => 'required|array',
+            'nama_barang.*' => 'string',
+            'berat_barang' => 'required|array',
+            'berat_barang.*' => 'numeric',
+            'harga_barang' => 'required|array',
+            'harga_barang.*' => 'numeric',
+            'garansi' => 'nullable|array',
+            'garansi.*' => 'nullable|date',
+            'deskripsi_barang' => 'nullable|array',
+            'deskripsi_barang.*' => 'nullable|string',
+            'id_qc' => 'required|exists:pegawai,id_pegawai',
         ]);
 
-        if (!$request->hasFile('foto_barang') || count($request->file('foto_barang')) < 2) {
-            return back()->with('error', 'Minimal 2 foto harus diunggah');
+        // Buat transaksi penitipan baru
+        // Ambil penitip pertama (karena hanya satu transaksi penitipan untuk banyak barang)
+        $transaksi = Transaksi_penitipan::create([
+            'id_penitip' => $request->id_penitip[0], // ✅ ambil yang pertama dari array
+            'id_pegawai' => $request->id_qc
+        ]);
+
+        // Dapatkan nomor urut nota terakhir
+        $lastNota = DetailPenitipan::orderByDesc('nota_penitipan')->first();
+        $lastNumber = 100; // default jika tidak ada
+        if ($lastNota) {
+            preg_match('/\d+$/', $lastNota->nota_penitipan, $matches);
+            $lastNumber = intval($matches[0]);
         }
+        $newNota = now()->format('y.m.') . ($lastNumber + 1);
 
-        // Simpan barang ke database
-        $barang = Barang::create([
-            'id_barang' => $request->id_barang,
-            'id_pegawai' => $request->id_pegawai,
-            'id_penitip' => $request->id_penitip,
-            'id_kategori' => $request->id_kategori,
-            'nama_barang' => $request->nama_barang,
-            'berat_barang' => $request->berat_barang,
-            'deskripsi_barang' => $request->deskripsi_barang,
-            'harga_barang' => $request->harga_barang,
-            'tanggal_garansi' => $request->garansi,
-            'status_barang' => $request->status_barang,
-            'tanggal_masuk' => $request->tanggal_masuk,
-            'tanggal_akhir' => $request->tanggal_akhir,
-            'batas_ambil' => $request->tanggal_akhir,
-        ]);
+        $jumlahBarang = count($request->nama_barang);
+        for ($i = 0; $i < $jumlahBarang; $i++) {
+            // Buat ID barang baru
 
-        // Simpan gambar ke folder dan database
-        foreach ($request->file('foto_barang') as $foto) {
-            $filename = Str::random(10) . '_' . $foto->getClientOriginalName();
-            $foto->move(public_path('gambarBarang'), $filename);
+            $fileKey = "foto_barang_{$i}";
+            $files = $request->file($fileKey);
 
-            Image::create([
-                'barang_id' => $barang->id_barang,
-                'directory' => $filename
+            if (!is_array($files) || count($files) < 2 || count($files) > 5) {
+                return back()->withErrors(["foto_barang_{$i}" => "Barang ke-" . ($i + 1) . " harus memiliki 2–5 foto."])->withInput();
+            }
+
+            $lastBarang = Barang::orderByRaw("CAST(id_barang AS UNSIGNED) DESC")->first();
+            $newId = $lastBarang ? intval($lastBarang->id_barang) + 1 : 1;
+
+            $barang = Barang::create([
+                'id_barang' => $newId,
+                'id_pegawai' => $request->id_pegawai[$i],
+                'id_penitip' => $request->id_penitip[$i],
+                'id_kategori' => $request->id_kategori[$i],
+                'nama_barang' => $request->nama_barang[$i],
+                'berat_barang' => $request->berat_barang[$i],
+                'harga_barang' => $request->harga_barang[$i],
+                'deskripsi_barang' => $request->deskripsi_barang[$i] ?? null,
+                'garansi' => $request->garansi[$i] ?? null,
+                'status_barang' => 'Tersedia',
+                'status_perpanjangan' => 'tidak',
+                'tanggal_masuk' => \Carbon\Carbon::now('Asia/Jakarta'),
+                'tanggal_akhir' => now()->addDays(30)->toDateString(),
+                'batas_ambil' => now()->addDays(33)->toDateString(),
+                'tanggal_ambil' => null,
             ]);
-        }
 
-        // Simpan ke tabel detail_penitipan
-        DetailPenitipan::create([
-            'nota_penitipan' => now()->format('Y.m.') . $barang->id_barang, // format nota: tahun.bulan.id
-            'id_transaksi_penitipan' => null, // nanti bisa diisi saat proses penitipan lengkap
-            'id_barang' => $barang->id_barang
-        ]);
+            // Tambah ke detail penitipan
+            DetailPenitipan::create([
+                'nota_penitipan' => $newNota,
+                'id_transaksi_penitipan' => $transaksi->id_transaksi_penitipan,
+                'id_barang' => $barang->id_barang
+            ]);
+
+            // Simpan gambar jika ada
+            if ($request->hasFile("foto_barang_{$i}")) {
+                 foreach ($files as $foto) {
+                    $filename = Str::random(10) . '_' . $foto->getClientOriginalName();
+                    $foto->move(public_path('gambarBarang'), $filename);
+
+                    Image::create([
+                        'barang_id' => $barang->id_barang,
+                        'directory' => $filename
+                    ]);
+                }
+            }
+        }
 
         return redirect()->route('penitipanBarang')->with('success', 'Barang berhasil ditambahkan.');
     }
@@ -146,7 +183,11 @@ class BarangController extends Controller
     public function create()
     {
         $kategori = Kategori::all();
-        return view('tambahBarang', compact('kategori'));
+        $hunter = \App\Models\Pegawai::where('id_jabatan', 5)->get(); // Hanya Hunter
+        $penitip = \App\Models\Penitip::all();
+        $qcList = \App\Models\Pegawai::where('id_jabatan', 7)->get();
+
+        return view('tambahBarang', compact('kategori', 'hunter', 'penitip', 'qcList'));
     }
 
     // Display the specified resource
@@ -184,7 +225,34 @@ class BarangController extends Controller
     // Update the specified resource in storage
     public function update(Request $request, $id)
     {
-        $barang = Barang::findOrFail($id);
+        $barang = Barang::with('images')->findOrFail($id);
+
+        $jumlahAwal = $barang->images->count();
+        $jumlahHapus = $request->has('hapus_gambar') ? count($request->hapus_gambar) : 0;
+        $jumlahBaru = $request->hasFile('foto_barang') ? count($request->file('foto_barang')) : 0;
+
+        $sisa = $jumlahAwal - $jumlahHapus + $jumlahBaru;
+
+        if ($sisa < 2) {
+            return back()->withErrors(['foto_barang' => 'Minimal harus ada 2 foto setelah perubahan.'])->withInput();
+        }
+
+        if ($sisa > 5) {
+            return back()->withErrors(['foto_barang' => 'Maksimal hanya 5 foto diperbolehkan.'])->withInput();
+        }
+
+        if ($request->has('hapus_gambar')) {
+            foreach ($request->hapus_gambar as $imageId) {
+                $image = Image::find($imageId);
+                if ($image) {
+                    $path = public_path('gambarBarang/' . $image->directory);
+                    if (file_exists($path)) {
+                        unlink($path);
+                    }
+                    $image->delete();
+                }
+            }
+        }
 
         $validated = $request->validate([
             'id_pegawai' => 'sometimes|required|exists:pegawai,id_pegawai',
@@ -195,11 +263,28 @@ class BarangController extends Controller
             'deskripsi_barang' => 'nullable|string',
             'harga_barang' => 'sometimes|required|numeric',
             'garansi' => 'nullable|date',
+            'status_barang' => 'nullable|string',
         ]);
+
+        if ($request->status_barang === 'diambil' && $barang->status_barang !== 'diambil') {
+            $validated['tanggal_ambil'] = now(); // atau now('Asia/Jakarta')
+        }
+
+        if ($request->hasFile("foto_barang")) {
+            foreach ($request->file("foto_barang") as $foto) {
+                $filename = Str::random(10) . '_' . $foto->getClientOriginalName();
+                $foto->move(public_path('gambarBarang'), $filename);
+
+                Image::create([
+                    'barang_id' => $barang->id_barang,
+                    'directory' => $filename
+                ]);
+            }
+        }
 
         $barang->update($validated);
 
-        return response()->json($barang);
+        return redirect()->route('penitipanBarang')->with('success', 'Barang berhasil diperbarui.');
     }
 
     // Remove the specified resource from storage
@@ -221,7 +306,7 @@ class BarangController extends Controller
     {
         $search = $request->input('search');
 
-        $barang = Barang::with(['penitip', 'kategori', 'pegawai', 'images', 'transaksiPenitipan.pegawai'])
+        $barang = Barang::with(['penitip', 'kategori', 'pegawai', 'images', 'transaksiPenitipan.pegawai', 'detailPenitipan'])
             ->when($search, function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('nama_barang', 'like', "%$search%")
@@ -248,6 +333,38 @@ class BarangController extends Controller
 
         return view('penitipanBarang', compact('barang'));
     }
+
+    public function edit($id)
+    {
+        $barang = Barang::with('images')->findOrFail($id);
+        $kategori = Kategori::all();
+        $hunter = \App\Models\Pegawai::where('id_jabatan', 5)->get();
+        $penitip = \App\Models\Penitip::all();
+        return view('editBarang', compact('barang', 'kategori', 'hunter', 'penitip'));
+    }
+
+    public function cetakNota($nota)
+    {
+        $detailPenitipan = DetailPenitipan::with([
+            'barang.kategori',
+            'barang.penitip',
+            'barang.pegawai',
+            'barang.transaksiPenitipan.pegawai'
+        ])->where('nota_penitipan', $nota)->get();
+
+        if ($detailPenitipan->isEmpty()) {
+            return back()->with('error', 'Nota tidak ditemukan.');
+        }
+
+        $barangList = $detailPenitipan->pluck('barang');
+        $transaksi = $detailPenitipan->first()->transaksiPenitipan;
+        $penitip = $barangList->first()->penitip;
+
+        $pdf = Pdf::loadView('pdfPenitipan', compact('nota', 'barangList', 'penitip', 'transaksi'))->setPaper('a5', 'portrait');
+
+        return $pdf->download("Nota-Penitipan-$nota.pdf");
+    }
+
     public function indexCart()
     {
         $cart = session()->get('cart', []);
