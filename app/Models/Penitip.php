@@ -28,7 +28,8 @@ class Penitip extends Model
         'badge_penitip',
         'no_ktp',
         'foto_ktp',
-        'id_jabatan'
+        'id_jabatan',
+        'saldo'
     ];
 
     public function jabatan()

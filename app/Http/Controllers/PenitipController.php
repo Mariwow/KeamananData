@@ -203,7 +203,7 @@ class PenitipController extends Controller
         if ($barang->status_perpanjangan === 'ya') {
             return redirect()->back()->with('error', 'Masa penitipan hanya bisa diperpanjang satu kali.');
         }
-
+        
         $barang->tanggal_akhir = Carbon::parse($barang->tanggal_akhir)->addDays(30);
         $barang->batas_ambil = Carbon::parse($barang->tanggal_akhir)->addDays(3);
         $barang->status_perpanjangan = 'ya';
