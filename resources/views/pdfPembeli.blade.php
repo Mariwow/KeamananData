@@ -64,10 +64,17 @@
     }
 
     .items div {
-      display: flex;
-      justify-content: space-between;
-      margin: 2px 0;
-    }
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    font-size: 14px;
+  }
+
+  .items div strong, .items div span {
+    min-width: 150px;
+    text-align: right;
+  }
 
     .footer {
       margin-top: 20px;
@@ -87,49 +94,74 @@
   <div class="receipt">
     <div class="logo">
     </div>
+    <div class="header">REUSER MART</div>
     <div class="header">Jl. Green Eco Park No. 456 Yogyakarta</div>
-
-    <div class="section">
-      <div>No Nota : {{ $notaPembeli->detail_transaksi->first()->nota_transaksi ?? '-' }}</div>
-      <div>Tanggal pesan : {{ date('d/m/Y H:i', strtotime($notaPembeli->tanggal_pesan)) }}</div>
-      <div>Lunas pada : {{ date('d/m/Y H:i', strtotime($notaPembeli->tanggal_lunas)) }}</div>
-      <div>Tanggal Ambil : {{ date('d/m/Y', strtotime($notaPembeli->tanggal_kirim_ambil)) }}</div>
-    </div>
-
+    <table style="font-size: 14px; width: 100%; margin-bottom: 10px;">
+      <tr>
+        <td style="width: 40%;">No Nota</td>
+        <td style="width: 5%;">:</td>
+        <td>{{ $notaPembeli->detail_transaksi->first()->nota_transaksi ?? '-' }}</td>
+      </tr>
+      <tr>
+        <td>Tanggal pesan</td>
+        <td>:</td>
+        <td>{{ date('d/m/Y H:i', strtotime($notaPembeli->tanggal_pesan)) }}</td>
+      </tr>
+      <tr>
+        <td>Lunas pada</td>
+        <td>:</td>
+        <td>{{ date('d/m/Y H:i', strtotime($notaPembeli->tanggal_lunas)) }}</td>
+      </tr>
+      <tr>
+        <td>Tanggal Ambil</td>
+        <td>:</td>
+        <td>{{ date('d/m/Y H:i', strtotime($notaPembeli->tanggal_kirim_ambil)) }}</td>
+      </tr>
+    </table>
     <div class="section">
       <div><strong>Pembeli:</strong> {{ $notaPembeli->pembeli->email_pembeli }} / {{$notaPembeli->pembeli->nama_pembeli }}</div>
       <div>{{ optional($notaPembeli->pembeli->alamat->first())->alamat_lengkap ?? '-' }}</div>
       <div><strong>Delivery: - (Diambil Sendiri)</strong></div>
     </div>
-
-    <div class="items">
-      @php
-        $totalBarang = 0;
-      @endphp
+    <table style="width: 100%; font-size: 14px; border-collapse: collapse; margin-top: 10px;">
+      @php $totalBarang = 0; @endphp
       @foreach($notaPembeli->detail_transaksi as $detail)
-        <div>
-          <span>{{ $detail->barang->nama_barang }}</span>
-          <span>{{ number_format($detail->barang->harga_barang, 0, ',', '.') }}</span>
-        </div>
-        @php $totalBarang += $detail->barang->harga_barang; @endphp
+      <tr>
+        <td>{{ $detail->barang->nama_barang }}</td>
+        <td style="text-align: right;">{{ number_format($detail->barang->harga_barang, 0, ',', '.') }}</td>
+      </tr>
+      @php $totalBarang += $detail->barang->harga_barang; @endphp
       @endforeach
-      <div>Total<strong><span>{{ number_format($totalBarang, 0, ',', '.') }}</span></strong></div>
-      <div>Ongkos Kirim<strong>{{ number_format($notaPembeli->ongkos_kirim, 0, ',', '.') }}</strong></div>
-      <div>Total<strong>{{ number_format($notaPembeli->total_harga, 0, ',', '.') }}</strong></div>
-      <div>Potongan {{ $notaPembeli->potongan_poin / 100 }} poin <strong>-{{ number_format($notaPembeli->potongan_poin, 0, ',', '.') }}</strong></div>
-      <div><strong><span>Total Bayar : {{ number_format($notaPembeli->total_setelah_poin, 0, ',', '.') }}</span></strong></div>
-    </div>
-
+      <tr><td colspan="2" style="height: 10px;"></td></tr>
+      <tr>
+        <td><strong>Total</strong></td>
+        <td style="text-align: right;"><strong>{{ number_format($totalBarang, 0, ',', '.') }}</strong></td>
+      </tr>
+      <tr>
+        <td>Ongkos Kirim</td>
+        <td style="text-align: right;"><strong>{{ number_format($notaPembeli->ongkos_kirim, 0, ',', '.') }}</strong></td>
+      </tr>
+      <tr>
+        <td><strong>Total</strong></td>
+        <td style="text-align: right;"><strong>{{ number_format($notaPembeli->total_harga, 0, ',', '.') }}</strong></td>
+      </tr>
+      <tr>
+        <td>Potongan {{ $notaPembeli->potongan_poin}} poin</td>
+        <td style="text-align: right;"><strong>-{{ number_format($notaPembeli->potongan_poin  * 100, 0, ',', '.')}}</strong></td>
+      </tr>
+      <tr>
+        <td><strong>Total Bayar</strong></td>
+        <td style="text-align: right;"><strong>{{ number_format($notaPembeli->total_setelah_poin, 0, ',', '.') }}</strong></td>
+      </tr>
+    </table>
     <div class="section">
       <div>Poin dari pesanan ini : {{ $notaPembeli->poin_pesanan }}</div>
       <div>Total poin customer : {{ $notaPembeli->total_poin }}</div>
     </div>
-
     <div class="section">
       <div>QC oleh: {{ $notaPembeli->pegawai->nama_pegawai }} ({{ $notaPembeli->pegawai->id_pegawai }})</div>
       <div>Diambil oleh:</div>
     </div>
-
     <div class="signature">
       (...........................................)<br>
       Tanggal: ........................

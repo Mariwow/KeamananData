@@ -373,7 +373,7 @@ class TransaksiPenjualanController extends Controller
                 ->setPaper('A4', 'portrait');
 
         $filename = 'nota_transaksi_' . $id_transaksi . '.pdf';
-
+    
         return $pdf->download($filename); // agar langsung terunduh
     }
 
