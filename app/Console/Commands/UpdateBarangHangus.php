@@ -15,24 +15,30 @@ class UpdateBarangHangus extends Command
 
     public function handle()
     {
-        $now = Carbon::now();
-        $count = 0;
+        \Log::info("🔍 Menjalankan pengecekan transaksi expired pada: " . now());
 
-        $transaksis = Transaksi_penjualan::with('detail_transaksi.barang')
-            ->where('tanggal_kirim_ambil', '<', $now)
-            ->get();
+    $now = Carbon::now();
 
-        foreach ($transaksis as $transaksi) {
+    $expiredTransaksis = Transaksi_penjualan::with('detail_transaksi.barang')
+        ->where('status_transaksi', 'belum dibayar')
+        ->where('batas_transaksi', '<', $now)
+        ->get();
+
+        \Log::info("📦 Jumlah transaksi ditemukan: " . $expiredTransaksis->count());
+
+        foreach ($expiredTransaksis as $transaksi) {
+            $transaksi->status_transaksi = 'gagal';
+            $transaksi->save();
+
+            \Log::info("✅ Transaksi {$transaksi->id_transaksi} disimpan dengan status: {$transaksi->status_transaksi}");
+
             foreach ($transaksi->detail_transaksi as $detail) {
                 $barang = $detail->barang;
-                if ($barang && $barang->status_barang !== 'hangus') {
-                    $barang->status_barang = 'hangus';
-                    $barang->save();
-                    $count++;
-                }
+                $barang->status_barang = 'tersedia';
+                $barang->save();
+
+                \Log::info("✅ Barang {$barang->id_barang} diubah jadi: {$barang->status_barang}");
             }
         }
-
-        $this->info("Berhasil menghanguskan {$count} barang.");
     }
 }

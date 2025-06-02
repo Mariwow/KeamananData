@@ -24,7 +24,7 @@ class TransaksiPenjualanController extends Controller
             ->where('id_pembeli', $idPembeli)
             ->get()
             ->sortByDesc(function($transaksi) {
-                return $transaksi->detail_transaksi->first()->nota_transaksi;
+                return optional($transaksi->detail_transaksi->first())->nota_transaksi;
             });
 
         return view('pesanan', compact('transaksis'));
@@ -68,7 +68,8 @@ class TransaksiPenjualanController extends Controller
         $transaksi->bukti_transfer = null;
         $transaksi->poin_pesanan = null;
         $transaksi->total_poin = null;
-        $transaksi->status_transaksi = 'belum dibayar'; // atau addHours(1), terserah kamu
+        $transaksi->status_transaksi = 'belum dibayar'; 
+        $transaksi->batas_transaksi = Carbon::now()->addMinutes(1);// atau addHours(1), terserah kamu
 
         $transaksi->save();
 

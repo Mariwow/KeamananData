@@ -48,7 +48,6 @@
       box-shadow: 0 10px 20px rgba(0,0,0,0.1);
       display: flex;
       align-items: center;
-      gap: 10px;
       border: 1px solid #ccc;
       margin: 30px 0px 0px 20px;
       height: 100%;
@@ -128,7 +127,7 @@
                 <p style="font-size: 18px; color: #016839; margin: 4px 0;"><strong>{{ session('poin_pembeli', '0') }}</strong></p>
                 <p style="font-size: 10px; text-align: center; margin: 0;"><strong>Unduh aplikasi untuk menukarkan poin dengan merchandise menarik!</strong></p>
             </div>
-            <div class="container-alamat" style=" justify-content: center; align-items: center; display: flex; flex-direction: column; gap: 6px; padding: 40px; box-sizing: border-box; margin-left: 20px; align-items: flex-start;">
+            <div class="container-alamat" style=" justify-content: center; align-items: center; display: flex; flex-direction: column; padding: 40px; box-sizing: border-box; margin-left: 20px; align-items: flex-start;">
             <ul class="nav nav-underline" style="margin-left: 21px; display: flex; gap: 30px; margin-top: -3px">
                 <li class="nav-item">
                     <a class="nav-link" style="color: #016839;" href="{{ route('profile') }}"><strong>Profile</strong></a>
@@ -153,10 +152,20 @@
                             <i class="bi bi-plus-lg me-2"></i>Tambah alamat baru
                         </button>
                     </form>
-                    @foreach ($alamatList as $alamat)
-                        <div class="border rounded p-3 mb-3 d-flex justify-content-between align-items-center" style="box-shadow: 0 2px 5px rgba(0,0,0,0.1); width: 1100px; ">
+                    @php
+                        $idAlamatUtama = $alamatList->min('id_alamat'); // cari id paling kecil
+                    @endphp
+                    @foreach ($alamatList as $alamat)   
+                        <div class="d-flex align-items-center position-relative">
+                            @if ($alamat->id_alamat == $idAlamatUtama)
+                                <span class="badge bg-success" style="width: 100%; height: 30px; padding-top: 8px">🏠 Alamat Utama</span>
+                            @endif 
+                        </div>                                                               
+                        <div class="border rounded p-3 mb-3 d-flex justify-content-between align-items-center" style="box-shadow: 0 2px 5px rgba(0,0,0,0.1); width: 1100px; margin-top: 0px;">
                             <div>
-                                <p class="mb-0">{{ $alamat->alamat }}</p>
+                                <p class="mb-0">
+                                    {{ $alamat->alamat }}
+                                </p>
                             </div>
                             <div class="d-flex gap-2">
                                 <form action="{{ url('/pembeli/alamat/' . $alamat->id_alamat) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus alamat ini?');">
@@ -166,12 +175,13 @@
                                         <i class="bi bi-trash me-2"></i>Hapus
                                     </button>
                                 </form>
-                                    <button class="submit" style="background-color: #016839; color: white; font-weight: bold; border-radius: 10px; width: 150px;"data-bs-toggle="modal" data-bs-target="#editAddressModal{{ $alamat->id_alamat }}">
-                                        <i class="bi bi-pencil-fill me-2"></i>Ubah
-                                    </button>
+                                <button class="submit" style="background-color: #016839; color: white; font-weight: bold; border-radius: 10px; width: 150px;"
+                                    data-bs-toggle="modal" data-bs-target="#editAddressModal{{ $alamat->id_alamat }}">
+                                    <i class="bi bi-pencil-fill me-2"></i>Ubah
+                                </button>
                             </div>
                         </div>
-                    @endforeach
+                     @endforeach
                 </div>
             </div>
         </div>

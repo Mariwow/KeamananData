@@ -403,4 +403,18 @@ class BarangController extends Controller
 
         return redirect()->back()->with('success', 'Barang dihapus dari keranjang');
     }
+    public function updateRating(Request $request)
+    {
+        $request->validate([
+            'id_barang' => 'required|exists:barangs,id_barang',
+            'rating' => 'required|integer|min:1|max:5',
+        ]);
+
+        $barang = Barang::findOrFail($request->id_barang);
+        $barang->status_rating = $request->rating;
+        $barang->save();
+
+        return redirect()->route('pesanan')->with('success', 'Rating berhasil disimpan.');
+    }
+
 }
