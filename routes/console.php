@@ -2,6 +2,9 @@
 
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
+
+Schedule::command('barang:update-hangus')->everyMinute(); // sementara pakai everyMinute untuk testing
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());

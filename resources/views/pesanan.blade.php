@@ -192,8 +192,12 @@
                                             bg-success 
                                         @elseif($transaksi->status_transaksi == 'diproses') 
                                             bg-warning 
+                                        @elseif($transaksi->status_transaksi == 'disiapkan') 
+                                            bg-success
                                         @elseif($transaksi->status_transaksi == 'gagal') 
                                             bg-danger 
+                                        @elseif($transaksi->status_transaksi == 'belum dibayar') 
+                                            bg-danger    
                                         @endif">
                                         {{ $transaksi->status_transaksi }}
                                     </span>
@@ -231,9 +235,30 @@
                                 <!-- Total Belanja -->
                                 <div class="d-flex flex-column justify-content-center align-items-center text-center" style="min-width: 200px;">
                                     <div class="fw-bold text-end">Total Belanja</div>
-                                    <div class="fw-bold fs-5 text-end" style="color: #016839;">Rp {{ number_format($transaksi->total_harga, 0, '.', '.') }}</div>
+                                    <div class="fw-bold fs-5 text-end" style="color: #016839;">Rp {{ number_format($transaksi->total_setelah_poin, 0, '.', '.') }}</div>
                                 </div>
                             </div>
+
+                            @if($transaksi->status_transaksi == 'belum dibayar')
+                                <div class="d-flex justify-content-end mt-3">
+                                    @php
+                                        $barangList = $details->map(function($d) {
+                                            return $d->barang->nama_barang;
+                                        })->toArray();
+                                    @endphp
+                                    
+                                    <button
+                                        class="btn btn-primary"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#buktiTransferModal"
+                                        data-nota="{{ $nota }}"
+                                        data-barang='@json($barangList)'
+                                        data-total="{{ $transaksi->total_setelah_poin }}"
+                                        data-transaksi="{{ $transaksi->id_transaksi }}">Kirim Bukti Transfer
+                                    </button>
+                                    <button class="btn btn-secondary ms-2" data-bs-toggle="modal" data-bs-target="#panduanPembayaran">Panduan Pembayaran</button>
+                                </div>
+                            @endif
 
                             <!-- Tombol Aksi -->
                             @if ($transaksi->status_transaksi !== 'gagal')
@@ -339,23 +364,27 @@
                 <hr />
                 <div>
                     <p class="mb-1"><strong>Pesanan anda :</strong></p>
-                    <p class="text-muted mb-0">Jaket Bayi MnH</p>
-                    <p class="text-muted">Boneka Teddy</p>
-                    <p class="mb-1"><strong>Total :</strong> <span class="text-success fw-bold">Rp 500.000</span></p>
-                    <p class="text-danger fw-semibold" style="font-size: 14px;">
-                    Mohon periksa kembali pesanan anda sebelum mengirim bukti transfer
-                    </p>
-                    <div class="mb-3">
-                        <label class="form-label fw-bold" for="uploadBukti">Pilih file</label>
-                        <input class="form-control2" type="file" id="uploadBukti" />
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-bold" for="catatan">Catatan (optional) :</label>
-                        <textarea class="form-control2" id="catatan" rows="3"></textarea>
-                    </div>
-                    <div class="d-grid">
-                        <button class="btn fw-bold" style="background-color: #016839; color: white; border-radius: 12px;">Simpan</button>
-                    </div>
+                    <p id="modalNota" class="text-muted"></p>
+                    <div id="modalBarang" class="mb-2"></div>
+                    <p class="mb-1"><strong>Total :</strong> <span id="modalTotal" class="text-success fw-bold"></span></p>
+
+                    <!-- Form -->
+                    <form id="buktiForm" action="" method="POST" enctype="multipart/form-data">
+                        @csrf
+                        <input type="hidden" name="id_transaksi" id="idTransaksi">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold" for="uploadBukti">Pilih file</label>
+                            <input class="form-control2" type="file" id="uploadBukti" name="bukti_transfer" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold" for="catatan">Catatan (optional) :</label>
+                            <textarea class="form-control2" id="catatan" name="catatan" rows="3"></textarea>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn fw-bold" style="background-color: #016839; color: white; border-radius: 12px;">Simpan</button>
+                        </div>
+                    </form>
+
                 </div>
             </div>
         </div>
@@ -371,7 +400,7 @@
                         Panduan Pembayaran <br>
                         Pembayaran melalui ATM dan m-banking dapat dilakukan melalui Bank Mandiri, Bank BNI, Bank BRI dan
                         Bank CIMB Niaga di seluruh Indonesia
-                        <br>
+                        <br></strong><br>
                         1. Silahkan melakukan transfer pada bank ACB dengan nomor rekening 6485433350 atas nama Raka
                         Pratama
                         <br>
@@ -379,7 +408,6 @@
                         transfer pada bagian kanan pesanan untuk bukti transfer berupa foto (.jpg .png .jpeg)
                         <br>
                         3. Pembeli dapat memberikan pesan yang bersifat opsional
-                        </strong>
                     </p>
                     <i type="button" class="fa-solid fa-rectangle-xmark rounded ms-auto" data-bs-dismiss="modal" aria-label="Close" style="color: #016839; font-size: 2.5rem; cursor: pointer;"></i>
                 </div>
@@ -468,6 +496,53 @@
             });
         });
     </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const modal = document.getElementById('buktiTransferModal');
+
+            if (!modal) return;
+
+            modal.addEventListener('show.bs.modal', function (event) {
+                const button = event.relatedTarget;
+
+                const nota = button.getAttribute('data-nota');
+                const barangJSON = button.getAttribute('data-barang');
+                const total = parseInt(button.getAttribute('data-total'));
+                const idTransaksi = button.getAttribute('data-transaksi');
+
+                // Set isi nota dan total
+                document.getElementById('modalNota').textContent = nota;
+                document.getElementById('modalTotal').textContent = total.toLocaleString('id-ID', {
+                    style: 'currency',
+                    currency: 'IDR'
+                });
+                document.getElementById('idTransaksi').value = idTransaksi;
+
+                // Render semua barang sebagai list bold
+                const barangContainer = document.getElementById('modalBarang');
+                barangContainer.innerHTML = ''; // Kosongkan isi sebelumnya
+
+                try {
+                    const barangList = JSON.parse(barangJSON || '[]');
+                    barangList.forEach(namaBarang => {
+                        const item = document.createElement('div');
+                        item.innerHTML = `<strong>${namaBarang}</strong>`;
+                        barangContainer.appendChild(item);
+                    });
+                } catch (e) {
+                    barangContainer.innerHTML = '<span class="text-danger">Gagal memuat daftar barang.</span>';
+                }
+
+                // (Optional) jika kamu pakai <form id="buktiForm">, set action-nya
+                const form = document.getElementById('buktiForm');
+                if (form) {
+                    form.action = `/transaksi/${idTransaksi}/upload-bukti`;
+                }
+            });
+        });
+    </script>
+
+<div id="countdown"></div>
 
 </body>
 </html>

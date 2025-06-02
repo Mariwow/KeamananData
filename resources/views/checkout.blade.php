@@ -1,288 +1,221 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Login Page</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>checkout</title>
   <style>
-    body, html {
-      margin: 0;
-      padding: 0;
-      height: 100%;
-      font-family: sans-serif;
-      overflow-x: hidden;
-    }
-    .backgroundHome {
-      min-height: 100vh;
-      background: #EFEFEF; /* perbaikan warna */
-      display: flex;
-      flex-direction: column;
-    }
-    .content-wrapper {
-      flex: 1;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      width: 100%;
-      max-width: 900px;
-      margin: 0 auto;
-    }
     .container-checkout {
-      background:rgb(255, 255, 255);
-      border-radius: 5px;
-      padding: 40px;
-      box-shadow: 0 10px 20px rgba(0,0,0,0.1);
       display: flex;
+      justify-content: center;
       align-items: center;
-      gap: 40px;
-      margin: 10px 60px 0px 60px;
-      width: auto;
-      height: auto;
-    }
-    .container-barangCO {
-      background:rgb(255, 255, 255);
-      border-radius: 5px;
-      padding: 40px;
-      box-shadow: 0 10px 20px rgba(0,0,0,0.1);
-      display: flex;
-      align-items: center;
-      gap: 40px;
-      max-width: 1200px;
-      width: 150px;
-      height: 150px;
-    }
-    .container-gratong {
-      background:rgb(255, 255, 255);
-      border-radius: 20px;
-      padding: 40px;
-      box-shadow: 0 10px 20px rgba(0,0,0,0.1);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      border: 1px solid #016839;
-      margin: 20px 0px 0px 30px;
-      height: 100px;
-      width: 470px;
-    }
-    .container-diskusi{
-      background: rgb(255, 255, 255);
-      border: 5px solid #016839;
-      border-radius: 20px;
-      padding: 40px;
-      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
-      display: flex;
+      padding: 80px 200px 0px 100px;
+      border-radius: 10px;
       flex-direction: column;
+    }
+    .checkout-item{
+      display: grid;
+      grid-template-columns: 1fr 3fr 1fr;
       align-items: center;
-      justify-content: center;
-      text-align: center;
-      gap: 20px;
+      justify-content: space-between;
       width: 100%;
-      height: 300px;
-    }
-    .container-chat{
-      background: rgb(255, 255, 255);
-      border: 2px solid #016839;
-      border-radius: 20px;
-      padding: 40px;
-      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      gap: 40px;
-      margin-top: -20px; /* Mengatur margin top agar tidak keluar */
-      width: 100%; /* Memastikan lebar penuh */
-      /* max-width: 470px; Batas lebar maksimum */
-      height: 100px;
-    }
-    .container-serupa {
-      background: rgb(255, 255, 255);
-      border: 1px solid #016839;
-      border-radius: 20px;
+      width-max:500px;
+      box-shadow: 0 5px 10px rgba(0,0,0,0.1);
       padding: 20px;
-      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
-      display: flex;
-      flex-wrap: wrap; /* supaya item turun baris jika tidak muat */
-      align-items: flex-start;
-      justify-content: space-between;
-      text-align: center;
-      gap: 10px;
+    }
+    .price{
+      font-weight: bold;
+      color:  #016839;
+    }
+    .checkout-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
       width: 100%;
-      max-width: 1000px;
-      height: auto; /* opsional untuk batas lebar /* tambahkan jika ukuran sempit */
+      background-color: white;
+      padding: 15px 20px;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+      z-index: 999;
     }
-    .logo {
-      width: 100px;
-      align-self: center;
+    .penitip-item {
+      font-weight: bold;
+      margin-bottom: 10px;
     }
-    footer {
-      background-color: #1a1a1a;
-      color: #fff;
-      padding: 30px 20px;
-      width: 100%;
-      border-radius: 10px 10px 0 0;
-      margin-top: auto;
-    }
-    .footer-container {
-      width: 100%;
-      max-width: 1100px;
-      margin: auto;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 30px;
-    }
-    .footer-links, .footer-social {
-      display: flex;
-      gap: 20px;
-      flex-wrap: wrap;
-    }
-    .footer-links a, .footer-social a {
-      color: #fff;
-      text-decoration: none;
-      font-size: 14px;
-    }
-    .custom-search-input {
-      height: 38px;
-      padding: 6px 12px;
-      font-size: 1rem;
-      line-height: 1.5;
-      border-radius: 0.375rem;
-    }
-    .custom-search-button {
-      height: 38px;
-      padding: 6px 12px;
-      font-size: 1rem;
-      line-height: 1.5;
-      border-radius: 0.375rem;
+    .container-checkout-menu{
+
     }
   </style>
-  <!-- Font Awesome for icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
-<div class="backgroundHome">
-  <nav class="navbar navbar-light" style="background-color: #ffffff; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
-    <div class="container-fluid d-flex align-items-center justify-content-between px-3 px-md-5 py-2">
-        <div class="d-flex align-items-center" style="margin-left: 100px;">
-          <img src="{{ asset('images/logo.png') }}" alt="logo" class="logo" style="height: 40px;" />
+  @include('navbar')
+  <div class ="container-checkout">
+  @php
+    $total = 0;
+    foreach ($checkoutItems as $item) {
+          $total += $item['harga_barang'];
+      }
+      $ongkir = 0;
+      if ($total < 1500000) {
+          $ongkir = 100000;
+      }
+  @endphp
+
+    @forelse($checkoutItems as $id => $item)
+    <div class="penitip-item">
+      <strong>{{ $item['nama_penitip'] }}</strong>
+    </div>
+      <div class="checkout-item">
+        <img style="height: 70px;" src="{{ asset('gambarBarang/' . ($item['foto_barang'] ?? 'default.png')) }}">
+        <div>
+          <strong>{{ $item['nama_barang'] }}</strong><br>
+        <span>Rp{{ number_format($item['harga_barang'], 0, ',', '.') }}</span>
         </div>
-        <form class="d-flex align-items-center" role="search">
-          <input class="form-control me-2 custom-search-input" type="search" placeholder="Search" aria-label="Search">
-          <button class="btn btn-outline-success custom-search-button" type="submit">Search</button>
-        </form>
-        <div class="d-flex align-items-center" style="margin-right: 100px;">
-          <i class="bi bi-cart-fill me-4" style="font-size: 1.75rem; color: #003c1f;"></i>
-        <div class="d-flex align-items-center gap-2" id="refoContainer" style="position: relative;">
-          <img src="{{ asset('images/profile.png') }}" alt="profile" class="rounded-circle" style="height: 44px; width: 44px;" />
-          <span class="fw-bold d-none d-sm-inline" id="refoName" style="cursor: pointer;">Refo</span>
+      </div>
+    @empty
+      <p>Tidak ada barang yang dipilih untuk checkout.</p>
+    @endforelse
+  </div>
+  <div class="container-checkout-menu">
+    <form action="{{ route('Transaksi_penjualan.store') }}" method="POST">
+    @csrf
+      <div class="container-shipping">
+      <p>Opsi Pengiriman</p>
+      <div class="container-shipping-option">
+          <input type="radio" name="pengiriman" value="Ambil Sendiri">
+          <label for="ambil-sendiri">Ambil Sendiri</label>
+          <input type="radio" name="pengiriman" value="Kurir">
+          <label for="jasa-pengiriman">Kurir</label>
+      </div>
+    </div>
+    <div class="container-address">
+      <p>Pilih Alamat</p>
+      <select name="id_alamat" class="form-select" id="alamatSelect" disabled>
+          <option value="" selected>-</option>
+          @forelse ($alamatList as $alamat)
+              <option value="{{ $alamat->id_alamat }}">{{ $alamat->alamat }}</option>
+          @empty
+              <option disabled>Tidak ada alamat yang mengandung "Yogyakarta"</option>
+          @endforelse
+      </select>
+    </div>
+    <div class="container-poin" >
+      <p>Jumlah Poin Anda</p>
+       <p style="font-size: 18px; color: #016839; margin: 4px 0;"><strong>{{ $pembeli->poin_pembeli }}</strong></p>
+      <div class="container-poin-exchange">
+        <p>Jumlah Poin yang ingin ditukar</p>
+        <div style="display: flex; gap: 8px; align-items: center;">
+            <input type="number" name="poin" id="poinInput"
+                  max="{{ $pembeli->poin_pembeli }}" min="0"
+                  class="form-control" style="max-width: 100px;">
+            <button type="button" class="btn btn-outline-success btn-sm" id="useAllPoin">
+                Gunakan Semua
+            </button>
         </div>
       </div>
     </div>
-  </nav>
-  <div style="margin-left: 100px; margin-top: 40px;">
-    <p style="font-size: 20px; color: #016839">
-        <strong>Pesanan Anda</strong>
-    </p>
-  </div>
-  <div class="container text-center">
-    <div class="row align-items-start">
-        <div class="col">
-        One of three columns
-        </div>
-        <div class="col">
-        One of three columns
-        </div>
-        <div class="col">
-        One of three columns
-        </div>
-        <div class="col">
-        One of three columns
-        </div>
+    <div class="container-price">
+      <p>Total Harga</p>
+      <p class="price">Rp{{ number_format($total, 0, ',', '.') }}</p>
     </div>
-  </div>
-  <div class="container-checkout">
-    <div class="container-barangCO">
-
+    <div>
+      <p>Poin yang akan didapatkan: <strong id="poinDapatText">0</strong></p>
     </div>
+      <input type="hidden" name="ongkir" id="ongkirHidden">
+      <input type="hidden" name="total_barang" id="totalBarangHidden">
+      <input type="hidden" name="total_harga" id="totalHargaHidden">
+      <input type="hidden" name="total_setelah_poin" id="totalSetelahHidden">
+      <input type="hidden" name="poin_input" id="potonganPoinHidden">
+    <button type="submit" class="btn btn-success" style="color:white;">Buat Pesanan</button>
+    </form>
   </div>
-  <!-- Footer -->
-  <footer class="pt-4 px-5">
-            <div class="row">
-                <div class="col-4 col-md">
-                    <h5 class="bold mb-4 mt-4">Reusemart</h5>
-                    <ul class="list-unstyled text-small">
-                        <li>
-                            <p class="m-0 mb-3 bold" style="color: #016839;">Contact us</p>
-                        </li>
-                        <li>
-                            <p class="m-0 mb-2"> reusemart@gmail.com</p>
-                        </li>
-                        <li>
-                            <p class="m-0 mb-2">+62-2345-6789</p>
-                        </li>
-                        <li>
-                            <p class="m-0 mb-2" style="width: 16rem;">Jalan Tambakbayan No.88, Babarsari, Depok,
-                                Sleman</p>
-                        </li>
-                    </ul>
-                </div>
-                <div class="col-4 col-md">
-                    <ul class="ms-5 list-unstyled text-small">
-                        <li><a href="{{ url('about') }}" class="text-decoration-none">
-                                <p class="bold mb-0" style="color:rgb(255, 255, 255); margin-top: 70px;">About</p>
-                            </a></li>
-                        <li><a href="{{ url('Terms') }}" class="text-decoration-none">
-                                <p class="bold mt-2" style="color:rgb(255, 255, 255);">Terms & Condition</p>
-                            </a></li>
-                        <li>
-                            <p class="bold mt-4" style="color:rgb(255, 255, 255);">Follow Us</p>
-                        </li>
-                        <li>
-                            <ul class="list-unstyled d-flex">
-                                <li><a class="link-light" href="https://facebook.com"><i
-                                            class="fa-brands fa-square-facebook fa-2x"></i></a></li>
-                                <li class="ms-3"><a class="link-light" href="https://instagram.com"><i
-                                            class="fa-brands fa-square-instagram fa-2x"></i></a></li>
-                                <li class="ms-3"><a class="link-light" href="https://x.com"><i
-                                            class="fa-brands fa-square-x-twitter fa-2x"></i></a></li>
-                                <li class="ms-3"><a class="link-light" href="https://linkedin.com"><i
-                                            class="fa-brands fa-linkedin fa-2x"></i></a></li>
-                            </ul>
-                        </li>
-                    </ul>
-                </div>
 
-                <div class="col-md-4">
-                    <h5 class="mt-5 text-center text-white bold">Get In Touch</h5>
-                    <h2 class="text-center text-white bold">Join Our Newsletter</p>
-                        <form class="d-flex mt-5">
-                            <input type="email" class="form-control" placeholder="Your email">
-                            <button type="submit" class="btn btn-dark ms-4 rounded-pill">Subscribe</button>
-                        </form>
-                </div>
-            </div>
-            <div class="text-center mt-5">
-                <p class="text-white pb-3 m-0"> Reusemart Copyright © 2025. All rights reserved.</p>
-            </div>
-        </footer>
-    <!-- Script Bootstrap -->
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js" integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"crossorigin="anonymous"></script>
-  <script>
-    document.querySelectorAll('.fa-eye-slash').forEach(function(icon) {
-      icon.addEventListener('click', function() {
-        const input = this.previousElementSibling;
-        const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
-        input.setAttribute('type', type);
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const poinInput = document.getElementById('poinInput');
+    const useAllBtn = document.getElementById('useAllPoin');
+    const pengirimanRadios = document.querySelectorAll('input[name="pengiriman"]');
+    const alamatSelect = document.getElementById('alamatSelect');
+    const priceElement = document.querySelector('.price');
 
-        this.classList.toggle('fa-eye');
-        this.classList.toggle('fa-eye-slash');
-      });
+    const ongkirHidden = document.getElementById('ongkirHidden');
+    const totalHargaHidden = document.getElementById('totalHargaHidden');
+    const totalSetelahHidden = document.getElementById('totalSetelahHidden');
+    const potonganPoinHidden = document.getElementById('potonganPoinHidden');
+
+    const maxPoin = {{ $pembeli->poin_pembeli }};
+    const totalBarang = {{ $total }}; // harga barang dari controller (tanpa ongkir)
+
+    function updateHarga() {
+        const pengiriman = document.querySelector('input[name="pengiriman"]:checked')?.value;
+
+        // Hitung ongkir dinamis
+        let ongkir = 0;
+        if (pengiriman === 'Kurir' && totalBarang < 1500000) {
+            ongkir = 100000;
+        }
+
+        // Hitung potongan poin
+        let poin = parseInt(poinInput.value) || 0;
+        poin = Math.max(0, Math.min(poin, maxPoin));
+        let potongan = poin * 100;
+
+        // Hitung total
+        const totalHarga = totalBarang + ongkir;
+        const totalSetelah = Math.max(0, totalHarga - potongan);
+
+        // Tampilkan
+        priceElement.textContent = 'Rp' + totalSetelah.toLocaleString('id-ID');
+
+        // Simpan ke hidden input
+        ongkirHidden.value = ongkir;
+        totalHargaHidden.value = totalHarga;
+        totalSetelahHidden.value = totalSetelah;
+        potonganPoinHidden.value = potongan;
+        totalBarangHidden.value = totalBarang; 
+
+        // Enable/disable alamat
+        alamatSelect.disabled = pengiriman !== 'Kurir';
+        if (pengiriman !== 'Kurir') alamatSelect.selectedIndex = 0;
+    }
+
+    // Event listeners
+    pengirimanRadios.forEach(radio => radio.addEventListener('change', updateHarga));
+    poinInput.addEventListener('input', updateHarga);
+    useAllBtn.addEventListener('click', () => {
+        poinInput.value = maxPoin;
+        updateHarga();
     });
-  </script>
 
-</div>
+    // Jalankan saat awal
+    updateHarga();
+});
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const totalBarang = {{ $total }}; 
+    const poinDapatText = document.getElementById('poinDapatText');
+    const poinDapatHidden = document.getElementById('poinDapatHidden');
+
+    function hitungPoin(totalBarang) {
+        let poin = Math.floor(totalBarang / 10000); // 1 poin tiap 10rb
+
+        if (totalBarang > 500000) {
+            const bonus = Math.floor(poin * 0.2); // bonus 20%
+            poin += bonus;
+        }
+
+        return poin;
+    }
+
+    const poin = hitungPoin(totalBarang);
+    poinDapatText.textContent = poin;
+    poinDapatHidden.value = poin;
+});
+</script>
+
+
+
+
 </body>
 </html>

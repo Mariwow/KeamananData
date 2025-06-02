@@ -115,6 +115,7 @@ class PenitipController extends Controller
             'no_ktp' => $request->no_ktp,
             'foto_ktp' => $fotoKtpPath,
             'id_jabatan' => '10',
+            'saldo' => '0',
         ]);
 
        return redirect()->back()->with('success', 'Penitip berhasil Ditambahkan!');

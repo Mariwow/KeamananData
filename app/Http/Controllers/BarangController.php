@@ -365,4 +365,42 @@ class BarangController extends Controller
         return $pdf->download("Nota-Penitipan-$nota.pdf");
     }
 
+    public function indexCart()
+    {
+        $cart = session()->get('cart', []);
+        return view('keranjang', compact('cart'));
+    }
+
+    public function addCart(Request $request)
+{
+    $id_barang = $request->input('id_barang');
+
+    // HARUS include 'images' dan 'penitip'
+    $barang = Barang::with(['penitip', 'images'])->findOrFail($id_barang);
+
+    $cart = session()->get('cart', []);
+
+    $cart[$id_barang] = [
+        'foto_barang' => optional($barang->images->first())->directory ?? 'default.png',
+        'nama_barang' => $barang->nama_barang,
+        'harga_barang' => $barang->harga_barang,
+        'nama_penitip' => $barang->penitip->nama_penitip,
+    ];
+
+    session()->put('cart', $cart);
+
+    return redirect()->route('barang.indexCart')->with('success', 'Barang berhasil ditambahkan ke keranjang');
+}
+
+    public function remove($id)
+    {
+        $cart = session()->get('cart', []);
+
+        if (isset($cart[$id])) {
+            unset($cart[$id]);
+            session()->put('cart', $cart);
+        }
+
+        return redirect()->back()->with('success', 'Barang dihapus dari keranjang');
+    }
 }

@@ -12,7 +12,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        //
+        $middleware
+            ->append(\Illuminate\Http\Middleware\HandleCors::class)
+            ->append(\Illuminate\Session\Middleware\StartSession::class)
+            ->append(\Illuminate\View\Middleware\ShareErrorsFromSession::class);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
