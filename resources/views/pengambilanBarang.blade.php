@@ -261,14 +261,22 @@
                         </div>
                         <div class="col border-end pe-4">
                             <strong>Status Transaksi</strong><br>
-                            @if(strtolower($t->status_transaksi) == 'gagal')
+                            @php
+                                $status = strtolower($t->status_transaksi);
+                            @endphp
+
+                            @if($status == 'hangus' || $status == 'gagal')
                                 <span style="font-weight: bold; color: red;">
-                                    {{ $t->status_transaksi }}
+                                    {{ strtoupper($t->status_transaksi) }}
+                                </span>
+                            @elseif($status == 'selesai')
+                                <span style="font-weight: bold; color: green;">
+                                    {{ strtoupper($t->status_transaksi) }}
                                 </span>
                             @else
                                 <form action="{{ route('update.status', $t->id_transaksi) }}" method="POST">
                                     @csrf
-                                    <select name="status_transaksi" class="form-select form-select-sm" {{ $t->status_transaksi == 'Selesai' ? 'disabled' : '' }} onchange="this.form.submit()">
+                                    <select name="status_transaksi" class="form-select form-select-sm" onchange="this.form.submit()">
                                         <option value="Disiapkan" {{ $t->status_transaksi == 'Disiapkan' ? 'selected' : '' }}>Disiapkan</option>
                                         <option value="Selesai" {{ $t->status_transaksi == 'Selesai' ? 'selected' : '' }}>Selesai</option>
                                     </select>
@@ -339,17 +347,21 @@
                                         </div>
                                     </div>
                                 @endif
-                                @if($t->status_transaksi == 'Gagal' && !empty($t->keterangan))
+                                <!-- @if($t->status_transaksi == 'Gagal' && !empty($t->keterangan))
                                     <div class="mt-2 text-danger">
                                         <strong>Catatan:</strong> {{ $t->keterangan }}
                                     </div>
-                                @endif
+                                @endif -->
                             </div>
                         </div>
                     </div>
-                    @if(!empty($t->tanggal_kirim_ambil) && $t->tanggal_kirim_ambil != '0000-00-00 00:00:00' && $t->status_transaksi != 'Selesai')
+                    @if(!empty($t->tanggal_kirim_ambil) && $t->tanggal_kirim_ambil != '0000-00-00 00:00:00' && $t->status_transaksi != 'Selesai' && $t->status_transaksi != 'HANGUS')
                         <div class="mt-2 text-warning">
                             <strong>Menunggu pengambilan sebelum:</strong> {{ \Carbon\Carbon::parse($t->tanggal_kirim_ambil)->translatedFormat('d M Y') }}
+                        </div>
+                    @elseif($t->status_transaksi == 'HANGUS')
+                        <div class="mt-2 text-warning">
+                            <strong>Pembeli Tidak Mengambil Barang Dalam Batas Waktu Yang Telah Ditentukan!!</strong>
                         </div>
                     @endif
                 </div>
