@@ -30,6 +30,7 @@ class Transaksi_penjualan extends Model
         'poin_pesanan',
         'total_poin',
         'status_transaksi',
+        'batas_transaksi',
     ];
 
     // Relationships

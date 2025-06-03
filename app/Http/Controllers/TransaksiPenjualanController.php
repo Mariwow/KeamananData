@@ -24,7 +24,7 @@ class TransaksiPenjualanController extends Controller
             ->where('id_pembeli', $idPembeli)
             ->get()
             ->sortByDesc(function($transaksi) {
-                return $transaksi->detail_transaksi->first()->nota_transaksi;
+                return optional($transaksi->detail_transaksi->first())->nota_transaksi;
             });
 
         return view('pesanan', compact('transaksis'));
@@ -68,8 +68,7 @@ class TransaksiPenjualanController extends Controller
         $transaksi->bukti_transfer = null;
         $transaksi->poin_pesanan = null;
         $transaksi->total_poin = null;
-        $transaksi->status_transaksi = 'belum dibayar'; // atau addHours(1), terserah kamu
-
+        $transaksi->status_transaksi = 'belum dibayar'; 
         $transaksi->save();
 
         // Ambil nota_transaksi terakhir (dari detail_transaksi)
@@ -562,4 +561,27 @@ class TransaksiPenjualanController extends Controller
 
         return redirect()->back()->with('success', 'Status berhasil diperbarui!');
     }
+    // app/Http/Controllers/TransaksiController.php
+    public function expire($id)
+    {
+        $transaksi = Transaksi_penjualan::with('detail_transaksi.barang')->find($id);
+
+        if (!$transaksi || $transaksi->status_transaksi !== 'belum dibayar') {
+            return response()->json(['message' => 'Transaksi tidak valid'], 400);
+        }
+
+        $transaksi->status_transaksi = 'gagal';
+        $transaksi->save();
+
+        foreach ($transaksi->detail_transaksi as $detail) {
+            $barang = $detail->barang;
+            if ($barang) {
+                $barang->status_barang = 'tersedia';
+                $barang->save();
+            }
+        }
+
+        return response()->json(['message' => 'Transaksi kadaluarsa dan status diperbarui.']);
+    }
+
 }

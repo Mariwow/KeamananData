@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pesanan Page</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
@@ -181,12 +182,8 @@
                             $transaksi = $transaksiGroup->first();
                             $details = $transaksi->detail_transaksi;
                         @endphp
-                        <div class="mt-4 mx-4 p-3 border rounded" style="background-color: #fff; border: 1px solid #ccc; width: 1130px;">
-                            <div class="d-flex flex-column mb-3">
-                                {{-- Tanggal Lunas dan Nomor Nota --}}
-                                <div class="d-flex align-items-center mb-2 position-relative">
-                                    <small class="text-muted me-2">{{ \Carbon\Carbon::parse($transaksi->tgl_lunas)->format('d/m/Y') }} || </small>
-
+                        <div class="mt-4 mx-4 border rounded" style="background-color: #fff; border: 1px solid #ccc; width: 1130px;">
+                            <div class="d-flex align-items-center mb-2 position-relative">
                                     <span class="badge position-absolute top-50 start-50 translate-middle 
                                         @if($transaksi->status_transaksi == 'berhasil') 
                                             bg-success 
@@ -197,11 +194,15 @@
                                         @elseif($transaksi->status_transaksi == 'gagal') 
                                             bg-danger 
                                         @elseif($transaksi->status_transaksi == 'belum dibayar') 
-                                            bg-danger    
-                                        @endif">
+                                            bg-danger 
+                                        @endif" style="width: 100%; height: 30px;">
                                         {{ $transaksi->status_transaksi }}
                                     </span>
-
+                                </div>
+                            <div class="d-flex flex-column p-3">
+                                {{-- Tanggal Lunas dan Nomor Nota --}}
+                                <div class="d-flex align-items-center mb-2 position-relative">
+                                    <small class="text-muted me-2">{{ \Carbon\Carbon::parse($transaksi->tgl_lunas)->format('d/m/Y') }} || </small>
                                     <small class="text-muted ms-1">nomor nota : {{ $nota }}</small>
                                 </div>
 
@@ -210,12 +211,27 @@
                                     <div class="text-danger fw-bold mt-1">Anda Gagal Melakukan Pembayaran</div>
                                 @endif
                             </div>
-
-                            <div class="d-flex justify-content-between">
+                            <div class="d-flex justify-content-between p-3">
                                 <!-- Daftar Produk -->
                                 <div class="flex-grow-1">
                                     @foreach ($details as $detail)
-                                        <div class="d-flex align-items-center border-bottom pb-2 mb-2">
+                                    <div class="border-bottom pb-2 mb-2">
+                                        <div style="float: right; margin-right: 30px;">
+                                            @if($transaksi->status_transaksi === 'berhasil' && $detail->barang->rating_barang == null)
+                                                <button class="btn btn-success"
+                                                    data-bs-toggle="modal" 
+                                                    data-barang="{{ $detail->barang->nama_barang }}"
+                                                data-penitip="{{ $detail->barang->penitip->nama_penitip }}"
+                                                    data-harga="{{ $detail->barang->harga_barang }}"
+                                                    data-gambar="{{ asset('gambarBarang/' . optional($detail->barang->images->first())->directory) }}"
+                                                    data-id-barang="{{ $detail->barang->id_barang }}"
+                                                    data-id-transaksi="{{ $transaksi->id_transaksi }}"
+                                                    data-bs-target="#beriPenilaian" style="color:white;">
+                                                    Beri Penilaian
+                                                </button>
+                                            @endif
+                                        </div>
+                                        <div class="d-flex">
                                             <img src="{{ asset('gambarBarang/' . optional($detail->barang->images->first())->directory) }}" alt="jaket" class="me-3" style="width: 60px; height: 60px; object-fit: cover;">
                                             <div>
                                                 <div><strong>{{ $detail->barang->nama_barang }}</strong></div>
@@ -223,6 +239,8 @@
                                                 <div class="fw-bold" style="color: #016839;"> Rp {{ number_format($detail->barang->harga_barang, 0, '.', '.') }}</div>
                                             </div>
                                         </div>
+                                    </div>   
+    
                                     @endforeach
 
                                     {{-- Metode Pengiriman dan Ongkir ditampilkan SEKALI di bawah daftar barang --}}
@@ -240,7 +258,7 @@
                             </div>
 
                             @if($transaksi->status_transaksi == 'belum dibayar')
-                                <div class="d-flex justify-content-end mt-3">
+                                <div class="d-flex justify-content-end me-5">
                                     @php
                                         $barangList = $details->map(function($d) {
                                             return $d->barang->nama_barang;
@@ -254,7 +272,7 @@
                                         data-nota="{{ $nota }}"
                                         data-barang='@json($barangList)'
                                         data-total="{{ $transaksi->total_setelah_poin }}"
-                                        data-transaksi="{{ $transaksi->id_transaksi }}">Kirim Bukti Transfer
+                                        data-transaksi="{{ $detail->id_barang}}">Kirim Bukti Transfer
                                     </button>
                                     <button class="btn btn-secondary ms-2" data-bs-toggle="modal" data-bs-target="#panduanPembayaran">Panduan Pembayaran</button>
                                 </div>
@@ -278,9 +296,13 @@
                                         @endif
                                     </div>
                                 </div>
+                                @if($transaksi->status_transaksi === 'belum dibayar')
+                                   <p style="font-weight: bold; margin-left: 15px;">Batas Pembayaran: <span id="timer-{{ $transaksi->id_transaksi }}" style="color: red;"></span></p>
+                                @endif
                             @endif
                         </div>
-                    @endforeach
+                    @endforeach 
+                   
                 @endif
             </div>
         </div>
@@ -367,6 +389,11 @@
                     <p id="modalNota" class="text-muted"></p>
                     <div id="modalBarang" class="mb-2"></div>
                     <p class="mb-1"><strong>Total :</strong> <span id="modalTotal" class="text-success fw-bold"></span></p>
+                    <form action="{{ route('transaksi.uploadBukti', 25) }}" method="POST" enctype="multipart/form-data">
+    @csrf
+    <input type="file" name="buktti_transfer">
+    <button type="submit">Kirim</button>
+</form>
 
                     <!-- Form -->
                     <form id="buktiForm" action="" method="POST" enctype="multipart/form-data">
@@ -375,10 +402,6 @@
                         <div class="mb-3">
                             <label class="form-label fw-bold" for="uploadBukti">Pilih file</label>
                             <input class="form-control2" type="file" id="uploadBukti" name="bukti_transfer" />
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label fw-bold" for="catatan">Catatan (optional) :</label>
-                            <textarea class="form-control2" id="catatan" name="catatan" rows="3"></textarea>
                         </div>
                         <div class="d-grid">
                             <button type="submit" class="btn fw-bold" style="background-color: #016839; color: white; border-radius: 12px;">Simpan</button>
@@ -434,30 +457,31 @@
         </div>
     </div>
 
-    <!-- Modal -->
+    <!-- Modal Penilaian -->
     <div class="modal fade" id="beriPenilaian" tabindex="-1" aria-labelledby="beriPenilaian" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered">
-            <div class="modal-content p-4" style="border-radius: 20px;">
-                <div class="d-flex align-items-center mb-2">
-                    <span class="me-2" style="font-size: 20px; color: black;"><strong>Beri Penilaian</strong></span>
-                    <i type="button" class="fa-solid fa-rectangle-xmark rounded ms-auto" data-bs-dismiss="modal" aria-label="Close" style="color: #016839; font-size: 2.5rem; cursor: pointer;"></i>
-                </div>
-                <div class="d-flex justify-content-between">
-                    <!-- Daftar Produk -->
-                    <div class="flex-grow-1">
-                        <!-- Produk 1 -->
-                        <div class="d-flex align-items-center border-bottom pb-2 mb-2">
-                            <img src="{{ asset('images/jaketBayi.png') }}" alt="jaket" class="me-3" style="width: 60px; height: 60px; object-fit: cover;">
-                            <div>
-                                <div><strong>Jaket Bayi MnH</strong></div>
-                                <div class="text-muted small">Ibu Suryati</div>
-                                <div class="fw-bold" style="color: #016839;">Rp 200.000</div>
+            <form method="POST" id="formRating" action="{{ route('barang.updateRating', ['id' => $detail->barang->id_barang]) }}">
+                @csrf
+                @method('PUT') {{-- karena kita update data --}}
+                <div class="modal-content p-4" style="border-radius: 20px;">
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="me-2" style="font-size: 20px; color: black;"><strong>Beri Penilaian</strong></span>
+                        <i type="button" class="fa-solid fa-rectangle-xmark rounded ms-auto" data-bs-dismiss="modal" aria-label="Close" style="color: #016839; font-size: 2.5rem; cursor: pointer;"></i>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <!-- Daftar Produk -->
+                        <div class="flex-grow-1">
+                            <div class="d-flex align-items-center border-bottom pb-2 mb-2">
+                                <img id="gambarBarang" src="" class="me-3" style="width: 60px; height: 60px; object-fit: cover;">
+                                <div>
+                                    <div><strong id="namaBarang">Barang: </strong></div>
+                                    <div class="text-muted small" id="namaPenitip">Penitip: </div>
+                                    <div class="fw-bold" style="color: #016839;" id="hargaBarang">Harga: </div>
+                                </div>
                             </div>
                         </div>
-                    </div>
 
-                    <!-- Total Belanja -->
-                    <div class="d-flex flex-column justify-content-center align-items-center text-center" style="min-width: 200px;">
+                         <div class="d-flex flex-column justify-content-center align-items-center text-center" style="min-width: 200px;">
                         <div class="fw-bold text-end">Rating</div>
                         <div class="d-flex rating">
                             <span class="fa fa-star star" data-value="1"></span>
@@ -467,17 +491,22 @@
                             <span class="fa fa-star star" data-value="5"></span>
                         </div>
                         <input type="hidden" name="rating" id="ratingValue">
+                        <input type="hidden" name="id_transaksi" id="idTransaksi">
+                        <input type="hidden" name="id_barang" id="idBarang">
                     </div>
                 </div>
-                <!-- Total + Countdown -->
+
                 <div class="d-flex justify-content-center align-items-center mb-2 mt-3">
-                    <button class="btn fw-bold py-2 text-white" style="font-size: 20px; background-color:#016839; width: 200px;" data-bs-dismiss="modal" aria-label="Close">
-                        OKE
-                    </button>
+                    <button type="submit" class="btn fw-bold py-2 text-white" style="font-size: 20px; background-color:#016839; width: 200px;" id="submitRating" aria-label="Close">
+                            Simpan
+                        </button>
                 </div>
             </div>
+            </form>
         </div>
     </div>
+
+
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
@@ -541,8 +570,105 @@
             });
         });
     </script>
+    
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    @foreach ($transaksis as $transaksi)
+        @if($transaksi->status_transaksi === 'belum dibayar')
+            const deadline{{ $transaksi->id_transaksi }} = new Date("{{ $transaksi->tanggal_pesan }}").getTime() + 60000;
+            const timerElement{{ $transaksi->id_transaksi }} = document.getElementById("timer-{{ $transaksi->id_transaksi }}");
 
-<div id="countdown"></div>
+            const countdown{{ $transaksi->id_transaksi }} = setInterval(function () {
+                const now = new Date().getTime();
+                const distance = deadline{{ $transaksi->id_transaksi }} - now;
+                
+                console.log("TIMER ELEMENT", timerElement{{ $transaksi->id_transaksi }});
+
+                if (distance < 0) {
+                    clearInterval(countdown{{ $transaksi->id_transaksi }});
+                    timerElement{{ $transaksi->id_transaksi }}.innerHTML = "❌ Waktu habis";
+
+                    // Kirim permintaan PATCH ke web route
+                    fetch("{{ url('/transaksi/expire/' . $transaksi->id_transaksi) }}", {
+                        method: "PATCH",
+                        headers: {
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                            'Content-Type': 'application/json'
+                        }
+                    }).then(response => {
+                        if (response.ok) {
+                            console.log("Status updated.");
+                        } else {
+                            console.error("Failed to update.");
+                        }
+                    });
+                } else {
+                    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                    timerElement{{ $transaksi->id_transaksi }}.innerHTML = minutes + "m " + seconds + "s ";
+                }
+            }, 1000);
+        @endif
+    @endforeach
+});
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const modal = document.getElementById('beriPenilaian');
+
+        modal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            const idTransaksi = button.getAttribute('data-id-transaksi');
+            const barang = button.getAttribute('data-barang');
+            const idBarang = button.getAttribute('data-id-barang');
+            const penitip = button.getAttribute('data-penitip');
+            const harga = button.getAttribute('data-harga');
+
+            // Set data isi konten modal
+            modal.querySelector('#gambarBarang').src = button.getAttribute('data-gambar') || '{{ asset('images/default-image.png') }}';
+            modal.querySelector('#namaBarang').textContent = 'Barang: ' + barang;
+            modal.querySelector('#idTransaksi').value = idTransaksi;
+            modal.querySelector('#namaPenitip').textContent = 'Penitip: ' + penitip;
+            modal.querySelector('#hargaBarang').textContent = 'Harga: ' + parseInt(harga).toLocaleString('id-ID', {
+                style: 'currency',
+                currency: 'IDR'
+            });
+            modal.querySelector('#idBarang').value = idBarang;
+
+            // 🚀 Set action form dinamis berdasarkan idBarang
+            const form = document.getElementById('formRating');
+            form.action = `/barang/${idBarang}/rating`;
+        });
+
+        // ⭐️ Rating star click handler
+        const stars = document.querySelectorAll('.star');
+        const ratingInput = document.getElementById('ratingValue');
+        stars.forEach((star, index) => {
+            star.addEventListener('click', () => {
+                const rating = index + 1;
+                ratingInput.value = rating;
+                stars.forEach((s, i) => s.classList.toggle('filled', i < rating));
+            });
+        });
+
+        // 🧪 Validasi dan debug rating
+        document.getElementById('submitRating').addEventListener('click', (e) => {
+            const rating = document.getElementById('ratingValue').value;
+            const idBarang = document.getElementById('idBarang').value;
+
+            if (!rating) {
+                e.preventDefault();
+                alert('Silakan pilih rating terlebih dahulu.');
+                return;
+            }
+
+            console.log('Rating:', rating);
+            console.log('ID Barang:', idBarang);
+        });
+    });
+</script>
 
 </body>
 </html>

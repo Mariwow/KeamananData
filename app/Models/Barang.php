@@ -32,6 +32,7 @@ class Barang extends Model
         'tanggal_akhir',
         'batas_ambil',
         'tanggal_ambil',
+        'status_rating',
     ];
 
     public $timestamps = false;

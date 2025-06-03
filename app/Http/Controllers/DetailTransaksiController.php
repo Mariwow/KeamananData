@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Detail_transaksi;
 use Illuminate\Http\Request;
+use App\Models\Barang;
 
 class DetailTransaksiController extends Controller
 {

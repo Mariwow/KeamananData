@@ -13,40 +13,47 @@ class BatalkanTransaksiExpired extends Command
      *
      * @var string
      */
-    protected $signature = 'app:batalkan-transaksi-expired';
+    protected $signature = 'transaksi:batalkan-expired';
 
     /**
      * The console command description.
      *
      * @var string
      */
-    protected $description = 'Membatalkan transaksi jika bukti transfer belum diunggah dalam waktu tertentu';
+    protected $description = 'Batalkan transaksi yang belum dibayar setelah 1 menit';
 
     /**
      * Execute the console command.
      */
     public function handle()
     {
-        $now = Carbon::now();
+        \Log::info("🔍 Menjalankan pengecekan transaksi expired pada: " . now());
 
-        $expiredTransaksis = Transaksi_penjualan::where('status_transaksi', 'belum dibayar')
-            ->where('batas_pembayaran', '<', $now)
-            ->get();
+    $now = Carbon::now();
 
-        foreach ($expiredTransaksis as $transaksi) {
-            $transaksi->status_transaksi = 'gagal';
-            $transaksi->save();
+    $expiredTransaksis = Transaksi_penjualan::with('detail_transaksi.barang')
+        ->where('status_transaksi', 'belum dibayar')
+        ->where('batas_transaksi', '<', $now)
+        ->get();
 
-            // Ubah status barang kembali jadi 'tersedia'
-            foreach ($transaksi->detail_transaksi as $detail) {
-                $barang = $detail->barang;
-                $barang->status_barang = 'tersedia';
-                $barang->save();
-            }
-            $this->info("Transaksi ID {$transaksi->id_transaksi} dibatalkan.");
-            $this->info("Command dijalankan pada " . now());
+    \Log::info("📦 Jumlah transaksi ditemukan: " . $expiredTransaksis->count());
+
+    foreach ($expiredTransaksis as $transaksi) {
+        $transaksi->status_transaksi = 'gagal';
+        $transaksi->save();
+
+        \Log::info("✅ Transaksi {$transaksi->id_transaksi} disimpan dengan status: {$transaksi->status_transaksi}");
+
+        foreach ($transaksi->detail_transaksi as $detail) {
+            $barang = $detail->barang;
+            $barang->status_barang = 'tersedia';
+            $barang->save();
+
+            \Log::info("✅ Barang {$barang->id_barang} diubah jadi: {$barang->status_barang}");
         }
-        return 0;
+    }
+
+    return 0;
     }
     
 
