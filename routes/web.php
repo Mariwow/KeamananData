@@ -270,3 +270,5 @@ Route::any('{any}', function () {
     Log::info('Fallback route triggered', ['url' => request()->url(), 'method' => request()->method()]);
     abort(404, 'Route fallback triggered');
 })->where('any', '.*');
+
+Route::get('/penjualan/{id}', [BarangController::class, 'showPenjualan']);

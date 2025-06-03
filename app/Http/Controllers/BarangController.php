@@ -266,7 +266,7 @@ class BarangController extends Controller
             'status_barang' => 'nullable|string',
         ]);
 
-        if ($request->status_barang === 'diambil' && $barang->status_barang !== 'diambil') {
+        if ($request->status_barang === 'Diambil Kembali' && $barang->status_barang !== 'Diambil Kembali') {
             $validated['tanggal_ambil'] = now(); // atau now('Asia/Jakarta')
         }
 
@@ -403,6 +403,7 @@ class BarangController extends Controller
 
         return redirect()->back()->with('success', 'Barang dihapus dari keranjang');
     }
+
     public function updateRating(Request $request, $id)
     {
         $request->validate([
@@ -445,4 +446,12 @@ class BarangController extends Controller
         return redirect()->route('barang.indexCart')->with('success', 'Barang berhasil dihapus dari keranjang');
     }
 
+    public function showPenjualan($id)
+    {
+        $penjualan = Penitip::with('barang')->findOrFail($id);
+        return view('penjualan', compact('penjualan'));
+    }
+
 }
+
+

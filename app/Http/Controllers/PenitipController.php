@@ -39,6 +39,16 @@ class PenitipController extends Controller
 
     //     return view('kelolaPenitip', compact('penitipList'));
     // }
+    public function saveFcmToken(Request $request)
+    {
+        // Validasi token FCM
+        $request->validate([
+            'fcm_token' => 'required|string',
+        ]);
+        // Simpan token FCM ke pengguna yang terautentikasi
+        $request->user()->update(['fcm_token' => $request->fcm_token]);
+        return response()->json(['message' => 'Token FCM disimpan']);
+    }
 
     public function index(Request $request)
     {
@@ -115,6 +125,7 @@ class PenitipController extends Controller
             'no_ktp' => $request->no_ktp,
             'foto_ktp' => $fotoKtpPath,
             'id_jabatan' => '10',
+            'saldo' => '0',
         ]);
 
        return redirect()->back()->with('success', 'Penitip berhasil Ditambahkan!');
@@ -203,7 +214,7 @@ class PenitipController extends Controller
         if ($barang->status_perpanjangan === 'ya') {
             return redirect()->back()->with('error', 'Masa penitipan hanya bisa diperpanjang satu kali.');
         }
-
+        
         $barang->tanggal_akhir = Carbon::parse($barang->tanggal_akhir)->addDays(30);
         $barang->batas_ambil = Carbon::parse($barang->tanggal_akhir)->addDays(3);
         $barang->status_perpanjangan = 'ya';

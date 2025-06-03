@@ -185,44 +185,40 @@
             </li>
         </ul>
     </div>
-    <div class="container-daftarBarang">
-        <img src="{{ asset('images/ikatpinggang.png') }}" alt=""  style="height: 44px; width: 44px;"/>
-        <div class="container text-center">
-            <div class="row">
-                <div class="col">
-                    <strong>Ikat Pinggang LV</strong><br>
-                    <span style="color: #016839; font-weight: bold;">Rp 200.000</span>
+    @if(isset($penjualan) && $penjualan->barang)
+        @foreach ($penjualan->barang->where('status_barang', 'terjual') as $barang)
+            <div class="container-daftarBarang mt-3 p-3 border rounded">
+                <img src="{{ asset('images/ikatpinggang.png') }}" alt="" style="height: 44px; width: 44px;" />
+                <div class="container text-center">
+                    <div class="row">
+                        <div class="col">
+                            <strong>{{ $barang->nama_barang }}</strong><br>
+                            <span style="color: #016839; font-weight: bold;">
+                                Rp {{ number_format($barang->harga_barang, 0, ',', '.') }}
+                            </span>
+                        </div>
+                        <div class="col">
+                            <strong>Profit</strong><br>
+                            <span style="color: #016839; font-weight: bold;">
+                                + Rp {{ number_format($barang->harga_barang, 0, ',', '.') }}
+                            </span>
+                        </div>
+                        <div class="col">
+                            <strong>Tanggal Terjual</strong><br>
+                            <span style="color: #016839; font-weight: bold;">
+                                {{ \Carbon\Carbon::parse($barang->tanggal_ambil)->translatedFormat('d F Y') }}
+                            </span>
+                        </div>
+                    </div>
                 </div>
-                <div class="col">
-                    <strong>Profit</strong><br>
-                    <span style="color: #016839; font-weight: bold;">+ Rp 200.000</span>
-                </div>
-                <div class="col">
-                    <strong>Tanggal Terjual</strong><br>
-                    <span style="color: #016839; font-weight: bold;">02 Mei 2025</span>
-                </div>
+                @if (strtolower($barang->status_perpanjangan) === 'ya')
+                    <span class="badge text-bg-success mt-2">Diperpanjang</span>
+                @endif
             </div>
-        </div>
-        <span class="badge text-bg-success">Diperpanjang</span>
-    </div>
-    <div class="container-daftarBarang">
-        <img src="{{ asset('images/ikatpinggang.png') }}" alt=""  style="height: 44px; width: 44px;"/>
-        <div class="container text-center">
-            <div class="row">
-                <div class="col">
-                    <strong>Ikat Pinggang LV</strong><br>
-                    <span style="color: #016839; font-weight: bold;">Rp 200.000</span>
-                </div>
-                <div class="col">
-                    <strong>Profit</strong><br>
-                    <span style="color: #016839; font-weight: bold;">+ Rp 200.000</span>
-                </div>
-                <div class="col">
-                    <strong>Tanggal Terjual</strong><br>
-                    <span style="color: #016839; font-weight: bold;">02 Mei 2025</span>
-                </div>
-            </div>
-        </div>
+        @endforeach
+    @else
+        <p>Tidak ada data penjualan tersedia.</p>
+    @endif
     </div>
   </div>
 </div>

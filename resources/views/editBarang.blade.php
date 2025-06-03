@@ -219,7 +219,8 @@
 
                 <div class="mb-3">
                     <label for="status_barang" class="form-label">Status</label>
-                    <select class="form-control" name="status_barang" value="{{ $barang->status_barang }}" required>
+                    <select class="form-control" name="status_barang" required 
+                        @if($barang->status_barang == 'Diambil Kembali') disabled @endif>
                         <option value="Tersedia" {{ $barang->status_barang == 'Tersedia' ? 'selected' : '' }}>Tersedia</option>
                         <option value="diambil" {{ $barang->status_barang == 'diambil' ? 'selected' : '' }}>diambil</option>
                         <option value="Diambil Kembali" {{ $barang->status_barang == 'Diambil Kembali' ? 'selected' : '' }}>Diambil Kembali</option>
