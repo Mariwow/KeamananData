@@ -280,6 +280,10 @@
                             @if ($item->status_barang == 'diambil')
                                 <div class="text-danger" style="font-weight: bold;">Barang akan diambil</div>
                             @endif
+
+                            @if ($item->status_barang == 'Diambil Kembali')
+                                <div class="text-warning" style="font-weight: bold;">Barang Sukses Diambil Pemilik</div>
+                            @endif
                         </div>
                         
                     </div>

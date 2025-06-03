@@ -69,7 +69,7 @@
       gap: 10px;
       border: 1px solid #ccc;
       margin: 30px 0px 0px 20px;
-      height: 550px;
+      height: auto;
       width: 1200px;
     }
     .container-daftarBarang{
@@ -212,40 +212,47 @@
 
         <div class="container-saldo">
             <p style="font-size: 18px; margin: 0;"><strong>Saldo 💸</strong></p>
-            <p style="font-size: 18px; color: #016839; margin: 4px 0;"><strong>Rp 200.000</strong></p>
+            <p style="font-size: 18px; color: #016839; margin: 4px 0;"><strong>Rp {{ $penitip->saldo }}</strong></p>
             <p style="font-size: 10px; text-align: center; margin: 0;"><strong>Ayo tingkatkan lagi penjualanmu !</strong></p>
         </div>
     </div>
     <div class="container-profile"style="flex-direction: column; align-items: stretch;">
-    <div>
-        <ul class="nav nav-underline custom-tabs" style="margin-top: -30px; margin-left: -20px;">
-            <li class="nav-item" style="margin-right: 20px;">
-                <a class="nav-link" id="tab-profilePenitip" onclick="window.location.href='/profilePenitip';"><strong>Profile</strong></a>
-            </li>
-            <li class="nav-item" style="margin-right: 20px;">
-                <a class="nav-link" id="tab-daftarBarang" onclick="window.location.href='/daftarBarang';"><strong>Daftar Barang</strong></a>
-            </li>
-            <li class="nav-item" style="margin-right: 20px;">
-                <a class="nav-link" id="tab-penjualan" onclick="window.location.href='/penjualan';"><strong>Penjualan</strong></a>
-            </li>
-        </ul>
-    </div>
-    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
-        <div style="display: flex; align-items: center; gap: 10px;">
-            <form  method="GET" action="{{ route('penitip.daftarBarang') }}" class="search-container" style="display: flex; align-items: center; gap: 5px;">
-                <input type="text" placeholder="Cari Barang Anda" name="search" />
-                <button type="submit">
-                    <i class="bi bi-search"></i>
-                </button>
-            </form>
+        <div>
+            <ul class="nav nav-underline custom-tabs" style="margin-top: -30px; margin-left: -20px;">
+                <li class="nav-item" style="margin-right: 20px;">
+                    <a class="nav-link" id="tab-profilePenitip" onclick="window.location.href='/profilePenitip';"><strong>Profile</strong></a>
+                </li>
+                <li class="nav-item" style="margin-right: 20px;">
+                    <a class="nav-link" id="tab-daftarBarang" onclick="window.location.href='/daftarBarang';"><strong>Daftar Barang</strong></a>
+                </li>
+                <li class="nav-item" style="margin-right: 20px;">
+                    <a class="nav-link" id="tab-penjualan" onclick="window.location.href='/penjualan';"><strong>Penjualan</strong></a>
+                </li>
+            </ul>
         </div>
-    </div>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <form  method="GET" action="{{ route('penitip.daftarBarang') }}" class="search-container" style="display: flex; align-items: center; gap: 5px;">
+                    <input type="text" placeholder="Cari Barang Anda" name="search" />
+                    <button type="submit">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
     @foreach ($barang as $item)
     <div class="container-daftarBarang">
-        @php
-            $firstImage = $item->images->first();
-        @endphp
-        <img src="{{ asset('gambarBarang/' . ($firstImage ? $firstImage->directory : 'default.png')) }}" alt="Gambar Barang" style="height: 44px; width: 44px;" />
+       <div class="d-flex flex-column align-items-center">
+            @foreach ($item->images->take(2) as $img)
+                <img src="{{ asset('gambarBarang/' . $img->directory) }}" alt="Gambar Barang" style="height: 44px; width: 44px; object-fit: cover; border-radius: 5px; margin-bottom: 5px;" />
+            @endforeach
+
+            @if ($item->images->count() < 2)
+                @for ($i = $item->images->count(); $i < 2; $i++)
+                    <img src="{{ asset('images/default.png') }}" alt="Default" style="height: 44px; width: 44px; object-fit: cover; border-radius: 5px; margin-bottom: 5px;" />
+                @endfor
+            @endif
+        </div>
             <div class="container text-center" style="padding-bottom: 0px; width:100%;">
                 <div class="row">
                     <div class="col">
@@ -257,7 +264,7 @@
                         <span style="color: #016839; font-weight: bold;">{{ $item->status_barang }}</span>
                     </div>
                     <div class="col">
-                        <strong>Masa Habis Penitipan</strong><br>
+                        <strong>Tanggal Habis</strong><br>
                         <span style="color: #016839; font-weight: bold;">
                             {{
                                 optional(optional($item->tanggal_akhir))
@@ -276,87 +283,132 @@
                             }}
                         </span>
                     </div>
-                    <!-- <div class="col">
+                    <div class="col">
                         <strong>Tanggal Ambil</strong><br>
                         <span style="color: #016839; font-weight: bold;">
                             {{
-                                optional(optional($item->tanggal_ambil))
+                                (!empty($item->tanggal_ambil) && $item->tanggal_ambil !== '0000-00-00')
                                     ? \Carbon\Carbon::parse($item->tanggal_ambil)->translatedFormat('d M Y')
                                     : '-'
                             }}
                         </span>
-                    </div> -->
+                    </div>
                     <div class="col">
-                        @if($item->status_perpanjangan !== 'ya')
-                            <button type="button" class="btn btn-success text-white" data-bs-toggle="modal" data-bs-target="#perpanjangModal{{ $item->id_barang }}">
-                                <strong>Perpanjang</strong>
-                            </button>
+                        <div class="d-flex flex-column gap-2">
+                            @if ($item->status_barang !== 'terjual' && $item->status_barang !== 'diambil' && $item->status_barang !== 'Diambil Kembali')
+                                @if($item->status_perpanjangan !== 'ya')
+                                    <!-- Tombol Perpanjang -->
+                                    <button type="button" class="btn btn-success text-white" data-bs-toggle="modal" data-bs-target="#perpanjangModal{{ $item->id_barang }}">
+                                        <strong>Perpanjang</strong>
+                                    </button>
 
-                            <div class="modal fade" id="perpanjangModal{{ $item->id_barang }}" tabindex="-1" aria-labelledby="perpanjangModalLabel{{ $item->id_barang }}" aria-hidden="true">
-                                <div class="modal-dialog">
-                                    <div class="modal-content">
-                                        <div class="modal-header">
-                                            <h1 class="modal-title fs-5" id="perpanjangModalLabel{{ $item->id_barang }}" style="color: #FF0000">PERPANJANGAN HANYA BISA DILAKUKAN 1X</h1>
-                                            <button type="button" class="btn-close text-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    <!-- Modal Perpanjang -->
+                                    <div class="modal fade" id="perpanjangModal{{ $item->id_barang }}" tabindex="-1" aria-labelledby="perpanjangModalLabel{{ $item->id_barang }}" aria-hidden="true">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h1 class="modal-title fs-5 text-danger" id="perpanjangModalLabel{{ $item->id_barang }}">PERPANJANGAN HANYA BISA DILAKUKAN 1X</h1>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <p>Apakah anda yakin ingin memperpanjang masa penitipan</p>
+                                                    <p><strong>{{ $item->nama_barang }}</strong> selama 30 hari kedepan?</p>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <form action="{{ route('penitipan.perpanjang', $item->id_barang) }}" method="POST">
+                                                        @csrf
+                                                        <button type="submit" class="btn btn-success text-white"><strong>Ya, Perpanjang</strong></button>
+                                                        <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><strong>Close</strong></button>
+                                                        @if (session('success'))
+                                                            <div class="alert alert-success mt-2">
+                                                                {{ session('success') }}
+                                                            </div>
+                                                        @endif
+                                                    </form>
+                                                </div>
+                                            </div>
                                         </div>
-                                        <div class="modal-body">
-                                            <p>Apakah anda yakin ingin memperpanjang masa penitipan</p>
-                                            <p><strong>{{ $item->nama_barang }}</strong> selama 30 hari kedepan?</p>
-                                        </div>
-                                        <div class="modal-footer">
-                                            <form action="{{ route('penitipan.perpanjang', $item->id_barang) }}" method="POST">
-                                                @csrf
-                                                <button type="submit" class="btn btn-success text-white"><strong>Ya, Perpanjang</strong></button>
-                                                <button type="button" class="btn btn-danger" data-bs-dismiss="modal"><strong>Close</strong></button>
-                                                @if (session('success'))
-                                                    <div class="alert alert-success">
-                                                        {{ session('success') }}
-                                                    </div>
-                                                @endif
-                                            </form>
+                                    </div>
+                                @endif
+
+                                <!-- Tombol Ambil -->
+                                <button type="button" class="btn btn-danger text-white" data-bs-toggle="modal" data-bs-target="#ambilModal{{ $item->id_barang }}">
+                                    <strong>Ambil</strong>
+                                </button>
+
+                                <!-- Modal Ambil -->
+                                <div class="modal fade" id="ambilModal{{ $item->id_barang }}" tabindex="-1" aria-labelledby="ambilModalLabel" aria-hidden="true">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h1 class="modal-title fs-5" id="ambilModalLabel">Pengambilan Barang</h1>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <p>Apakah anda yakin tidak memperpanjang masa penitipan</p>
+                                                <p><strong>{{ $item->nama_barang }}</strong> selama 30 hari kedepan?</p>
+                                                <hr>
+                                                <p class="text-danger">Batas Ambil <strong>
+                                                    {{
+                                                        optional(optional($item->batas_ambil))
+                                                            ? \Carbon\Carbon::parse($item->batas_ambil)->translatedFormat('d M Y')
+                                                            : '-'
+                                                    }}</strong></p>
+                                                <p class="text-danger">Lewat dari tanggal tersebut barang akan didonasikan!!</p>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <form method="POST" action="{{ route('penitipan.ambilBarang', $item->id_barang) }}">
+                                                    @csrf
+                                                    <button type="submit" class="btn btn-success text-white"><strong>Ambil Barang</strong></button>
+                                                </form>
+                                                <button type="button" class="btn btn-danger text-white" data-bs-dismiss="modal"><strong>Close</strong></button>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
-                        @endif
-                        @if ($item->status_barang !== 'diambil')
-                        <button type="button" class="btn btn-danger text-white" data-bs-toggle="modal" data-bs-target="#ambilModal{{ $item->id_barang }}">
-                            <strong>Ambil</strong>
-                        </button>
-                        <div class="modal fade" id="ambilModal{{ $item->id_barang }}" tabindex="-1" aria-labelledby="ambilModalLabel" aria-hidden="true">
-                            <div class="modal-dialog">
-                                <div class="modal-content">
-                                    <div class="modal-header">
-                                        <h1 class="modal-title fs-5" id="ambilModalLabel">Pengambilan Barang</h1>
-                                        <button type="button" class="btn-close text-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                                    </div>
-                                    <div class="modal-body">
-                                        <p>Apakah anda yakin tidak memperpanjang masa penitipan</p>
-                                        <p><strong>{{ $item->nama_barang }}</strong> selama 30 hari kedepan?</p>
-                                        <hr>
-                                        <p style="color: #FF0000">Batas Ambil <strong>
-                                            {{
-                                                optional(optional($item->batas_ambil))
-                                                    ? \Carbon\Carbon::parse($item->batas_ambil)->translatedFormat('d M Y')
-                                                    : '-'
-                                            }}</strong></p>
-                                        <p style="color: #FF0000">Lewat dari tanggal tersebut barang akan didonasikan!!</p>
-                                    </div>
-                                    <div class="modal-footer">
-                                        <form method="POST" action="{{ route('penitipan.ambilBarang', $item->id_barang) }}">
-                                            @csrf
-                                            <button type="submit" class="btn btn-success text-white"><strong>Ambil Barang</strong></button>
-                                        </form>
-                                        <button type="button" class="btn btn-danger text-white" data-bs-dismiss="modal"><strong>Close</strong></button>
+                            @endif
+
+                            <!-- Tombol Lihat Detail (Selalu tampil) -->
+                            <button type="button" class="btn btn-success text-white" data-bs-toggle="modal" data-bs-target="#exampleModal{{ $item->id_barang }}">
+                                Lihat Detail
+                            </button>
+
+                            <!-- Modal Lihat Detail -->
+                            <div class="modal fade" id="exampleModal{{ $item->id_barang }}" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h1 class="modal-title fs-5" id="exampleModalLabel{{ $item->id_barang }}">DETAIL BARANG {{ $item->nama_barang }}</h1>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <div style="display: flex; flex-direction: column; gap: 6px; text-align: left;">
+                                                <div style="display: flex;"><div style="width: 180px; font-weight: bold;">Nama</div><div>: {{ $item->nama_barang }}</div></div>
+                                                <div style="display: flex;"><div style="width: 180px; font-weight: bold;">Berat</div><div>: {{ $item->berat_barang }} kg</div></div>
+                                                <div style="display: flex;"><div style="width: 180px; font-weight: bold;">Deskripsi</div><div>: {{ $item->deskripsi_barang }}</div></div>
+                                                <div style="display: flex;"><div style="width: 180px; font-weight: bold;">Harga</div><div>: Rp {{ number_format($item->harga_barang, 0, ',', '.') }}</div></div>
+                                                <div style="display: flex;"><div style="width: 180px; font-weight: bold;">Garansi</div><div>: {{ $item->garansi }}</div></div>
+                                                <div style="display: flex;"><div style="width: 180px; font-weight: bold;">Status</div><div>: {{ $item->status_barang }}</div></div>
+                                                <div style="display: flex;"><div style="width: 180px; font-weight: bold;">Tanggal Masuk</div><div>: {{ $item->tanggal_masuk }}</div></div>
+                                                <div style="display: flex;"><div style="width: 180px; font-weight: bold;">Tanggal Akhir Penitipan</div><div>: {{ $item->tanggal_akhir }}</div></div>
+                                                <div style="display: flex;"><div style="width: 180px; font-weight: bold;">Batas Ambil</div><div>: {{ $item->batas_ambil }}</div></div>
+                                                <div style="display: flex;"><div style="width: 180px; font-weight: bold;">Tanggal Ambil</div><div>: {{ $item->tanggal_ambil }}</div></div>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                    @else
-                        <span style="width: 100%; color: #FF0000;"><strong>Silahkan Ambil Barang anda di kantor</strong></span>
-                    @endif
                     </div>
                 </div>
+                @if ($item->status_barang === 'diambil')
+                    <div class="mt-2 text-center">
+                        <span style="color: #FF0000;"><strong>Silahkan Ambil Barang Anda Di Kantor ReUseMart</strong></span>
+                    </div>
+                @endif
                 @if ($item->status_perpanjangan === 'ya')
                     <span class="badge text-bg-success" style="margin-bottom: 0px; width:100%;">Diperpanjang</span>
                 @endif
