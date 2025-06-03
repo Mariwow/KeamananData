@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <title>Keranjang</title>
   
   <style>
@@ -38,6 +39,14 @@
       box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
       z-index: 999;
     }
+    .checkout-bar{
+      display: grid;
+      justify-content: space-between;
+      align-items: center;
+      grid-template-columns: 8fr 1fr 1fr;
+      padding: 20px 100px 20px 100px;
+      font-size: 20px;
+    }
   </style>
 </head>
 <body>
@@ -60,16 +69,10 @@
              style="width: 100px; height: 100px; object-fit: cover; border-radius: 5px;">
 
         <!-- Detail Barang -->
-        <div>
+        <div >
           <strong>{{ $item['nama_barang'] }}</strong><br>
-          <p class="price">Rp{{ number_format($item['harga_barang'], 0, ',', '.') }}</p>
-        </div>
-
-        <!-- Tombol Hapus -->
-        <div>
-          <button type="submit" form="form-hapus-{{ $id }}" class="btn btn-outline-danger">
-            <i class="bi bi-trash"></i>
-          </button>
+          <p style="margin: 0px;">{{ $item['nama_penitip'] }}</p>
+          <p class="price" style="font-size: 20px;">Rp{{ number_format($item['harga_barang'], 0, ',', '.') }}</p>
         </div>
       </div>
     </div>
@@ -78,14 +81,41 @@
   @endforeach
 
   <!-- Tombol Checkout (di luar foreach, masih dalam form utama) -->
-  <div class="checkout-bar d-flex justify-content-between align-items-center">
+  <div class="checkout-bar">
     <div>
       <strong>Total:</strong> <span id="total-harga">Rp0</span>
     </div>
-    <button type="submit" class="btn btn-success" style="color:white;">Checkout</button>
+    
+  </form>
+  <form id="deleteItemsForm" method="POST" action="{{ route('cart.massRemove') }}">
+    @csrf
+    <input type="hidden" name="delete_ids" id="delete_ids_input">
+    <button type="button" class="btn btn-outline-danger"  data-bs-toggle="modal" data-bs-target="#confirmDeleteModal" style="margin-left: 50px;">
+      <i class="bi bi-trash"></i>
+    </button>
+  </form> <button type="submit" class="btn btn-success" style="color:white; ">Checkout</button> 
   </div>
-</form>
+
+  <!-- Modal Konfirmasi Hapus -->
+<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="confirmDeleteModalLabel">Konfirmasi Hapus</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+      </div>
+      <div class="modal-body">
+        Apakah Anda yakin ingin menghapus barang-barang yang dipilih dari keranjang?
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+        <button type="button" class="btn btn-danger" id="confirmDeleteBtn" style="color: white;">Hapus</button>
+      </div>
+    </div>
+  </div>
+</div>
   
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
   <script>
     document.addEventListener('DOMContentLoaded', function () {
@@ -106,6 +136,29 @@
     });
   </script>
 
- 
+  <script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const checkboxes = document.querySelectorAll('.item-check');
+    const deleteForm = document.getElementById('deleteItemsForm');
+    const deleteInput = document.getElementById('delete_ids_input');
+    const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+
+    // Saat klik tombol konfirmasi di modal
+    confirmDeleteBtn.addEventListener('click', function () {
+      const selected = Array.from(checkboxes)
+        .filter(cb => cb.checked)
+        .map(cb => cb.value);
+
+      if (selected.length === 0) {
+        alert("Pilih minimal 1 barang untuk dihapus.");
+        return;
+      }
+
+      deleteInput.value = selected.join(',');
+      deleteForm.submit();
+    });
+  });
+</script>
+
 </body>
 </html>

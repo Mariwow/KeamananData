@@ -69,8 +69,6 @@ class TransaksiPenjualanController extends Controller
         $transaksi->poin_pesanan = null;
         $transaksi->total_poin = null;
         $transaksi->status_transaksi = 'belum dibayar'; 
-        $transaksi->batas_transaksi = Carbon::now()->addMinutes(1);// atau addHours(1), terserah kamu
-
         $transaksi->save();
 
         // Ambil nota_transaksi terakhir (dari detail_transaksi)
@@ -453,4 +451,27 @@ class TransaksiPenjualanController extends Controller
 
         return redirect()->back()->with('success', 'Status berhasil diperbarui!');
     }
+    // app/Http/Controllers/TransaksiController.php
+    public function expire($id)
+    {
+        $transaksi = Transaksi_penjualan::with('detail_transaksi.barang')->find($id);
+
+        if (!$transaksi || $transaksi->status_transaksi !== 'belum dibayar') {
+            return response()->json(['message' => 'Transaksi tidak valid'], 400);
+        }
+
+        $transaksi->status_transaksi = 'gagal';
+        $transaksi->save();
+
+        foreach ($transaksi->detail_transaksi as $detail) {
+            $barang = $detail->barang;
+            if ($barang) {
+                $barang->status_barang = 'tersedia';
+                $barang->save();
+            }
+        }
+
+        return response()->json(['message' => 'Transaksi kadaluarsa dan status diperbarui.']);
+    }
+
 }

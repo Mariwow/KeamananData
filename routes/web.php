@@ -260,4 +260,13 @@ Route::get('/pembayaran', [TransaksiPenjualanController::class, 'indexBelumDibay
 
 Route::put('/pembayaran/{id}', [TransaksiPenjualanController::class, 'indexSudahDibayar'])->name('transaksi.indexSudahDibayar');
 
-Route::put('/barang/rating', [BarangController::class, 'updateRating'])->name('barang.updateRating');
+Route::put('/barang/{id}/rating', [BarangController::class, 'updateRating'])->name('barang.updateRating');
+
+Route::post('/cart/mass-remove', [BarangController::class, 'massRemove'])->name('cart.massRemove');
+
+Route::patch('/transaksi/expire/{id}', [TransaksiPenjualanController::class, 'expire'])->name('transaksi.expire');
+
+Route::any('{any}', function () {
+    Log::info('Fallback route triggered', ['url' => request()->url(), 'method' => request()->method()]);
+    abort(404, 'Route fallback triggered');
+})->where('any', '.*');

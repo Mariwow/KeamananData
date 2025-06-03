@@ -255,6 +255,34 @@
               <p><strong>Nomor Telepon</strong></p>
               <p style="flex-grow: 1; text-align: center;">{{ $penitip->telp_penitip }}</p>
             </div>
+            <div style="display: flex; flex-direction: row; justify-content: space-between; align-items: center; width: 500px; padding: 0 20px;">
+              <p><strong>Rating</strong></p>
+              <div class="stars" style="flex-grow: 1; text-align: center;">
+                      @php
+                        $rating = $penitip->rating_penitip;
+                        $fullStars = floor($rating);
+                        $halfStar = ($rating - $fullStars) >= 0.25 && ($rating - $fullStars) < 0.75;
+                        $emptyStars = 5 - $fullStars - ($halfStar ? 1 : 0);
+                      @endphp
+
+                      {{-- Full stars --}}
+                      @for ($i = 0; $i < $fullStars; $i++)
+                        <i class="fas fa-star" style="color: #FFA500;"></i>
+                      @endfor
+
+                      {{-- Half star --}}
+                      @if ($halfStar)
+                        <i class="fas fa-star-half-alt" style="color: #FFA500;"></i>
+                      @endif
+
+                      {{-- Empty stars --}}
+                      @for ($i = 0; $i < $emptyStars; $i++)
+                        <i class="far fa-star" style="color: #FFA500;"></i>
+                      @endfor
+
+                      <div class="reviews">({{ number_format($rating, 1) }} Stars)</div>
+                    </div>
+            </div>
             <button class="btn btn-outline-light"style="border: 2px solid #ccc; margin-top: 20px; color: #000000; width: 500px; padding: 10px 0;" data-bs-toggle="modal" data-bs-target="#ubahPassword">
               <strong>Atur Ulang Password</strong>
             </button>

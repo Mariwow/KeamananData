@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>checkout</title>
   <style>
@@ -27,22 +28,44 @@
       font-weight: bold;
       color:  #016839;
     }
-    .checkout-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      background-color: white;
-      padding: 15px 20px;
-      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
-      z-index: 999;
-    }
     .penitip-item {
       font-weight: bold;
       margin-bottom: 10px;
     }
     .container-checkout-menu{
-
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: white;
+      box-shadow: 0 -3px 12px rgba(0, 0, 0, 0.1);
+      padding: 80px 100px 0px 100px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 100px;
+      width: 100%;
+      max-width: 1200px;
+    }
+    .container-shipping{
+      display: grid;
+      grid-template-columns: 3fr 1fr 1fr;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom : 15px;
+    }
+    .container-address{
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom : 15px;
+    }
+    .container-checkout-menu .btn-success {
+      width: 100%;
+      font-weight: bold;
+      font-size: 16px;
+      padding: 12px;
+      border-radius: 8px;
     }
   </style>
 </head>
@@ -61,34 +84,36 @@
   @endphp
 
     @forelse($checkoutItems as $id => $item)
-    <div class="penitip-item">
-      <strong>{{ $item['nama_penitip'] }}</strong>
-    </div>
       <div class="checkout-item">
         <img style="height: 70px;" src="{{ asset('gambarBarang/' . ($item['foto_barang'] ?? 'default.png')) }}">
         <div>
           <strong>{{ $item['nama_barang'] }}</strong><br>
-        <span>Rp{{ number_format($item['harga_barang'], 0, ',', '.') }}</span>
+          <p>{{ $item['nama_penitip'] }}</p>
+        <span style="font-weight: bold; color: #016839;">Rp{{ number_format($item['harga_barang'], 0, ',', '.') }}</span>
         </div>
       </div>
     @empty
       <p>Tidak ada barang yang dipilih untuk checkout.</p>
     @endforelse
-  </div>
+
+
+
   <div class="container-checkout-menu">
     <form action="{{ route('Transaksi_penjualan.store') }}" method="POST">
     @csrf
       <div class="container-shipping">
-      <p>Opsi Pengiriman</p>
-      <div class="container-shipping-option">
-          <input type="radio" name="pengiriman" value="Ambil Sendiri">
+        <strong>Opsi Pengiriman</strong>
+        <div>
+          <input type="radio" name="pengiriman" value="Ambil Sendiri" checked>
           <label for="ambil-sendiri">Ambil Sendiri</label>
+        </div>
+        <div>
           <input type="radio" name="pengiriman" value="Kurir">
           <label for="jasa-pengiriman">Kurir</label>
+        </div>
       </div>
-    </div>
     <div class="container-address">
-      <p>Pilih Alamat</p>
+      <strong>Pilih Alamat</strong>
       <select name="id_alamat" class="form-select" id="alamatSelect" disabled>
           <option value="" selected>-</option>
           @forelse ($alamatList as $alamat)
@@ -99,14 +124,16 @@
       </select>
     </div>
     <div class="container-poin" >
-      <p>Jumlah Poin Anda</p>
-       <p style="font-size: 18px; color: #016839; margin: 4px 0;"><strong>{{ $pembeli->poin_pembeli }}</strong></p>
+      <strong>Jumlah Poin Anda</strong>
+      <p style="font-size: 18px; color: #016839; margin-bottom: 15px ;">
+        <strong id="currentPoinText">{{ $pembeli->poin_pembeli }}</strong>
+      </p>
       <div class="container-poin-exchange">
-        <p>Jumlah Poin yang ingin ditukar</p>
-        <div style="display: flex; gap: 8px; align-items: center;">
+        <strong>Jumlah Poin yang ingin ditukar</strong>
+        <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 15px;">
             <input type="number" name="poin" id="poinInput"
                   max="{{ $pembeli->poin_pembeli }}" min="0"
-                  class="form-control" style="max-width: 100px;">
+                  class="form-control" style="max-width: 100px;" value="0">
             <button type="button" class="btn btn-outline-success btn-sm" id="useAllPoin">
                 Gunakan Semua
             </button>
@@ -114,7 +141,7 @@
       </div>
     </div>
     <div class="container-price">
-      <p>Total Harga</p>
+      <strong>Total Harga</strong>
       <p class="price">Rp{{ number_format($total, 0, ',', '.') }}</p>
     </div>
     <div>
@@ -127,6 +154,7 @@
       <input type="hidden" name="poin_input" id="potonganPoinHidden">
     <button type="submit" class="btn btn-success" style="color:white;">Buat Pesanan</button>
     </form>
+  </div>
   </div>
 
 <script>
@@ -154,17 +182,24 @@ document.addEventListener('DOMContentLoaded', function () {
             ongkir = 100000;
         }
 
+        const maxPoinBerdasarkanHarga = Math.floor(totalBarang / 100);
+        const poinLimit = Math.min(maxPoin, maxPoinBerdasarkanHarga);
+
         // Hitung potongan poin
         let poin = parseInt(poinInput.value) || 0;
         poin = Math.max(0, Math.min(poin, maxPoin));
+        document.getElementById('currentPoinText').textContent = maxPoin - poin;
+        poinInput.value = poin;
         let potongan = poin * 100;
 
         // Hitung total
-        const totalHarga = totalBarang + ongkir;
-        const totalSetelah = Math.max(0, totalHarga - potongan);
+        
+        const totalSetelah = Math.max(0, totalBarang - potongan);
+        const totalHarga = totalSetelah + ongkir;
+
 
         // Tampilkan
-        priceElement.textContent = 'Rp' + totalSetelah.toLocaleString('id-ID');
+        priceElement.textContent = 'Rp' + totalHarga.toLocaleString('id-ID');
 
         // Simpan ke hidden input
         ongkirHidden.value = ongkir;
@@ -175,14 +210,22 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // Enable/disable alamat
         alamatSelect.disabled = pengiriman !== 'Kurir';
-        if (pengiriman !== 'Kurir') alamatSelect.selectedIndex = 0;
+        if (pengiriman !== 'Kurir') {
+            alamatSelect.selectedIndex = 0;
+        } else {
+            // otomatis pilih alamat pertama yang tersedia (indeks pertama setelah placeholder)
+            const firstOptionIndex = Array.from(alamatSelect.options).findIndex(opt => opt.value !== "");
+            if (firstOptionIndex > 0) {
+                alamatSelect.selectedIndex = firstOptionIndex;
+            }
+        }
     }
 
     // Event listeners
     pengirimanRadios.forEach(radio => radio.addEventListener('change', updateHarga));
     poinInput.addEventListener('input', updateHarga);
     useAllBtn.addEventListener('click', () => {
-        poinInput.value = maxPoin;
+    poinInput.value = Math.min(maxPoin, Math.floor(totalBarang / 100));
         updateHarga();
     });
 
@@ -213,8 +256,35 @@ document.addEventListener('DOMContentLoaded', function () {
     poinDapatHidden.value = poin;
 });
 </script>
-
-
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+  @if (session('success_checkout'))
+    let timerInterval;
+    Swal.fire({
+      icon: 'success',
+      title: 'Pesanan Berhasil Dibuat!',
+      html: `
+        Silakan lakukan pembayaran dalam waktu <b><span id="countdown">60</span></b> detik.`,
+      timer: 60000,
+      timerProgressBar: true,
+      confirmButtonText: 'Bayar Sekarang',
+      confirmButtonColor: '#016839',
+      didOpen: () => {
+        const countdownEl = Swal.getHtmlContainer().querySelector('#countdown');
+        let secondsLeft = 60;
+        timerInterval = setInterval(() => {
+          secondsLeft--;
+          countdownEl.textContent = secondsLeft;
+        }, 1000);
+      },
+      willClose: () => {
+        clearInterval(timerInterval);
+      }
+    }).then(() => {
+      window.location.href = '/pembayaran'; // Ganti ke route pembayaran aslimu
+    });
+  @endif
+</script>
 
 
 </body>

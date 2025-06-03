@@ -403,18 +403,46 @@ class BarangController extends Controller
 
         return redirect()->back()->with('success', 'Barang dihapus dari keranjang');
     }
-    public function updateRating(Request $request)
+    public function updateRating(Request $request, $id)
     {
         $request->validate([
-            'id_barang' => 'required|exists:barangs,id_barang',
             'rating' => 'required|integer|min:1|max:5',
         ]);
 
-        $barang = Barang::findOrFail($request->id_barang);
-        $barang->status_rating = $request->rating;
+        // Update rating barang
+        $barang = Barang::findOrFail($id);
+        $barang->rating_barang = $request->rating;
         $barang->save();
 
+        // Hitung ulang rata-rata rating_barang milik penitip
+        $idPenitip = $barang->id_penitip;
+
+        $avgRating = Barang::where('id_penitip', $idPenitip)
+            ->whereNotNull('rating_barang')
+            ->avg('rating_barang');
+
+        // Update rating_penitip jika ada rating valid
+        if (!is_null($avgRating)) {
+            $penitip = \App\Models\Penitip::find($idPenitip);
+            $penitip->rating_penitip = round($avgRating, 2); // dibulatkan ke 2 desimal
+            $penitip->save();
+        }
+
         return redirect()->route('pesanan')->with('success', 'Rating berhasil disimpan.');
+    }
+
+    public function massRemove(Request $request)
+    {
+        $ids = explode(',', $request->input('delete_ids'));
+        $cart = session()->get('cart', []);
+
+        foreach ($ids as $id) {
+            if (isset($cart[$id])) {
+                unset($cart[$id]);
+            }
+        }
+        session()->put('cart', $cart);
+        return redirect()->route('barang.indexCart')->with('success', 'Barang berhasil dihapus dari keranjang');
     }
 
 }

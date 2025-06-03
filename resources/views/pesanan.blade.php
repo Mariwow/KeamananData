@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pesanan Page</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
@@ -216,7 +217,7 @@
                                     @foreach ($details as $detail)
                                     <div class="border-bottom pb-2 mb-2">
                                         <div style="float: right; margin-right: 30px;">
-                                            @if($transaksi->status_transaksi === 'berhasil')
+                                            @if($transaksi->status_transaksi === 'berhasil' && $detail->barang->rating_barang == null)
                                                 <button class="btn btn-success"
                                                     data-bs-toggle="modal" 
                                                     data-barang="{{ $detail->barang->nama_barang }}"
@@ -257,7 +258,7 @@
                             </div>
 
                             @if($transaksi->status_transaksi == 'belum dibayar')
-                                <div class="d-flex justify-content-end mt-3">
+                                <div class="d-flex justify-content-end me-5">
                                     @php
                                         $barangList = $details->map(function($d) {
                                             return $d->barang->nama_barang;
@@ -296,7 +297,7 @@
                                     </div>
                                 </div>
                                 @if($transaksi->status_transaksi === 'belum dibayar')
-                                   <p style="font-weight: bold;">Batas Pembayaran: <span id="timer-{{ $transaksi->id_transaksi }}" style="color: red;"></span></p>
+                                   <p style="font-weight: bold; margin-left: 15px;">Batas Pembayaran: <span id="timer-{{ $transaksi->id_transaksi }}" style="color: red;"></span></p>
                                 @endif
                             @endif
                         </div>
@@ -388,6 +389,11 @@
                     <p id="modalNota" class="text-muted"></p>
                     <div id="modalBarang" class="mb-2"></div>
                     <p class="mb-1"><strong>Total :</strong> <span id="modalTotal" class="text-success fw-bold"></span></p>
+                    <form action="{{ route('transaksi.uploadBukti', 25) }}" method="POST" enctype="multipart/form-data">
+    @csrf
+    <input type="file" name="buktti_transfer">
+    <button type="submit">Kirim</button>
+</form>
 
                     <!-- Form -->
                     <form id="buktiForm" action="" method="POST" enctype="multipart/form-data">
@@ -396,10 +402,6 @@
                         <div class="mb-3">
                             <label class="form-label fw-bold" for="uploadBukti">Pilih file</label>
                             <input class="form-control2" type="file" id="uploadBukti" name="bukti_transfer" />
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label fw-bold" for="catatan">Catatan (optional) :</label>
-                            <textarea class="form-control2" id="catatan" name="catatan" rows="3"></textarea>
                         </div>
                         <div class="d-grid">
                             <button type="submit" class="btn fw-bold" style="background-color: #016839; color: white; border-radius: 12px;">Simpan</button>
@@ -458,7 +460,7 @@
     <!-- Modal Penilaian -->
     <div class="modal fade" id="beriPenilaian" tabindex="-1" aria-labelledby="beriPenilaian" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered">
-            <form method="POST" action="/barang/rating">
+            <form method="POST" id="formRating" action="{{ route('barang.updateRating', ['id' => $detail->barang->id_barang]) }}">
                 @csrf
                 @method('PUT') {{-- karena kita update data --}}
                 <div class="modal-content p-4" style="border-radius: 20px;">
@@ -569,63 +571,104 @@
         });
     </script>
     
+<script>
+document.addEventListener("DOMContentLoaded", function () {
     @foreach ($transaksis as $transaksi)
-    <script>
-    document.addEventListener("DOMContentLoaded", function () {
-        const deadline{{ $transaksi->id_transaksi }} = new Date("{{ $transaksi->batas_transaksi }}").getTime();
-        const timerElement{{ $transaksi->id_transaksi }} = document.getElementById("timer-{{ $transaksi->id_transaksi }}");
+        @if($transaksi->status_transaksi === 'belum dibayar')
+            const deadline{{ $transaksi->id_transaksi }} = new Date("{{ $transaksi->tanggal_pesan }}").getTime() + 60000;
+            const timerElement{{ $transaksi->id_transaksi }} = document.getElementById("timer-{{ $transaksi->id_transaksi }}");
 
-        const countdown{{ $transaksi->id_transaksi }} = setInterval(function () {
-            const now = new Date().getTime();
-            const distance = deadline{{ $transaksi->id_transaksi }} - now;
+            const countdown{{ $transaksi->id_transaksi }} = setInterval(function () {
+                const now = new Date().getTime();
+                const distance = deadline{{ $transaksi->id_transaksi }} - now;
+                
+                console.log("TIMER ELEMENT", timerElement{{ $transaksi->id_transaksi }});
 
-            if (distance < 0) {
-                clearInterval(countdown{{ $transaksi->id_transaksi }});
-                timerElement{{ $transaksi->id_transaksi }}.innerHTML = "❌ Waktu habis";
-            } else {
-                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
-                timerElement{{ $transaksi->id_transaksi }}.innerHTML = minutes + "m " + seconds + "s ";
-            }
-        }, 1000);
-    });
+                if (distance < 0) {
+                    clearInterval(countdown{{ $transaksi->id_transaksi }});
+                    timerElement{{ $transaksi->id_transaksi }}.innerHTML = "❌ Waktu habis";
+
+                    // Kirim permintaan PATCH ke web route
+                    fetch("{{ url('/transaksi/expire/' . $transaksi->id_transaksi) }}", {
+                        method: "PATCH",
+                        headers: {
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                            'Content-Type': 'application/json'
+                        }
+                    }).then(response => {
+                        if (response.ok) {
+                            console.log("Status updated.");
+                        } else {
+                            console.error("Failed to update.");
+                        }
+                    });
+                } else {
+                    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                    timerElement{{ $transaksi->id_transaksi }}.innerHTML = minutes + "m " + seconds + "s ";
+                }
+            }, 1000);
+        @endif
     @endforeach
-    </script>
-        <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-        <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const modal = document.getElementById('beriPenilaian');
-            modal.addEventListener('show.bs.modal', function (event) {
-                const button = event.relatedTarget;
-                const idTransaksi = button.getAttribute('data-id-transaksi');
-                const barang = button.getAttribute('data-barang');
-                const idBarang = button.getAttribute('data-id-barang');
-                const penitip = button.getAttribute('data-penitip');
-                const harga = button.getAttribute('data-harga');
+});
+</script>
 
-                modal.querySelector('#gambarBarang').src = button.getAttribute('data-gambar') || '{{ asset('images/default-image.png') }}';
-                modal.querySelector('#namaBarang').textContent = 'Barang: ' + barang;
-                modal.querySelector('#idTransaksi').value = idTransaksi;
-                modal.querySelector('#namaPenitip').textContent = 'Penitip: ' + penitip;
-                modal.querySelector('#hargaBarang').textContent = 'Harga: ' + parseInt(harga).toLocaleString('id-ID', {
-                    style: 'currency',
-                    currency: 'IDR'
-                });
-                modal.querySelector('#idBarang').value = idBarang;
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const modal = document.getElementById('beriPenilaian');
+
+        modal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            const idTransaksi = button.getAttribute('data-id-transaksi');
+            const barang = button.getAttribute('data-barang');
+            const idBarang = button.getAttribute('data-id-barang');
+            const penitip = button.getAttribute('data-penitip');
+            const harga = button.getAttribute('data-harga');
+
+            // Set data isi konten modal
+            modal.querySelector('#gambarBarang').src = button.getAttribute('data-gambar') || '{{ asset('images/default-image.png') }}';
+            modal.querySelector('#namaBarang').textContent = 'Barang: ' + barang;
+            modal.querySelector('#idTransaksi').value = idTransaksi;
+            modal.querySelector('#namaPenitip').textContent = 'Penitip: ' + penitip;
+            modal.querySelector('#hargaBarang').textContent = 'Harga: ' + parseInt(harga).toLocaleString('id-ID', {
+                style: 'currency',
+                currency: 'IDR'
             });
-                    // Rating handler
-            const stars = document.querySelectorAll('.star');
-            const ratingInput = document.getElementById('ratingValue');
-            stars.forEach((star, index) => {
-                star.addEventListener('click', () => {
-                    const rating = index + 1;
-                    ratingInput.value = rating;
-                    stars.forEach((s, i) => s.classList.toggle('filled', i < rating));
-                });
+            modal.querySelector('#idBarang').value = idBarang;
+
+            // 🚀 Set action form dinamis berdasarkan idBarang
+            const form = document.getElementById('formRating');
+            form.action = `/barang/${idBarang}/rating`;
+        });
+
+        // ⭐️ Rating star click handler
+        const stars = document.querySelectorAll('.star');
+        const ratingInput = document.getElementById('ratingValue');
+        stars.forEach((star, index) => {
+            star.addEventListener('click', () => {
+                const rating = index + 1;
+                ratingInput.value = rating;
+                stars.forEach((s, i) => s.classList.toggle('filled', i < rating));
             });
         });
-    </script>
 
+        // 🧪 Validasi dan debug rating
+        document.getElementById('submitRating').addEventListener('click', (e) => {
+            const rating = document.getElementById('ratingValue').value;
+            const idBarang = document.getElementById('idBarang').value;
+
+            if (!rating) {
+                e.preventDefault();
+                alert('Silakan pilih rating terlebih dahulu.');
+                return;
+            }
+
+            console.log('Rating:', rating);
+            console.log('ID Barang:', idBarang);
+        });
+    });
+</script>
 
 </body>
 </html>
