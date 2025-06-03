@@ -9,6 +9,7 @@ use App\Http\Controllers\PegawaiController;
 use App\Http\Controllers\BarangController;
 use App\Http\Controllers\loginController;
 use App\Http\Controllers\OrganisasiController;
+use App\Http\Controllers\PembeliController;
 use App\Http\Controllers\KategoriController;
 use App\Http\Controllers\RequestDonasiController;
 use App\Http\Controllers\TransaksiPenjualanController;
@@ -258,4 +259,16 @@ Route::post('/transaksi/{id}/upload-bukti', [TransaksiPenjualanController::class
 Route::get('/pembayaran', [TransaksiPenjualanController::class, 'indexBelumDibayar'])->name('transaksi.indexBelumDibayar');
 
 Route::put('/pembayaran/{id}', [TransaksiPenjualanController::class, 'indexSudahDibayar'])->name('transaksi.indexSudahDibayar');
+
+Route::put('/barang/{id}/rating', [BarangController::class, 'updateRating'])->name('barang.updateRating');
+
+Route::post('/cart/mass-remove', [BarangController::class, 'massRemove'])->name('cart.massRemove');
+
+Route::patch('/transaksi/expire/{id}', [TransaksiPenjualanController::class, 'expire'])->name('transaksi.expire');
+
+Route::any('{any}', function () {
+    Log::info('Fallback route triggered', ['url' => request()->url(), 'method' => request()->method()]);
+    abort(404, 'Route fallback triggered');
+})->where('any', '.*');
+
 Route::get('/penjualan/{id}', [BarangController::class, 'showPenjualan']);

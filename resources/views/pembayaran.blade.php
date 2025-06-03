@@ -223,8 +223,8 @@
                 @foreach ($transaksis as $transaksi)
                   <div class="card mb-3">
                       <div class="card-body">
-                          <div class="container text-center" style="margin-top: -20px;">
-                              <div class="row align-items-start" style=" margin-right: 30px;">
+                          <div class="container text-center">
+                              <div class="row align-items-start" style=" margin-right: 10px;">
                                   <div class="col">
                                       <strong>{{ optional($transaksi->detail_transaksi->first())->nota_transaksi ?? '-' }}</strong>
                                   </div>
@@ -232,7 +232,7 @@
                                       <strong>{{ \Carbon\Carbon::parse($transaksi->tanggal_pesan)->format('d/m/Y H:i') }}</strong>
                                   </div>
                                   <div class="col">
-                                      <strong>Rp{{ number_format($transaksi->total_setalh_poin, 0, ',', '.') }}</strong>
+                                      <strong>Rp{{ number_format($transaksi->total_setelah_poin, 0, ',', '.') }}</strong>
                                   </div>
                                   <div class="col">
                                       <button class="submit" style="background-color: #016839; color: white; font-weight: bold; border-radius: 10px; width: 150px;"
