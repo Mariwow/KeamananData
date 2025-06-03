@@ -2,29 +2,13 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
-
-use App\Http\Controllers\AlamatController;
-use App\Http\Controllers\BarangController;
-use App\Http\Controllers\DetailPenitipanController;
-use App\Http\Controllers\DetailTransaksiController;
-use App\Http\Controllers\DiskusiController;
-use App\Http\Controllers\DonasiController;
-use App\Http\Controllers\KategoriController;
-use App\Http\Controllers\KlaimMerchandiseController;
-use App\Http\Controllers\KomisiController;
-use App\Http\Controllers\MerchandiseController;
-use App\Http\Controllers\OrganisasiController;
-use App\Http\Controllers\PegawaiController;
-use App\Http\Controllers\PembeliController;
-use App\Http\Controllers\PenitipController;
-use App\Http\Controllers\RequestDonasiController;
-use App\Http\Controllers\TopSellerController;
-use App\Http\Controllers\TransaksiPenitipanController;
-use App\Http\Controllers\TransaksiPenjualanController;
 use App\Http\Controllers\Auth\MobileLoginController;
+use App\Http\Controllers\PenitipController;
 
+// Endpoint untuk login
 Route::post('/login', [MobileLoginController::class, 'loginMobile']);
 
+// Middleware untuk mendapatkan informasi pengguna yang terautentikasi
 Route::middleware('auth:sanctum')->get('/me', function (Request $request) {
     return response()->json([
         'user' => $request->user(),
@@ -32,10 +16,9 @@ Route::middleware('auth:sanctum')->get('/me', function (Request $request) {
     ]);
 });
 
-// routes/api.php
+// Endpoint untuk mendapatkan notifikasi
 Route::middleware('auth:sanctum')->get('/penitip/notifikasi', function (Request $request) {
     $penitip = $request->user();
-
     $notifikasi = [];
 
     foreach ($penitip->barang as $barang) {
@@ -53,3 +36,19 @@ Route::middleware('auth:sanctum')->get('/penitip/notifikasi', function (Request 
 
     return response()->json($notifikasi);
 });
+
+// Endpoint untuk menyimpan token FCM
+Route::middleware('auth:sanctum')->post('/simpan-token', function (Request $request) {
+    // Validasi token FCM
+    $request->validate([
+        'fcm_token' => 'required|string',
+    ]);
+
+    // Simpan token FCM ke pengguna yang terautentikasi
+    $request->user()->update(['fcm_token' => $request->fcm_token]);
+
+    return response()->json(['message' => 'Token FCM disimpan']);
+});
+
+// Endpoint untuk menyimpan token FCM
+Route::middleware('auth:sanctum')->post('/simpan-token', [PenitipController::class, 'saveFcmToken']);
