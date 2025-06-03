@@ -22,14 +22,14 @@ Route::middleware('auth:sanctum')->get('/penitip/notifikasi', function (Request 
     $notifikasi = [];
 
     foreach ($penitip->barang as $barang) {
-        $tanggalMasuk = \Carbon\Carbon::parse($barang->tanggal_masuk);
-        $durasi = $barang->status_perpanjangan === 'ya' ? 60 : 30;
-        $tanggalAkhir = $tanggalMasuk->copy()->addDays($durasi);
-        $hariIni = now()->startOfDay();
+        if (!$barang->tanggal_akhir) continue;
 
-        if ($hariIni->eq($tanggalAkhir)) {
+        $tanggalAkhir = \Carbon\Carbon::parse($barang->tanggal_akhir);
+        $hariIni = now();
+
+        if ($hariIni->isSameDay($tanggalAkhir)) {
             $notifikasi[] = "Masa titip untuk barang '{$barang->nama_barang}' berakhir hari ini.";
-        } elseif ($hariIni->eq($tanggalAkhir->copy()->subDays(3))) {
+        } elseif ($hariIni->isSameDay($tanggalAkhir->copy()->subDays(3))) {
             $notifikasi[] = "Masa titip untuk barang '{$barang->nama_barang}' akan berakhir dalam 3 hari.";
         }
     }
@@ -50,5 +50,11 @@ Route::middleware('auth:sanctum')->post('/simpan-token', function (Request $requ
     return response()->json(['message' => 'Token FCM disimpan']);
 });
 
+Route::middleware('auth:sanctum')->post('/logout-mobile', function (Request $request) {
+    $request->user()->update(['fcm_token' => null]);
+    return response()->json(['message' => 'Berhasil logout dan hapus token']);
+});
+
+
 // Endpoint untuk menyimpan token FCM
-Route::middleware('auth:sanctum')->post('/simpan-token', [PenitipController::class, 'saveFcmToken']);
+// Route::middleware('auth:sanctum')->post('/simpan-token', [PenitipController::class, 'saveFcmToken']);

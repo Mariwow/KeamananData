@@ -272,3 +272,8 @@ Route::any('{any}', function () {
 })->where('any', '.*');
 
 Route::get('/penjualan/{id}', [BarangController::class, 'showPenjualan']);
+
+Route::get('/test-log', function () {
+    \Illuminate\Support\Facades\Log::info('🔧 Ini log test manual.');
+    return 'Log berhasil';
+});
