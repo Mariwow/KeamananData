@@ -258,3 +258,4 @@ Route::post('/transaksi/{id}/upload-bukti', [TransaksiPenjualanController::class
 Route::get('/pembayaran', [TransaksiPenjualanController::class, 'indexBelumDibayar'])->name('transaksi.indexBelumDibayar');
 
 Route::put('/pembayaran/{id}', [TransaksiPenjualanController::class, 'indexSudahDibayar'])->name('transaksi.indexSudahDibayar');
+Route::get('/penjualan/{id}', [BarangController::class, 'showPenjualan']);

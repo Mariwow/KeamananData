@@ -382,13 +382,13 @@
                         <li>
                             <ul class="list-unstyled d-flex">
                                 <li><a class="link-light" href="https://facebook.com"><i
-                                            class="fa-brands fa-square-facebook fa-2x"></i></a></li>
+                                    class="fa-brands fa-square-facebook fa-2x"></i></a></li>
                                 <li class="ms-3"><a class="link-light" href="https://instagram.com"><i
-                                            class="fa-brands fa-square-instagram fa-2x"></i></a></li>
+                                    class="fa-brands fa-square-instagram fa-2x"></i></a></li>
                                 <li class="ms-3"><a class="link-light" href="https://x.com"><i
-                                            class="fa-brands fa-square-x-twitter fa-2x"></i></a></li>
+                                    class="fa-brands fa-square-x-twitter fa-2x"></i></a></li>
                                 <li class="ms-3"><a class="link-light" href="https://linkedin.com"><i
-                                            class="fa-brands fa-linkedin fa-2x"></i></a></li>
+                                    class="fa-brands fa-linkedin fa-2x"></i></a></li>
                             </ul>
                         </li>
                     </ul>

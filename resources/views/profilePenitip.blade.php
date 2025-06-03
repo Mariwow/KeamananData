@@ -212,7 +212,7 @@
         </div>
         <div class="container-saldo">
             <p style="font-size: 18px; margin: 0;"><strong>Saldo 💸</strong></p>
-            <p style="font-size: 18px; color: #016839; margin: 4px 0;"><strong>Rp 200.000</strong></p>
+            <p style="font-size: 18px; color: #016839; margin: 4px 0;"><strong>Rp  {{ $penitip->saldo }}</strong></p>
             <p style="font-size: 10px; text-align: center; margin: 0;"><strong>Ayo tingkatkan lagi penjualanmu !</strong></p>
         </div>
     </div>
