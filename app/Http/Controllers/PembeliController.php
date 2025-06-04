@@ -53,4 +53,17 @@ class PembeliController extends Controller
 
         return response()->json(['message' => 'Pembeli deleted successfully']);
     }
+
+    public function saveFcmToken(Request $request)
+    {
+        $request->validate([
+            'fcm_token' => 'required|string',
+        ]);
+
+        $user = $request->user(); // Authenticated Pembeli
+        $user->fcm_pembeli = $request->fcm_token;
+        $user->save();
+
+        return response()->json(['message' => 'FCM token saved']);
+    }
 }

@@ -235,7 +235,46 @@ class TransaksiPenjualanController extends Controller
 
         $jadwal->save();
 
+         $pembeli = $jadwal->pembeli;
+            if ($pembeli && $pembeli->fcm_pembeli) {
+                $this->sendFcmToPembeli(
+                    $pembeli->fcm_pembeli,
+                    'Jadwal Pengambilan Telah Diset',
+                    'Pengambilan barang Anda dijadwalkan pada ' . $jadwal->tanggal_kirim_ambil
+                );
+            }
+        
+            $penitip = $jadwal->penitip;
+            if ($penitip && $penitip->fcm_penitip) {
+                $this->sendFcmToPembeli( // bisa ganti nama method-nya jadi lebih umum
+                    $penitip->fcm_penitip,
+                    'Ada Jadwal Pengambilan Baru',
+                    'Barang Anda akan diambil oleh pembeli pada ' . $jadwal->tanggal_kirim_ambil
+                );
+            }
+            
         return back()->with('success', 'Jadwal berhasil disimpan');
+    }
+
+    protected function sendFcm($fcmToken, $title, $body)
+    {
+        $serverKey = env('FCM_SERVER_KEY'); // simpan di .env
+        $response = Http::withHeaders([
+            'Authorization' => 'key=' . $serverKey,
+            'Content-Type' => 'application/json',
+        ])->post('https://fcm.googleapis.com/fcm/send', [
+            'to' => $fcmToken,
+            'notification' => [
+                'title' => $title,
+                'body' => $body,
+            ],
+            'data' => [
+                'click_action' => 'FLUTTER_NOTIFICATION_CLICK',
+            ],
+        ]);
+
+        // Optional: log response jika perlu
+        // Log::info('FCM Response:', $response->json());
     }
 
     public function updateStatus(Request $request, $id_transaksi)
