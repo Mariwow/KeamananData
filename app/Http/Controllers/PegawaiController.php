@@ -119,7 +119,7 @@ class PegawaiController extends Controller
 
         return back()->with('success', 'Password berhasil direset ke tanggal lahir.');
     }
-
+  
         public function saveFcmTokenPegawai(Request $request)
     {
         $request->validate([
@@ -132,4 +132,5 @@ class PegawaiController extends Controller
 
         return response()->json(['message' => 'FCM token saved']);
     }
+
 }

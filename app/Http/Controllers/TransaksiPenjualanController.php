@@ -209,6 +209,29 @@ class TransaksiPenjualanController extends Controller
         $jadwal->tanggal_kirim_ambil = $request->tanggal_kirim_ambil;
         $jadwal->save();
 
+        if ($jadwal->tanggal_lunas && Carbon::parse($jadwal->tanggal_lunas)->format('H:i:s') > '16:00:00') {
+        $tanggalKirim = Carbon::parse($request->tanggal_kirim_ambil)->translatedFormat('d M Y');
+
+        // 🔔 Notifikasi ke pembeli
+        $this->sendFCMToPembeli(
+            $jadwal->pembeli,
+            'Pengiriman Diundur',
+            "Barang Anda akan dikirim pada $tanggalKirim karena pelunasan lewat dari jam 16.00."
+        );
+
+        // 🔔 Notifikasi ke semua penitip barang
+        foreach ($jadwal->detail_transaksi as $detail) {
+            $barang = $detail->barang;
+            if ($barang && $barang->penitip) {
+                $this->sendFCMToPenitip(
+                    $barang->penitip,
+                    'Pengiriman Diundur',
+                    "Barang '{$barang->nama_barang}' akan dikirim pada $tanggalKirim karena pelunasan lewat dari jam 16.00."
+                );
+            }
+        }
+    }
+
         // Jalankan perhitungan komisi jika metode pengiriman adalah antar kurir
         if (strtolower($jadwal->metode_pengiriman) === 'antar kurir') {
             $this->hitungKomisiDanPoin($jadwal->fresh(['detail_transaksi.barang', 'pembeli']));
@@ -223,59 +246,123 @@ class TransaksiPenjualanController extends Controller
             'tanggal_kirim_ambil' => 'required|date',
         ]);
 
-        $jadwal = Transaksi_penjualan::findOrFail($id_transaksi);
+        // Ambil transaksi lengkap dengan relasi pembeli, detail, barang, dan penitip
+        $jadwal = Transaksi_penjualan::with(['pembeli', 'detail_transaksi.barang.penitip'])
+            ->findOrFail($id_transaksi);
+
         $jadwal->tanggal_kirim_ambil = $request->tanggal_kirim_ambil;
 
-        // Cek jika sudah lewat 2 hari dari tanggal_kirim_ambil dan status belum berubah
-        $tanggalAmbil = Carbon::parse($request->tanggal_kirim_ambil);
-        $sekarang = Carbon::now();
-
-        if ($sekarang->diffInDays($tanggalAmbil, false) < -2 && $jadwal->status_transaksi != 'diambil') {
+        // Jika lebih dari 2 hari dan belum diambil, set status gagal
+        $tanggalAmbil = \Carbon\Carbon::parse($request->tanggal_kirim_ambil);
+        if (now()->diffInDays($tanggalAmbil, false) < -2 && $jadwal->status_transaksi != 'diambil') {
             $jadwal->status_transaksi = 'gagal';
         }
 
         $jadwal->save();
 
-         $pembeli = $jadwal->pembeli;
-            if ($pembeli && $pembeli->fcm_pembeli) {
-                $this->sendFcmToPembeli(
-                    $pembeli->fcm_pembeli,
-                    'Jadwal Pengambilan Telah Diset',
-                    'Pengambilan barang Anda dijadwalkan pada ' . $jadwal->tanggal_kirim_ambil
+        // ✅ Kirim notifikasi ke pembeli
+        $this->sendFCMToPembeli(
+            $jadwal->pembeli,
+            'Jadwal Pengambilan Telah Diatur',
+            'Batas pengambilan barang sampai ' . $tanggalAmbil->translatedFormat('d M Y')
+        );
+
+        // ✅ Kirim notifikasi ke setiap penitip barang dalam transaksi
+        foreach ($jadwal->detail_transaksi as $detail) {
+            $barang = $detail->barang;
+            if ($barang && $barang->penitip) {
+                $this->sendFCMToPenitip(
+                    $barang->penitip,
+                    'Barang Akan Diambil',
+                    "Barang '{$barang->nama_barang}' akan diambil paling lambat pada {$tanggalAmbil->translatedFormat('d M Y')}."
                 );
             }
-        
-            $penitip = $jadwal->penitip;
-            if ($penitip && $penitip->fcm_penitip) {
-                $this->sendFcmToPembeli( // bisa ganti nama method-nya jadi lebih umum
-                    $penitip->fcm_penitip,
-                    'Ada Jadwal Pengambilan Baru',
-                    'Barang Anda akan diambil oleh pembeli pada ' . $jadwal->tanggal_kirim_ambil
-                );
-            }
-            
+        }
+
         return back()->with('success', 'Jadwal berhasil disimpan');
     }
 
-    protected function sendFcm($fcmToken, $title, $body)
+    private function sendFCMToPembeli($pembeli, $title, $body)
     {
-        $serverKey = env('FCM_SERVER_KEY'); // simpan di .env
-        $response = Http::withHeaders([
-            'Authorization' => 'key=' . $serverKey,
-            'Content-Type' => 'application/json',
-        ])->post('https://fcm.googleapis.com/fcm/send', [
-            'to' => $fcmToken,
-            'notification' => [
-                'title' => $title,
-                'body' => $body,
-            ],
-            'data' => [
-                'click_action' => 'FLUTTER_NOTIFICATION_CLICK',
-            ],
-        ]);
+        if (!$pembeli || !$pembeli->fcm_pembeli) return;
 
-        // Optional: log response jika perlu
-        // Log::info('FCM Response:', $response->json());
+        $token = $pembeli->fcm_pembeli;
+        $credentialsPath = storage_path('app/firebase-service-account.json');
+
+        $client = new \Google_Client();
+        $client->setAuthConfig($credentialsPath);
+        $client->addScope('https://www.googleapis.com/auth/firebase.messaging');
+
+        $accessToken = $client->fetchAccessTokenWithAssertion();
+        $projectId = json_decode(file_get_contents($credentialsPath), true)['project_id'];
+
+        $payload = [
+            'message' => [
+                'token' => $token,
+                'notification' => [
+                    'title' => $title,
+                    'body' => $body,
+                ],
+                'data' => [
+                    'title' => $title,
+                    'body' => $body,
+                ],
+                'android' => [
+                    'priority' => 'HIGH',
+                    'notification' => [
+                        'channel_id' => 'high_importance_channel',
+                        'click_action' => 'FLUTTER_NOTIFICATION_CLICK',
+                        'sound' => 'default',
+                        'default_sound' => true,
+                        'visibility' => 'public',
+                    ],
+                ],
+            ]
+        ];
+
+        $response = \Illuminate\Support\Facades\Http::withToken($accessToken['access_token'])
+            ->post("https://fcm.googleapis.com/v1/projects/{$projectId}/messages:send", $payload);
+
+        \Log::info("🔔 FCM ke pembeli: " . $response->body());
+    }
+
+    private function sendFCMToPenitip($penitip, $title, $body)
+    {
+        if (!$penitip || !$penitip->fcm_token) return;
+
+        $token = $penitip->fcm_token;
+
+        $credentialsPath = storage_path('app/firebase-service-account.json');
+
+        $client = new \Google_Client();
+        $client->setAuthConfig($credentialsPath);
+        $client->addScope('https://www.googleapis.com/auth/firebase.messaging');
+
+        $accessToken = $client->fetchAccessTokenWithAssertion();
+        $projectId = json_decode(file_get_contents($credentialsPath), true)['project_id'];
+
+        $payload = [
+            'message' => [
+                'token' => $token,
+                'notification' => compact('title', 'body'),
+                'data' => compact('title', 'body'),
+                'android' => [
+                    'priority' => 'HIGH',
+                    'notification' => [
+                        'channel_id' => 'high_importance_channel',
+                        'click_action' => 'FLUTTER_NOTIFICATION_CLICK',
+                        'sound' => 'default',
+                        'default_sound' => true,
+                        'visibility' => 'public',
+                    ],
+                ],
+            ]
+        ];
+
+        $response = \Illuminate\Support\Facades\Http::withToken($accessToken['access_token'])
+            ->post("https://fcm.googleapis.com/v1/projects/{$projectId}/messages:send", $payload);
+
+        \Log::info("📩 Notifikasi penitip FCM: " . $response->body());
     }
 
     public function updateStatus(Request $request, $id_transaksi)
@@ -299,6 +386,23 @@ class TransaksiPenjualanController extends Controller
             }
 
             $this->hitungKomisiDanPoin($transaksi->fresh(['detail_transaksi.barang', 'pembeli']));
+                $this->sendFCMToPembeli(
+                $transaksi->pembeli,
+                'Transaksi Selesai',
+                'Terima kasih! Transaksi Anda telah selesai.'
+            );
+
+            // ✅ Kirim notifikasi ke setiap penitip barang
+            foreach ($transaksi->detail_transaksi as $detail) {
+                $barang = $detail->barang;
+                if ($barang && $barang->penitip) {
+                    $this->sendFCMToPenitip(
+                        $barang->penitip,
+                        'Transaksi Selesai',
+                        "Transaksi untuk barang '{$barang->nama_barang}' telah selesai."
+                    );
+                }
+            }
         } else {
             $transaksi->save();
         }
@@ -324,9 +428,16 @@ class TransaksiPenjualanController extends Controller
             // Ubah status barang menjadi "Barang Untuk Donasi"
             foreach ($transaksi->detail_transaksi as $detail) {
                 $barang = $detail->barang;
-                if ($barang) {
-                    $barang->status_barang = 'Barang Untuk Donasi';
-                    $barang->save();
+                    if ($barang) {
+                        $barang->status_barang = 'Barang Untuk Donasi';
+                        $barang->save();
+                    if ($barang->penitip) {
+                        $this->sendFCMToPenitip(
+                            $barang->penitip,
+                            'Barang Akan Didonasikan',
+                            "Barang '{$barang->nama_barang}' tidak diambil oleh pembeli dan akan didonasikan."
+                        );
+                    }
                 }
             }
         }

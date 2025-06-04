@@ -43,10 +43,10 @@ Route::prefix('penitip')->middleware('auth:sanctum')->group(function () {
         return response()->json($notifikasi);
     });
 
+
     Route::post('/simpan-token', function (Request $request) {
         $request->validate(['fcm_token' => 'required|string']);
         $user = $request->user();
-
         if ($user instanceof \App\Models\Penitip) {
             $user->update(['fcm_token' => $request->fcm_token]);
             return response()->json(['message' => 'Token FCM penitip disimpan']);
@@ -82,43 +82,6 @@ Route::prefix('pembeli')->middleware('auth:sanctum')->group(function () {
         $user->currentAccessToken()->delete();
         return response()->json(['message' => 'Logout pembeli berhasil']);
     });
-});
-
-Route::prefix('pegawai')->middleware('auth:sanctum')->group(function () {
-    // ✅ Simpan token FCM pegawai
-    Route::post('/simpan-token', function (Request $request) {
-        $request->validate([
-            'fcm_token' => 'required|string',
-        ]);
-
-        $user = $request->user(); // otomatis sesuai bearer token
-
-        if ($user instanceof Pegawai) {
-            $user->update(['fcm_pegawai' => $request->fcm_token]);
-            return response()->json(['message' => 'Token FCM pegawai disimpan']);
-        }
-
-        return response()->json(['message' => 'User bukan pegawai'], 403);
-    });
-
-    // ✅ Logout pegawai dan hapus token
-    Route::post('/logout-mobile', function (Request $request) {
-        $user = $request->user();
-
-        if ($user instanceof Pegawai) {
-            $user->update(['fcm_pegawai' => null]);
-            $user->currentAccessToken()->delete();
-            return response()->json(['message' => 'Logout pegawai berhasil']);
-        }
-
-        return response()->json(['message' => 'User bukan pegawai'], 403);
-    });
-});
-
-Route::middleware('auth:sanctum')->post('/penitip/simpan-token', function (Request $request) {
-    $request->validate(['fcm_token' => 'required|string']);
-    $request->user()->update(['fcm_token' => $request->fcm_token]);
-    return response()->json(['message' => 'Token disimpan']);
 });
 
 
