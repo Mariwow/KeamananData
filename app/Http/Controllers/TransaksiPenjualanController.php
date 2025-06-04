@@ -203,10 +203,12 @@ class TransaksiPenjualanController extends Controller
     {
         $request->validate([
             'tanggal_kirim_ambil' => 'required|date',
+            'id_kurir' => 'required|exists:pegawai,id_pegawai',
         ]);
 
         $jadwal = Transaksi_penjualan::with(['detail_transaksi.barang', 'pembeli'])->findOrFail($id_transaksi);
         $jadwal->tanggal_kirim_ambil = $request->tanggal_kirim_ambil;
+        $jadwal->id_kurir = $request->id_kurir;
         $jadwal->save();
 
         if ($jadwal->tanggal_lunas && Carbon::parse($jadwal->tanggal_lunas)->format('H:i:s') > '16:00:00') {
@@ -237,7 +239,7 @@ class TransaksiPenjualanController extends Controller
             $this->hitungKomisiDanPoin($jadwal->fresh(['detail_transaksi.barang', 'pembeli']));
         }
 
-        return back()->with('success', 'Jadwal berhasil disimpan dan komisi telah dihitung.');
+        return back()->with('success', 'Jadwal dan kurir berhasil disimpan.');
     }
 
     public function aturJadwalPengambilan(Request $request, $id_transaksi)
@@ -791,6 +793,38 @@ class TransaksiPenjualanController extends Controller
         }
 
         return response()->json(['message' => 'Transaksi kadaluarsa dan status diperbarui.']);
+    }
+
+    public function kirimBarang($id)
+    {
+        $transaksi = Transaksi_penjualan::with(['pembeli', 'detail_transaksi.barang.penitip'])->findOrFail($id);
+
+        $transaksi->status_transaksi = 'dikirim';
+        $transaksi->save();
+
+        // ✅ Kirim notifikasi ke pembeli
+        $this->sendFCMToPembeli(
+            $transaksi->pembeli,
+            'Barang Sedang Dikirim',
+            'Barang pesanan Anda telah dikirim oleh kurir. Mohon ditunggu ya!'
+        );
+
+        // ✅ Kirim notifikasi ke masing-masing penitip barang
+        foreach ($transaksi->detail_transaksi as $detail) {
+            $barang = $detail->barang;
+            if ($barang && $barang->penitip) {
+                $this->sendFCMToPenitip(
+                    $barang->penitip,
+                    'Barang Telah Dikirim',
+                    "Barang '{$barang->nama_barang}' milik Anda telah dikirim ke pembeli."
+                );
+            }
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Barang berhasil dikirim dan notifikasi sudah dikirim.'
+        ]);
     }
 
 }
