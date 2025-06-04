@@ -81,9 +81,9 @@
       display: flex;
       align-items: center;
       gap: 40px;
-      margin: 30px 0px 0px 50px;
+      margin: 80px 0px 0px 50px;
       width: 300px;
-      height: 400px;
+      height: 300px;
     }
     .fox-img {
       height: 300px;
@@ -232,15 +232,7 @@
       </div>
       <div style="flex: 1; display: flex; flex-direction: row; gap: 20px; margin-top: -20px;">
           <div class="container-2" style="border: 1px solid #ccc; position: relative;">
-            <img src="{{ asset('images/fotoprofil.png') }}" alt="" class="d-block" style="width: 100%; margin-top: -120px;" />
-            <button type="button" class="btn btn-outline-light" style="border: 2px solid #ccc; position: absolute; bottom: 70px; left: 50%; transform: translateX(-50%); color: #000000; width: 200px; padding: 10px 0;">
-              <strong>Pilih Foto</strong>
-            </button>
-            <div style="position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); text-align: center; width: 200px;">
-              <small style="color: #555; font-size: 10px; display: block; line-height: 1.2;">
-                Besar file: maksimum 10 MB.<br>Ekstensi file yang diperbolehkan: JPG, JPEG, PNG
-              </small>
-            </div>
+            <img src="{{ asset('images/fotoprofil.png') }}" alt="" class="d-block" style="width: 100%;" />
           </div>
           <div style="display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 20px; margin-top: 20px; text-align: center; margin-left: 150px;">
             <div style="display: flex; flex-direction: row; justify-content: space-between; align-items: center; width: 500px; padding: 0 20px;">

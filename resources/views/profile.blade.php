@@ -62,9 +62,9 @@
       display: flex;
       align-items: center;
       gap: 40px;
-      margin: 30px 0px 0px 50px;
+      margin: 70px 0px 0px 50px;
       width: 300px;
-      height: 400px;
+      height: 300px;
     }
     footer {
       background-color: #1a1a1a;
@@ -138,15 +138,7 @@
       <hr style="border: 2px solid; width: 100%; margin-top: 10px;">
       <div style="flex: 1; display: flex; flex-direction: row; gap: 20px; margin-top: -20px;">
         <div class="container-2" style="border: 1px solid #ccc; position: relative;">
-          <img src="{{ asset('images/fotoprofil.png') }}" alt="" class="d-block" style="width: 100%; margin-top: -120px;" />
-          <button type="button" class="btn btn-outline-light" style="border: 2px solid #ccc; position: absolute; bottom: 70px; left: 50%; transform: translateX(-50%); color: #000000; width: 200px; padding: 10px 0;">
-            <strong>Pilih Foto</strong>
-          </button>
-          <div style="position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); text-align: center; width: 200px;">
-            <small style="color: #555; font-size: 10px; display: block; line-height: 1.2;">
-              Besar file: maksimum 10 MB.<br>Ekstensi file yang diperbolehkan: JPG, JPEG, PNG
-            </small>
-          </div>
+          <img src="{{ asset('images/fotoprofil.png') }}" alt="" class="d-block" style="width: 100%;" />
         </div>
         <div style="display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 20px; margin-top: 20px; text-align: center; margin-left: 150px;">
           <div style="display: flex; flex-direction: row; justify-content: space-between; align-items: center; width: 500px; padding: 0 20px;">
@@ -263,64 +255,64 @@
   </div>
   <!-- Footer -->
   <footer class="pt-4 px-5">
-            <div class="row">
-                <div class="col-4 col-md">
-                    <h5 class="bold mb-4 mt-4">Reusemart</h5>
-                    <ul class="list-unstyled text-small">
-                        <li>
-                            <p class="m-0 mb-3 bold" style="color: #016839;">Contact us</p>
-                        </li>
-                        <li>
-                            <p class="m-0 mb-2"> reusemart@gmail.com</p>
-                        </li>
-                        <li>
-                            <p class="m-0 mb-2">+62-2345-6789</p>
-                        </li>
-                        <li>
-                            <p class="m-0 mb-2" style="width: 16rem;">Jalan Tambakbayan No.88, Babarsari, Depok,
-                                Sleman</p>
-                        </li>
+    <div class="row">
+        <div class="col-4 col-md">
+            <h5 class="bold mb-4 mt-4">Reusemart</h5>
+            <ul class="list-unstyled text-small">
+                <li>
+                    <p class="m-0 mb-3 bold" style="color: #016839;">Contact us</p>
+                </li>
+                <li>
+                    <p class="m-0 mb-2"> reusemart@gmail.com</p>
+                </li>
+                <li>
+                    <p class="m-0 mb-2">+62-2345-6789</p>
+                </li>
+                <li>
+                    <p class="m-0 mb-2" style="width: 16rem;">Jalan Tambakbayan No.88, Babarsari, Depok,
+                        Sleman</p>
+                </li>
+            </ul>
+        </div>
+        <div class="col-4 col-md">
+            <ul class="ms-5 list-unstyled text-small">
+                <li><a href="{{ url('about') }}" class="text-decoration-none">
+                        <p class="bold mb-0" style="color:rgb(255, 255, 255); margin-top: 70px;">About</p>
+                    </a></li>
+                <li><a href="{{ url('Terms') }}" class="text-decoration-none">
+                        <p class="bold mt-2" style="color:rgb(255, 255, 255);">Terms & Condition</p>
+                    </a></li>
+                <li>
+                    <p class="bold mt-4" style="color:rgb(255, 255, 255);">Follow Us</p>
+                </li>
+                <li>
+                    <ul class="list-unstyled d-flex">
+                        <li><a class="link-light" href="https://facebook.com"><i
+                                    class="fa-brands fa-square-facebook fa-2x"></i></a></li>
+                        <li class="ms-3"><a class="link-light" href="https://instagram.com"><i
+                                    class="fa-brands fa-square-instagram fa-2x"></i></a></li>
+                        <li class="ms-3"><a class="link-light" href="https://x.com"><i
+                                    class="fa-brands fa-square-x-twitter fa-2x"></i></a></li>
+                        <li class="ms-3"><a class="link-light" href="https://linkedin.com"><i
+                                    class="fa-brands fa-linkedin fa-2x"></i></a></li>
                     </ul>
-                </div>
-                <div class="col-4 col-md">
-                    <ul class="ms-5 list-unstyled text-small">
-                        <li><a href="{{ url('about') }}" class="text-decoration-none">
-                                <p class="bold mb-0" style="color:rgb(255, 255, 255); margin-top: 70px;">About</p>
-                            </a></li>
-                        <li><a href="{{ url('Terms') }}" class="text-decoration-none">
-                                <p class="bold mt-2" style="color:rgb(255, 255, 255);">Terms & Condition</p>
-                            </a></li>
-                        <li>
-                            <p class="bold mt-4" style="color:rgb(255, 255, 255);">Follow Us</p>
-                        </li>
-                        <li>
-                            <ul class="list-unstyled d-flex">
-                                <li><a class="link-light" href="https://facebook.com"><i
-                                            class="fa-brands fa-square-facebook fa-2x"></i></a></li>
-                                <li class="ms-3"><a class="link-light" href="https://instagram.com"><i
-                                            class="fa-brands fa-square-instagram fa-2x"></i></a></li>
-                                <li class="ms-3"><a class="link-light" href="https://x.com"><i
-                                            class="fa-brands fa-square-x-twitter fa-2x"></i></a></li>
-                                <li class="ms-3"><a class="link-light" href="https://linkedin.com"><i
-                                            class="fa-brands fa-linkedin fa-2x"></i></a></li>
-                            </ul>
-                        </li>
-                    </ul>
-                </div>
+                </li>
+            </ul>
+        </div>
 
-                <div class="col-md-4">
-                    <h5 class="mt-5 text-center text-white bold">Get In Touch</h5>
-                    <h2 class="text-center text-white bold">Join Our Newsletter</p>
-                        <form class="d-flex mt-5">
-                            <input type="email" class="form-control" placeholder="Your email">
-                            <button type="submit" class="btn btn-dark ms-4 rounded-pill">Subscribe</button>
-                        </form>
-                </div>
-            </div>
-            <div class="text-center mt-5">
-                <p class="text-white pb-3 m-0"> Reusemart Copyright © 2025. All rights reserved.</p>
-            </div>
-        </footer>
+        <div class="col-md-4">
+            <h5 class="mt-5 text-center text-white bold">Get In Touch</h5>
+            <h2 class="text-center text-white bold">Join Our Newsletter</p>
+                <form class="d-flex mt-5">
+                    <input type="email" class="form-control" placeholder="Your email">
+                    <button type="submit" class="btn btn-dark ms-4 rounded-pill">Subscribe</button>
+                </form>
+        </div>
+    </div>
+    <div class="text-center mt-5">
+        <p class="text-white pb-3 m-0"> Reusemart Copyright © 2025. All rights reserved.</p>
+    </div>
+</footer>
     <!-- Script Bootstrap -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js" integrity="sha384-k6d4wzSIapyDyv1kpU366/PK5hCdSbCRGRCMv+eplOQJWyd1fbcAu9OCUj5zNLiq"crossorigin="anonymous"></script>
   <script>
