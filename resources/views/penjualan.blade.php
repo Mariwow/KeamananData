@@ -158,18 +158,8 @@
   @include('navbar')
 <div class="backgroundHome" style="margin-top: 50px;">
   <div style="display: flex; gap: 20px;">
-    <div style="display: flex; flex-direction: column; gap: 16px;">
-        <div class="container-poinPenitip">
-            <p style="font-size: 18px; margin: 0;"><strong>Poin Reward🪙</strong></p>
-            <p style="font-size: 18px; color: #016839; margin: 4px 0;"><strong>2000</strong></p>
-            <p style="font-size: 10px; text-align: center; margin: 0;"><strong>Unduh aplikasi untuk menukarkan poin dengan merchandise menarik!</strong></p>
-        </div>
-
-        <div class="container-saldo">
-            <p style="font-size: 18px; margin: 0;"><strong>Saldo 💸</strong></p>
-            <p style="font-size: 18px; color: #016839; margin: 4px 0;"><strong>Rp 200.000</strong></p>
-            <p style="font-size: 10px; text-align: center; margin: 0;"><strong>Ayo tingkatkan lagi penjualanmu !</strong></p>
-        </div>
+    <div style="display: flex; flex-direction: column; gap: 16px; margin-left: 220px;">
+     
     </div>
     <div class="container-profile"style="flex-direction: column; align-items: stretch;">
     <div>

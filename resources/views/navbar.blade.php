@@ -212,7 +212,7 @@
                   <p style="margin: 0; font-weight: bold;">Poin Reward 🪙</p>
                   <p style="margin: 0; color: #016839; font-weight: bold;">{{ session('poin_penitip') }}</p>
                   <p style="margin: 16px 0 0 0; font-weight: bold;">Saldo 💸</p>
-                  <p style="margin: 0; color: #016839; font-weight: bold;">Rp 200.000</p>
+                  <p style="margin: 0; color: #016839; font-weight: bold;">Rp {{ session('saldo') }}</p>
               </div>
               <div style="border-left: 1px solid #ccc; padding-left: 12px;">
                   <p style="margin: 0 0 8px 0; color: #333; cursor: pointer;" onclick="window.location.href='/profilePenitip';">Profil</p>

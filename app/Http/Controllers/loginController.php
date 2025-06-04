@@ -111,6 +111,7 @@ class loginController extends Controller
                 'badge_penitip'   => $user->badge_penitip,
                 'foto_ktp'        => $user->foto_ktp,
                 'id_jabatan'      => $user->id_jabatan,
+                'saldo'      => $user->saldo,
             ]);
             return redirect('/home'); 
         }
