@@ -580,6 +580,13 @@ class TransaksiPenjualanController extends Controller
                 $barang->save();
             }
         }
+        $potonganPoin = $transaksi->potongan_poin;
+        $pembeli = $transaksi->pembeli;
+
+        if ($pembeli && $potonganPoin > 0) {
+            $pembeli->poin_pembeli += $potonganPoin;
+            $pembeli->save();
+        }
 
         return response()->json(['message' => 'Transaksi kadaluarsa dan status diperbarui.']);
     }
