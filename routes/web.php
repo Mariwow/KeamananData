@@ -212,6 +212,7 @@ Route::get('/detailPengiriman/{id_transaksi}', [TransaksiPenjualanController::cl
 Route::get('/detailPengambilan/{id_transaksi}', [TransaksiPenjualanController::class, 'detailPengambilan'])->name('detailPengambilan');
 
 Route::get('/cetakNotaKurir/{id_transaksi}', [TransaksiPenjualanController::class, 'cetakNotaKurir'])->name('cetakNotaKurir');
+Route::put('/transaksi/kirim/{id}', [TransaksiPenjualanController::class, 'kirimBarang'])->name('transaksi.kirim');
 Route::get('/cetakNotaPembeli/{id_transaksi}', [TransaksiPenjualanController::class, 'cetakNotaPembeli'])->name('cetakNotaPembeli');
 
 Route::get('/testpdf', function () {
