@@ -280,7 +280,7 @@
                                                 @csrf
                                                 <div class="modal-content">
                                                     <div class="modal-header">
-                                                        <h1 class="modal-title fs-5" id="exampleModalLabel">Jadwal Pengambilan Barang <strong>ID Transaksi {{ $t->id_transaksi }}</strong></h1>
+                                                        <h1 class="modal-title fs-5" id="exampleModalLabel">Jadwal Pengiriman Barang <strong>ID Transaksi {{ $t->id_transaksi }}</strong></h1>
                                                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                                     </div>
                                                     <div class="modal-body text-start">
@@ -314,6 +314,16 @@
                                                                 min="{{ $tanggalMinPengiriman }}"
                                                                 value="{{ $tanggalMinPengiriman }}" required>
                                                         <small class="text-muted">*Pengiriman tidak bisa dilakukan di hari yang sama jika transaksi masuk setelah jam 16:00</small>
+                                                        <p><strong>Pilih Kurir:</strong></p>
+                                                        <select name="id_kurir" class="form-control" required>
+                                                            <option value="">-- Pilih Kurir --</option>
+                                                            @php
+                                                                $kurirs = \App\Models\Pegawai::where('id_jabatan', 6)->get();
+                                                            @endphp
+                                                            @foreach ($kurirs as $kurir)
+                                                                <option value="{{ $kurir->id_pegawai }}">{{ $kurir->nama_pegawai }}</option>
+                                                            @endforeach
+                                                        </select>
                                                     </div>
                                                     <div class="modal-footer">
                                                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
@@ -328,6 +338,11 @@
                                     <a href="{{ route('cetakNotaKurir', ['id_transaksi' => $t->id_transaksi]) }}" class="btn btn-success text-white">
                                         <strong>Nota Kurir</strong>
                                     </a>
+                                    @if($t->status_transaksi != 'dikirim' && !empty($t->tanggal_kirim_ambil))
+                                        <button class="btn btn-warning text-white kirim-btn mt-2" data-id="{{ $t->id_transaksi }}">
+                                            <strong>Kirim Barang</strong>
+                                        </button>
+                                    @endif
                                 @endif
                             </div>
                         </div>
@@ -450,6 +465,31 @@
             document.getElementById("tab-pengiriman").classList.add("active");
         }
     </script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.kirim-btn').forEach(function (button) {
+            button.addEventListener('click', function () {
+                const id = this.dataset.id;
+
+                fetch(`/transaksi/kirim/${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    }
+                }).then(response => {
+                    if (response.ok) {
+                        location.reload(); // reload untuk update status di halaman
+                    } else {
+                        alert('Gagal mengirim barang!');
+                    }
+                });
+            });
+        });
+    });
+    </script>
+
     <script>
         if (window.location.search.includes('search=')) {
             if (performance.navigation.type === 1) {
