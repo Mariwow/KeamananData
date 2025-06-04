@@ -41,12 +41,14 @@ class PenitipController extends Controller
     // }
     public function saveFcmToken(Request $request)
     {
-        // Validasi token FCM
         $request->validate([
             'fcm_token' => 'required|string',
         ]);
-        // Simpan token FCM ke pengguna yang terautentikasi
-        $request->user()->update(['fcm_token' => $request->fcm_token]);
+
+        $user = $request->user(); // Mendapatkan user yang login (Penitip)
+        $user->fcm_token = $request->fcm_token;
+        $user->save();
+
         return response()->json(['message' => 'Token FCM disimpan']);
     }
 

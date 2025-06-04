@@ -28,6 +28,7 @@ class Pembeli extends Model
         'telp_pembeli',
         'poin_pembeli',
         'id_jabatan',
+        'fcm_pembeli'
     ];
 
     public function jabatan()

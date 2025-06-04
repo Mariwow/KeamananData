@@ -11,27 +11,46 @@ use App\Models\Barang;
 class SendTitipNotifications extends Command
 {
     protected $signature = 'notif:send-titip';
-    protected $description = 'Kirim notifikasi H-3 dan Hari H ke penitip';
+    protected $description = 'Kirim notifikasi H-3 dan Hari H ke penitip berdasarkan tanggal_akhir';
 
     public function handle()
     {
-        $today = Carbon::today();
-        $h3 = $today->copy()->addDays(3);
+        Log::info('🔔 Memulai pengecekan notifikasi penitip...');
 
-        $barangH3 = Barang::whereDate('tanggal_akhir', $h3)->get();
+        $today = Carbon::today();              // Misalnya: 2025-06-04
+        $h3 = $today->copy()->addDays(3);      // Misalnya: 2025-06-07
+
+        // Debug semua barang & tanggal akhir-nya
+        Barang::all()->each(function ($barang) {
+            Log::info("📌 {$barang->nama_barang} - tanggal_akhir: {$barang->tanggal_akhir}");
+        });
+
+        // Karena tanggal_akhir adalah DATE, gunakan whereDate
         $barangHariH = Barang::whereDate('tanggal_akhir', $today)->get();
+        $barangH3 = Barang::whereDate('tanggal_akhir', $h3)->get();
 
-        foreach ([$barangH3, $barangHariH] as $index => $barangList) {
-            $pesan = $index === 0 ? "H-3 masa titip berakhir" : "Hari ini masa titip Anda berakhir";
-            foreach ($barangList as $barang) {
-                $token = $barang->penitip->fcm_token ?? null;
-                if ($token) {
-                    self::sendNotification($token, 'Peringatan Masa Titip', "$pesan untuk barang: {$barang->nama_barang}");
-                }
+        Log::info("📦 Jumlah barang Hari H ({$today->toDateString()}): {$barangHariH->count()}");
+        Log::info("📦 Jumlah barang H-3 ({$h3->toDateString()}): {$barangH3->count()}");
+
+        $this->kirimNotifikasiUntukBarang($barangH3, "H-3 masa titip berakhir");
+        $this->kirimNotifikasiUntukBarang($barangHariH, "Hari ini masa titip Anda berakhir");
+
+        $this->info('✅ Notifikasi penitip berhasil diproses.');
+    }
+
+    private function kirimNotifikasiUntukBarang($barangList, $pesanDasar)
+    {
+        foreach ($barangList as $barang) {
+            $token = $barang->penitip->fcm_token ?? null;
+
+            if ($token) {
+                $pesan = "{$pesanDasar} untuk barang: {$barang->nama_barang}";
+                Log::info("📤 Mengirim notifikasi ke {$barang->penitip->nama_penitip} ({$token}) | {$pesan}");
+                self::sendNotification($token, 'Peringatan Masa Titip', $pesan);
+            } else {
+                Log::warning("⚠️ Token FCM tidak tersedia untuk penitip barang: {$barang->nama_barang}");
             }
         }
-
-        $this->info('Notifikasi berhasil dikirim.');
     }
 
     public static function sendNotification($token, $title, $body)
@@ -52,11 +71,15 @@ class SendTitipNotifications extends Command
                     'title' => $title,
                     'body' => $body,
                 ],
+                'data' => [
+                    'title' => $title,
+                    'body' => $body,
+                ],
                 'android' => [
+                    'priority' => 'HIGH',
                     'notification' => [
                         'channel_id' => 'high_importance_channel',
                         'click_action' => 'FLUTTER_NOTIFICATION_CLICK',
-                        'priority' => 'high',
                         'sound' => 'default',
                         'default_sound' => true,
                         'visibility' => 'public',
