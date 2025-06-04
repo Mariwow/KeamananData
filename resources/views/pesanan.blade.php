@@ -187,8 +187,10 @@
                                     <span class="badge position-absolute top-50 start-50 translate-middle 
                                         @if($transaksi->status_transaksi == 'berhasil') 
                                             bg-success 
-                                        @elseif($transaksi->status_transaksi == 'disiapkan') 
+                                        @elseif($transaksi->status_transaksi == 'diproses') 
                                             bg-warning 
+                                        @elseif($transaksi->status_transaksi == 'disiapkan') 
+                                            bg-success
                                         @elseif($transaksi->status_transaksi == 'gagal') 
                                             bg-danger 
                                         @elseif($transaksi->status_transaksi == 'belum dibayar') 
