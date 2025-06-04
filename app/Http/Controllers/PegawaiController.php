@@ -119,4 +119,6 @@ class PegawaiController extends Controller
 
         return back()->with('success', 'Password berhasil direset ke tanggal lahir.');
     }
+
+    
 }

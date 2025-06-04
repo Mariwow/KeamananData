@@ -26,6 +26,7 @@ class Pegawai extends Model
         'password_pegawai',
         'telp_pegawai',
         'tanggal_lahir',
+        'fcm_pegawai',
     ];
 
     public function jabatan()

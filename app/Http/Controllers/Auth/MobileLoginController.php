@@ -72,6 +72,13 @@ class MobileLoginController extends Controller
                 $role = $pegawai->id_jabatan == 5 ? 'hunter' : 'kurir';
                 $token = $pegawai->createToken("flutter-{$role}")->plainTextToken;
 
+                // Simpan token FCM setelah login
+                $fcmToken = $request->input('fcm_token'); // Ambil token FCM dari request
+                if ($fcmToken) {
+                    // Simpan token FCM ke database
+                    $pegawai->update(['fcm_pegawai' => $fcmToken]);
+                }
+
                 return response()->json([
                     'success' => true,
                     'token' => $token,
@@ -85,6 +92,7 @@ class MobileLoginController extends Controller
                 ], 401);
             }
         }
+
 
         // Jika email tidak ditemukan di semua role
         return response()->json([

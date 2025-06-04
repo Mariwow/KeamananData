@@ -28,10 +28,6 @@ return [
             'driver' => 'session',
             'provider' => 'organisasis',
         ],
-        'api' => [
-            'driver' => 'sanctum',
-            'provider' => 'pegawais', // ✅ fix di sini
-        ],
     ],
 
     'providers' => [
