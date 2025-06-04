@@ -187,10 +187,8 @@
                                     <span class="badge position-absolute top-50 start-50 translate-middle 
                                         @if($transaksi->status_transaksi == 'berhasil') 
                                             bg-success 
-                                        @elseif($transaksi->status_transaksi == 'diproses') 
-                                            bg-warning 
                                         @elseif($transaksi->status_transaksi == 'disiapkan') 
-                                            bg-success
+                                            bg-warning 
                                         @elseif($transaksi->status_transaksi == 'gagal') 
                                             bg-danger 
                                         @elseif($transaksi->status_transaksi == 'belum dibayar') 
@@ -289,7 +287,7 @@
                                             <button class="btn fw-bold px-4" style="background-color: #016839; color: #fff;">
                                                 Beri Penilaian
                                             </button>
-                                        @elseif ($transaksi->metode_pengiriman === 'antar kurir' && in_array($transaksi->status_transaksi, ['berhasil', 'diproses']))
+                                        @elseif ($transaksi->metode_pengiriman === 'antar kurir' && in_array($transaksi->status_transaksi, ['berhasil', 'disiapkan']))
                                             <button class="btn fw-bold px-5" style="border: 1px solid #016839; color: #016839;" data-bs-toggle="modal" data-bs-target="#unduhNota">
                                                 Unduh Nota
                                             </button>
