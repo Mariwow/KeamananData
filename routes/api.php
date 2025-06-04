@@ -43,10 +43,10 @@ Route::prefix('penitip')->middleware('auth:sanctum')->group(function () {
         return response()->json($notifikasi);
     });
 
+
     Route::post('/simpan-token', function (Request $request) {
         $request->validate(['fcm_token' => 'required|string']);
         $user = $request->user();
-
         if ($user instanceof \App\Models\Penitip) {
             $user->update(['fcm_token' => $request->fcm_token]);
             return response()->json(['message' => 'Token FCM penitip disimpan']);
