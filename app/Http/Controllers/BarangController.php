@@ -152,7 +152,7 @@ class BarangController extends Controller
                 'status_perpanjangan' => 'tidak',
                 'tanggal_masuk' => \Carbon\Carbon::now('Asia/Jakarta'),
                 'tanggal_akhir' => now()->addDays(30)->toDateString(),
-                'batas_ambil' => now()->addDays(33)->toDateString(),
+                'batas_ambil' => now()->addDays(37)->toDateString(),
                 'tanggal_ambil' => null,
             ]);
 
