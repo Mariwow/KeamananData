@@ -235,7 +235,46 @@ class TransaksiPenjualanController extends Controller
 
         $jadwal->save();
 
+         $pembeli = $jadwal->pembeli;
+            if ($pembeli && $pembeli->fcm_pembeli) {
+                $this->sendFcmToPembeli(
+                    $pembeli->fcm_pembeli,
+                    'Jadwal Pengambilan Telah Diset',
+                    'Pengambilan barang Anda dijadwalkan pada ' . $jadwal->tanggal_kirim_ambil
+                );
+            }
+        
+            $penitip = $jadwal->penitip;
+            if ($penitip && $penitip->fcm_penitip) {
+                $this->sendFcmToPembeli( // bisa ganti nama method-nya jadi lebih umum
+                    $penitip->fcm_penitip,
+                    'Ada Jadwal Pengambilan Baru',
+                    'Barang Anda akan diambil oleh pembeli pada ' . $jadwal->tanggal_kirim_ambil
+                );
+            }
+            
         return back()->with('success', 'Jadwal berhasil disimpan');
+    }
+
+    protected function sendFcm($fcmToken, $title, $body)
+    {
+        $serverKey = env('FCM_SERVER_KEY'); // simpan di .env
+        $response = Http::withHeaders([
+            'Authorization' => 'key=' . $serverKey,
+            'Content-Type' => 'application/json',
+        ])->post('https://fcm.googleapis.com/fcm/send', [
+            'to' => $fcmToken,
+            'notification' => [
+                'title' => $title,
+                'body' => $body,
+            ],
+            'data' => [
+                'click_action' => 'FLUTTER_NOTIFICATION_CLICK',
+            ],
+        ]);
+
+        // Optional: log response jika perlu
+        // Log::info('FCM Response:', $response->json());
     }
 
     public function updateStatus(Request $request, $id_transaksi)
@@ -528,7 +567,7 @@ class TransaksiPenjualanController extends Controller
             $filename = time() . '_' . $file->getClientOriginalName();
             $file->move(public_path('bukti_transfer'), $filename);
             $transaksi->bukti_transfer = $filename;
-            $transaksi->status_transaksi = 'diproses';
+            $transaksi->status_transaksi = 'disiapkan';
             $transaksi->save();
         }
         return redirect()->back()->with('success', 'Bukti transfer berhasil dikirim!');
@@ -541,7 +580,7 @@ class TransaksiPenjualanController extends Controller
         }
 
         $transaksis = Transaksi_penjualan::with(['pembeli', 'detail_transaksi.barang'])
-        ->where('status_transaksi', 'diproses')
+        ->where('status_transaksi', 'disiapkan')
         ->orderByDesc('tanggal_pesan')
         ->get();
 
@@ -579,6 +618,13 @@ class TransaksiPenjualanController extends Controller
                 $barang->status_barang = 'tersedia';
                 $barang->save();
             }
+        }
+        $potonganPoin = $transaksi->potongan_poin;
+        $pembeli = $transaksi->pembeli;
+
+        if ($pembeli && $potonganPoin > 0) {
+            $pembeli->poin_pembeli += $potonganPoin;
+            $pembeli->save();
         }
 
         return response()->json(['message' => 'Transaksi kadaluarsa dan status diperbarui.']);

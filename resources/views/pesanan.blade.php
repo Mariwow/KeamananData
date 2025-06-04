@@ -187,10 +187,8 @@
                                     <span class="badge position-absolute top-50 start-50 translate-middle 
                                         @if($transaksi->status_transaksi == 'berhasil') 
                                             bg-success 
-                                        @elseif($transaksi->status_transaksi == 'diproses') 
-                                            bg-warning 
                                         @elseif($transaksi->status_transaksi == 'disiapkan') 
-                                            bg-success
+                                            bg-warning 
                                         @elseif($transaksi->status_transaksi == 'gagal') 
                                             bg-danger 
                                         @elseif($transaksi->status_transaksi == 'belum dibayar') 
@@ -253,7 +251,7 @@
                                 <!-- Total Belanja -->
                                 <div class="d-flex flex-column justify-content-center align-items-center text-center" style="min-width: 200px;">
                                     <div class="fw-bold text-end">Total Belanja</div>
-                                    <div class="fw-bold fs-5 text-end" style="color: #016839;">Rp {{ number_format($transaksi->total_setelah_poin, 0, '.', '.') }}</div>
+                                    <div class="fw-bold fs-5 text-end" style="color: #016839;">Rp {{ number_format($transaksi->total_harga, 0, '.', '.') }}</div>
                                 </div>
                             </div>
 
@@ -272,7 +270,7 @@
                                         data-nota="{{ $nota }}"
                                         data-barang='@json($barangList)'
                                         data-total="{{ $transaksi->total_setelah_poin }}"
-                                        data-transaksi="{{ $detail->id_barang}}">Kirim Bukti Transfer
+                                        data-transaksi="{{ $detail->id_transaksi }}">Kirim Bukti Transfer
                                     </button>
                                     <button class="btn btn-secondary ms-2" data-bs-toggle="modal" data-bs-target="#panduanPembayaran">Panduan Pembayaran</button>
                                 </div>
@@ -289,7 +287,7 @@
                                             <button class="btn fw-bold px-4" style="background-color: #016839; color: #fff;">
                                                 Beri Penilaian
                                             </button>
-                                        @elseif ($transaksi->metode_pengiriman === 'antar kurir' && in_array($transaksi->status_transaksi, ['berhasil', 'diproses']))
+                                        @elseif ($transaksi->metode_pengiriman === 'antar kurir' && in_array($transaksi->status_transaksi, ['berhasil', 'disiapkan']))
                                             <button class="btn fw-bold px-5" style="border: 1px solid #016839; color: #016839;" data-bs-toggle="modal" data-bs-target="#unduhNota">
                                                 Unduh Nota
                                             </button>
@@ -298,6 +296,9 @@
                                 </div>
                                 @if($transaksi->status_transaksi === 'belum dibayar')
                                    <p style="font-weight: bold; margin-left: 15px;">Batas Pembayaran: <span id="timer-{{ $transaksi->id_transaksi }}" style="color: red;"></span></p>
+                                   <span id="status-transaksi-{{ $transaksi->id_transaksi }}" class="d-none">
+                                    {{ $transaksi->status_transaksi }}
+                                </span>
                                 @endif
                             @endif
                         </div>
@@ -389,11 +390,6 @@
                     <p id="modalNota" class="text-muted"></p>
                     <div id="modalBarang" class="mb-2"></div>
                     <p class="mb-1"><strong>Total :</strong> <span id="modalTotal" class="text-success fw-bold"></span></p>
-                    <form action="{{ route('transaksi.uploadBukti', 25) }}" method="POST" enctype="multipart/form-data">
-    @csrf
-    <input type="file" name="buktti_transfer">
-    <button type="submit">Kirim</button>
-</form>
 
                     <!-- Form -->
                     <form id="buktiForm" action="" method="POST" enctype="multipart/form-data">
@@ -460,7 +456,7 @@
     <!-- Modal Penilaian -->
     <div class="modal fade" id="beriPenilaian" tabindex="-1" aria-labelledby="beriPenilaian" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered">
-            <form method="POST" id="formRating" action="{{ route('barang.updateRating', ['id' => $detail->barang->id_barang]) }}">
+            <form method="POST" id="formRating" action="">
                 @csrf
                 @method('PUT') {{-- karena kita update data --}}
                 <div class="modal-content p-4" style="border-radius: 20px;">
@@ -498,8 +494,8 @@
 
                 <div class="d-flex justify-content-center align-items-center mb-2 mt-3">
                     <button type="submit" class="btn fw-bold py-2 text-white" style="font-size: 20px; background-color:#016839; width: 200px;" id="submitRating" aria-label="Close">
-                            Simpan
-                        </button>
+                        Simpan
+                    </button>
                 </div>
             </div>
             </form>
@@ -567,6 +563,12 @@
                 if (form) {
                     form.action = `/transaksi/${idTransaksi}/upload-bukti`;
                 }
+                form.addEventListener('submit', function (e) {
+                    if (!form.action) {
+                        e.preventDefault();
+                        alert('Form belum siap! Harap buka modal dengan benar.');
+                    }
+                });
             });
         });
     </script>
@@ -574,21 +576,32 @@
 <script>
 document.addEventListener("DOMContentLoaded", function () {
     @foreach ($transaksis as $transaksi)
+        const statusElem{{ $transaksi->id_transaksi }} = document.getElementById("status-transaksi-{{ $transaksi->id_transaksi }}");
+        const currentStatus{{ $transaksi->id_transaksi }} = statusElem{{ $transaksi->id_transaksi }}?.textContent?.trim();
+
+        // Lanjutkan hanya jika status awal adalah "belum dibayar"
         @if($transaksi->status_transaksi === 'belum dibayar')
+            if (currentStatus{{ $transaksi->id_transaksi }} !== 'belum dibayar') return;
+
             const deadline{{ $transaksi->id_transaksi }} = new Date("{{ $transaksi->tanggal_pesan }}").getTime() + 60000;
             const timerElement{{ $transaksi->id_transaksi }} = document.getElementById("timer-{{ $transaksi->id_transaksi }}");
 
             const countdown{{ $transaksi->id_transaksi }} = setInterval(function () {
                 const now = new Date().getTime();
                 const distance = deadline{{ $transaksi->id_transaksi }} - now;
-                
-                console.log("TIMER ELEMENT", timerElement{{ $transaksi->id_transaksi }});
 
                 if (distance < 0) {
                     clearInterval(countdown{{ $transaksi->id_transaksi }});
+
+                    // ❗ cek ulang status saat terakhir
+                    const latestStatus = statusElem{{ $transaksi->id_transaksi }}?.textContent?.trim();
+                    if (latestStatus !== 'belum dibayar') {
+                        console.log("Lewat timeout tapi status sudah berubah, tidak update.");
+                        return;
+                    }
+
                     timerElement{{ $transaksi->id_transaksi }}.innerHTML = "❌ Waktu habis";
 
-                    // Kirim permintaan PATCH ke web route
                     fetch("{{ url('/transaksi/expire/' . $transaksi->id_transaksi) }}", {
                         method: "PATCH",
                         headers: {
@@ -598,6 +611,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     }).then(response => {
                         if (response.ok) {
                             console.log("Status updated.");
+                            location.reload();
                         } else {
                             console.error("Failed to update.");
                         }
@@ -611,6 +625,7 @@ document.addEventListener("DOMContentLoaded", function () {
         @endif
     @endforeach
 });
+
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>

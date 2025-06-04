@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Auth\MobileLoginController;
 use App\Http\Controllers\PenitipController;
+use App\Http\Controllers\PembeliController;
 
 // Endpoint untuk login
 Route::post('/login', [MobileLoginController::class, 'loginMobile']);
@@ -53,6 +54,33 @@ Route::middleware('auth:sanctum')->post('/simpan-token', function (Request $requ
 Route::middleware('auth:sanctum')->post('/logout-mobile', function (Request $request) {
     $request->user()->update(['fcm_token' => null]);
     return response()->json(['message' => 'Berhasil logout dan hapus token']);
+});
+
+Route::middleware('auth:sanctum')->post('/simpan-token', function (Request $request) {
+    $request->validate([
+        'fcm_token' => 'required|string',
+    ]);
+
+    $user = $request->user();
+    if ($user instanceof \App\Models\Pembeli) {
+        $user->update(['fcm_pembeli' => $request->fcm_token]);
+        return response()->json(['message' => 'Token FCM pembeli disimpan']);
+    }
+
+    return response()->json(['message' => 'Bukan user pembeli'], 403);
+});
+
+Route::middleware('auth:sanctum')->post('/logout-mobile', function (Request $request) {
+    $user = $request->user();
+    $class = get_class($user);
+    $user->update(['fcm_pembeli' => null]); // paksa update
+
+    $user->currentAccessToken()->delete();
+    return response()->json([
+        'message' => 'Logout berhasil',
+        'user_class' => $class,
+        'fcm_pembeli' => $user->fcm_pembeli,
+    ]);
 });
 
 

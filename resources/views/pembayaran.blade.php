@@ -269,10 +269,10 @@
                                 <p class="mb-2">Apakah Anda yakin ingin memverifikasi transaksi ini?</p>
                             </div>
                             <div class="modal-footer border-0 justify-content-center">
-                              <form action="{{ route('transaksi.indexSudahDibayar', ['id' => $transaksi->id_transaksi, 'request' => 'dikemas']) }}" method="POST">
+                              <form action="{{ route('transaksi.indexSudahDibayar', ['id' => $transaksi->id_transaksi, 'request' => 'disiapkan']) }}" method="POST">
                                   @csrf
                                   @method('PUT')
-                                  <input type="hidden" name="request" value="dikemas">
+                                  <input type="hidden" name="request" value="disiapkan">
                                   <button type="submit" class="btn btn-success px-4 py-2 fw-bold rounded-3" style="background-color: #016839; color:white">
                                       Verifikasi
                                   </button>
