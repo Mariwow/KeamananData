@@ -567,7 +567,7 @@ class TransaksiPenjualanController extends Controller
             $filename = time() . '_' . $file->getClientOriginalName();
             $file->move(public_path('bukti_transfer'), $filename);
             $transaksi->bukti_transfer = $filename;
-            $transaksi->status_transaksi = 'diproses';
+            $transaksi->status_transaksi = 'disiapkan';
             $transaksi->save();
         }
         return redirect()->back()->with('success', 'Bukti transfer berhasil dikirim!');
@@ -580,7 +580,7 @@ class TransaksiPenjualanController extends Controller
         }
 
         $transaksis = Transaksi_penjualan::with(['pembeli', 'detail_transaksi.barang'])
-        ->where('status_transaksi', 'diproses')
+        ->where('status_transaksi', 'disiapkan')
         ->orderByDesc('tanggal_pesan')
         ->get();
 
@@ -618,6 +618,13 @@ class TransaksiPenjualanController extends Controller
                 $barang->status_barang = 'tersedia';
                 $barang->save();
             }
+        }
+        $potonganPoin = $transaksi->potongan_poin;
+        $pembeli = $transaksi->pembeli;
+
+        if ($pembeli && $potonganPoin > 0) {
+            $pembeli->poin_pembeli += $potonganPoin;
+            $pembeli->save();
         }
 
         return response()->json(['message' => 'Transaksi kadaluarsa dan status diperbarui.']);
