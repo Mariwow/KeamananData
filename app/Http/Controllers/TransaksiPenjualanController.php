@@ -199,7 +199,7 @@ class TransaksiPenjualanController extends Controller
         return view('detailPengambilan', compact('transaksiPengambilan'));
     }
 
-    public function aturJadwal(Request $request, $id_transaksi)
+   public function aturJadwal(Request $request, $id_transaksi)
     {
         $request->validate([
             'tanggal_kirim_ambil' => 'required|date',
@@ -211,28 +211,48 @@ class TransaksiPenjualanController extends Controller
         $jadwal->id_kurir = $request->id_kurir;
         $jadwal->save();
 
-        if ($jadwal->tanggal_lunas && Carbon::parse($jadwal->tanggal_lunas)->format('H:i:s') > '16:00:00') {
-        $tanggalKirim = Carbon::parse($request->tanggal_kirim_ambil)->translatedFormat('d M Y');
+        if ($jadwal->tanggal_lunas) {
+            $jamLunas = Carbon::parse($jadwal->tanggal_lunas)->format('H:i:s');
+            $tanggalKirim = Carbon::parse($request->tanggal_kirim_ambil)->translatedFormat('d M Y');
 
-        // 🔔 Notifikasi ke pembeli
-        $this->sendFCMToPembeli(
-            $jadwal->pembeli,
-            'Pengiriman Diundur',
-            "Barang Anda akan dikirim pada $tanggalKirim karena pelunasan lewat dari jam 16.00."
-        );
-
-        // 🔔 Notifikasi ke semua penitip barang
-        foreach ($jadwal->detail_transaksi as $detail) {
-            $barang = $detail->barang;
-            if ($barang && $barang->penitip) {
-                $this->sendFCMToPenitip(
-                    $barang->penitip,
+            if ($jamLunas > '16:00:00') {
+                // 🔔 Notifikasi karena pelunasan lewat dari jam 16:00
+                $this->sendFCMToPembeli(
+                    $jadwal->pembeli,
                     'Pengiriman Diundur',
-                    "Barang '{$barang->nama_barang}' akan dikirim pada $tanggalKirim karena pelunasan lewat dari jam 16.00."
+                    "Barang Anda akan dikirim pada $tanggalKirim karena pelunasan lewat dari jam 16.00."
                 );
+
+                foreach ($jadwal->detail_transaksi as $detail) {
+                    $barang = $detail->barang;
+                    if ($barang && $barang->penitip) {
+                        $this->sendFCMToPenitip(
+                            $barang->penitip,
+                            'Pengiriman Diundur',
+                            "Barang '{$barang->nama_barang}' akan dikirim pada $tanggalKirim karena pelunasan lewat dari jam 16.00."
+                        );
+                    }
+                }
+            } else {
+                // 🔔 Notifikasi bahwa barang akan dikirim hari itu juga
+                $this->sendFCMToPembeli(
+                    $jadwal->pembeli,
+                    'Pengiriman Hari Ini',
+                    "Barang Anda akan dikirim hari ini ($tanggalKirim)."
+                );
+
+                foreach ($jadwal->detail_transaksi as $detail) {
+                    $barang = $detail->barang;
+                    if ($barang && $barang->penitip) {
+                        $this->sendFCMToPenitip(
+                            $barang->penitip,
+                            'Pengiriman Hari Ini',
+                            "Barang '{$barang->nama_barang}' akan dikirim hari ini ($tanggalKirim)."
+                        );
+                    }
+                }
             }
         }
-    }
 
         // Jalankan perhitungan komisi jika metode pengiriman adalah antar kurir
         if (strtolower($jadwal->metode_pengiriman) === 'antar kurir') {
@@ -490,8 +510,8 @@ class TransaksiPenjualanController extends Controller
                 }
             } else {
                 if ($id_pegawai) {
-                    $komisi_penitip = round(0.80 * $harga, 2);
-                    $komisi_reusemart = round(0.15 * $harga, 2);
+                    $komisi_penitip = round(0.800 * $harga, 2);
+                    $komisi_reusemart = round(0.150 * $harga, 2);
                     $komisi_pegawai = round(0.05 * $harga, 2);
                 } else {
                     $komisi_penitip = round(0.80 * $harga, 2);
@@ -499,17 +519,20 @@ class TransaksiPenjualanController extends Controller
                 }
             }
 
-            // Cek tanggal lunas
-            if (!$transaksi->tanggal_lunas) continue;
+            if (!$transaksi->tanggal_lunas) continue; // lewati jika belum lunas
 
-            $tanggalLunas = \Carbon\Carbon::parse($transaksi->tanggal_lunas);
-            $tanggalMasuk = \Carbon\Carbon::parse($barang->tanggal_masuk);
-            $selisihHari = $tanggalLunas->diffInDays($tanggalMasuk, false);
+            $tanggalLunas = \Carbon\Carbon::parse($transaksi->tanggal_lunas); // dari transaksi_penjualan
+            $tanggalMasuk = \Carbon\Carbon::parse($barang->tanggal_masuk);    // dari barang
 
-            if ($selisihHari < 7) {
-                $tambahanKomisi = round(0.10 * $komisi_reusemart, 2);
-                $komisi_penitip += $tambahanKomisi;
-                $komisi_reusemart -= $tambahanKomisi;
+            if ($tanggalLunas->gte($tanggalMasuk)) {
+                $selisihHari = $tanggalMasuk->diffInDays($tanggalLunas);
+
+                if ($selisihHari <= 7) {
+                    // tambahkan 10% ke komisi penitip, kurangi reusemart
+                    $tambahanKomisi = round(0.10 * $komisi_reusemart, 2);
+                    $komisi_penitip += $tambahanKomisi;
+                    $komisi_reusemart -= $tambahanKomisi;
+                }
             }
 
             $komisiSudahAda = Komisi::where('id_barang', $barang->id_barang)->exists();
@@ -535,18 +558,21 @@ class TransaksiPenjualanController extends Controller
 
         // Hitung poin pembeli
         $potonganPoin = $transaksi->potongan_poin ?? 0;
-        $nilaiPotongan = $potonganPoin * 100;
-        $totalHargaBarang = $transaksi->total_setelah_poin ?? 0;
+        $totalHargaBarang = $transaksi->total_harga_barang ?? 0; // pastikan ini kolom total harga sebelum potongan
 
-        $poinPesanan = $nilaiPotongan > 0 ? round($totalHargaBarang / $nilaiPotongan, 2) : 0;
+        $poinPesanan = ($totalHargaBarang - ($potonganPoin * 100)) / 10000;
+        $poinPesanan = max($poinPesanan, 0); // agar tidak negatif
+
         $transaksi->poin_pesanan = $poinPesanan;
 
+        // total poin pembeli baru
         $pembeli = $transaksi->pembeli;
         if ($pembeli) {
             $poinPembeliLama = $pembeli->poin_pembeli ?? 0;
-            $totalPoinBaru = ($poinPembeliLama - $potonganPoin) + $poinPesanan;
+            $totalPoinBaru = $poinPembeliLama - $potonganPoin + $poinPesanan;
 
             $transaksi->total_poin = $totalPoinBaru;
+
             $pembeli->poin_pembeli = $totalPoinBaru;
             $pembeli->save();
         }
