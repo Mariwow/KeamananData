@@ -119,9 +119,9 @@
       </tr>
     </table>
     <div class="section">
-      <div><strong>Pembeli:</strong> {{ $notaPembeli->pembeli->email_pembeli }} / {{$notaPembeli->pembeli->nama_pembeli }}</div>
-      <div>{{ optional($notaPembeli->pembeli->alamat->first())->alamat_lengkap ?? '-' }}</div>
-      <div><strong>Delivery: - (Diambil Sendiri)</strong></div>
+      <div><strong>Pembeli:</strong> {{ $notaPembeli->pembeli->email_pembeli }} / {{ $notaPembeli->pembeli->nama_pembeli }}</div>
+      <div>{{ $notaPembeli->alamat_pengiriman ?? '-' }}</div>
+      <div><strong>Metode :</strong> {{ $notaPembeli->metode_pengiriman == 'ambil sendiri' ? 'Diambil Sendiri' : 'Dikirim Kurir' }}</div>
     </div>
     <table style="width: 100%; font-size: 14px; border-collapse: collapse; margin-top: 10px;">
       @php $totalBarang = 0; @endphp
