@@ -177,7 +177,7 @@ class BarangController extends Controller
             }
         }
 
-        return redirect()->route('penitipanBarang')->with('success', 'Barang berhasil ditambahkan.');
+        return redirect()->route('penitipanBarang')->with('success', 'Barang berhasil disimpan!');
     }
 
     public function create()
@@ -301,6 +301,17 @@ class BarangController extends Controller
         $barang = Barang::with(['diskusiProduk.pembeli', 'diskusiProduk.pegawai'])->findOrFail($id);
         return view('detailBarang', compact('barang'));
     }
+
+    // public function viewPenitipanBarang()
+    // {
+    //     $today = Carbon::today();
+
+    //     $barang = Barang::with(['penitip', 'kategori', 'images', 'pegawai', 'transaksiPenitipan.pegawai', 'detailPenitipan'])
+    //         ->whereDate('tanggal_akhir', '<', $today)
+    //         ->get();
+
+    //     return view('penitipanBarang', compact('barang'));
+    // }
 
     public function viewPenitipanBarang(Request $request)
     {

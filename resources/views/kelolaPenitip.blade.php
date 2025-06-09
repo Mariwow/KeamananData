@@ -281,6 +281,13 @@
                                             <input type="password" name="password_penitip_confirmation" class="form-control">
                                         </div>
                                         <div class="mb-2">
+                                            <label class="form-label"><strong>Alamat</strong></label>
+                                            <input type="text" name="alamat_penitip" class="form-control @error('alamat_penitip') is-invalid @enderror">
+                                            @error('alamat_penitip')
+                                                <small class="text-danger">{{ $message }}</small>
+                                            @enderror
+                                        </div>
+                                        <div class="mb-2">
                                             <label class="form-label"><strong>No. Telp</strong></label>
                                             <input type="text" name="telp_penitip" class="form-control @error('telp_penitip') is-invalid @enderror" value="{{ old('telp_penitip') }}">
                                             @error('telp_penitip')

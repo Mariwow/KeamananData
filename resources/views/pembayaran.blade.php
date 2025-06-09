@@ -199,6 +199,9 @@
             <li class="nav-item" style="margin-right: 20px;">
                 <a class="nav-link" id="tab-pegawai" onclick="window.location.href='/pembayaran';"><strong>Pembayaran</strong></a>
             </li>
+            <li class="nav-item" style="margin-right: 20px;">
+                <a class="nav-link" id="tab-pegawai" onclick="window.location.href='/klaimMerchandise';"><strong>Klaim Merchandise</strong></a>
+            </li>
         </ul>
     </div>
     <div class="container text-center" style="margin-top: -20px;">

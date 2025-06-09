@@ -211,6 +211,15 @@ class TransaksiPenjualanController extends Controller
         $jadwal->id_kurir = $request->id_kurir;
         $jadwal->save();
 
+        $kurir = \App\Models\Pegawai::find($request->id_kurir);
+        $tanggalKirim = Carbon::parse($request->tanggal_kirim_ambil)->translatedFormat('d M Y');
+
+        $this->sendFCMToKurir(
+            $kurir,
+            'Tugas Pengiriman Baru',
+            "Anda dijadwalkan mengantar barang pada $tanggalKirim. Silakan cek aplikasi Anda untuk detailnya."
+        );
+
         if ($jadwal->tanggal_lunas && Carbon::parse($jadwal->tanggal_lunas)->format('H:i:s') > '16:00:00') {
         $tanggalKirim = Carbon::parse($request->tanggal_kirim_ambil)->translatedFormat('d M Y');
 
@@ -327,6 +336,45 @@ class TransaksiPenjualanController extends Controller
 
         \Log::info("🔔 FCM ke pembeli: " . $response->body());
     }
+
+    private function sendFCMToKurir($kurir, $title, $body)
+    {
+        if (!$kurir || !$kurir->fcm_pegawai) return;
+
+        $token = $kurir->fcm_pegawai;
+        $credentialsPath = storage_path('app/firebase-service-account.json');
+
+        $client = new \Google_Client();
+        $client->setAuthConfig($credentialsPath);
+        $client->addScope('https://www.googleapis.com/auth/firebase.messaging');
+
+        $accessToken = $client->fetchAccessTokenWithAssertion();
+        $projectId = json_decode(file_get_contents($credentialsPath), true)['project_id'];
+
+        $payload = [
+            'message' => [
+                'token' => $token,
+                'notification' => compact('title', 'body'),
+                'data' => compact('title', 'body'),
+                'android' => [
+                    'priority' => 'HIGH',
+                    'notification' => [
+                        'channel_id' => 'high_importance_channel',
+                        'click_action' => 'FLUTTER_NOTIFICATION_CLICK',
+                        'sound' => 'default',
+                        'default_sound' => true,
+                        'visibility' => 'public',
+                    ],
+                ],
+            ]
+        ];
+
+        $response = \Illuminate\Support\Facades\Http::withToken($accessToken['access_token'])
+            ->post("https://fcm.googleapis.com/v1/projects/{$projectId}/messages:send", $payload);
+
+        \Log::info("🚚 Notifikasi ke kurir: " . $response->body());
+    }
+
 
     private function sendFCMToPenitip($penitip, $title, $body)
     {

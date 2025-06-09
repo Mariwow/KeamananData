@@ -6,6 +6,7 @@
     <title>Tambah Barang</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
         body, html {
             margin: 0;
@@ -368,6 +369,19 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 </script>
+@if(session('success'))
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        Swal.fire({
+            icon: 'success',
+            title: 'Berhasil!',
+            text: '{{ session("success") }}',
+            confirmButtonColor: '#016839'
+        });
+    });
+</script>
+@endif
+
 
 <script>
 function tambahBarang() {
@@ -468,6 +482,9 @@ document.addEventListener('click', function (e) {
 
 <script>
 document.querySelector('form').addEventListener('submit', function (e) {
+    e.preventDefault(); // Cegah submit langsung
+
+    const form = this;
     const barangItems = document.querySelectorAll('.barang-item');
 
     for (let i = 0; i < barangItems.length; i++) {
@@ -475,18 +492,39 @@ document.querySelector('form').addEventListener('submit', function (e) {
         const fileCount = fileInput.files.length;
 
         if (fileCount < 2) {
-            e.preventDefault();
-            alert(`Barang ke-${i + 1} harus memiliki minimal 2 foto.`);
+            Swal.fire({
+                icon: 'warning',
+                title: `Barang ke-${i + 1} harus memiliki minimal 2 foto.`,
+                confirmButtonText: 'OK'
+            });
             return;
         }
 
         if (fileCount > 5) {
-            e.preventDefault();
-            alert(`Barang ke-${i + 1} maksimal hanya boleh memiliki 5 foto.`);
+            Swal.fire({
+                icon: 'warning',
+                title: `Barang ke-${i + 1} maksimal hanya 5 foto.`,
+                confirmButtonText: 'OK'
+            });
             return;
         }
     }
+
+    // ✅ Jika validasi lulus, tampilkan konfirmasi SweetAlert
+    Swal.fire({
+        title: 'Simpan Barang?',
+        text: "Pastikan semua data sudah benar.",
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Simpan',
+        cancelButtonText: 'Batal'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            form.submit(); // Submit form jika user klik "Simpan"
+        }
+    });
 });
+
 </script>
 
 </div>

@@ -9,6 +9,8 @@ use App\Http\Controllers\PegawaiController;
 use App\Models\Pegawai;
 use App\Models\Penitip;
 use App\Models\pembeli;
+use App\Models\Barang;
+use App\Models\Kategori;
 
 // Endpoint untuk login
 Route::post('/login', [MobileLoginController::class, 'loginMobile']);
@@ -84,6 +86,57 @@ Route::prefix('pembeli')->middleware('auth:sanctum')->group(function () {
     });
 });
 
+Route::prefix('hunter')->middleware('auth:sanctum')->group(function () {
+    Route::post('/simpan-token', function (Request $request) {
+        $request->validate(['fcm_token' => 'required|string']); // ✅ PERBAIKI DI SINI
+
+        $user = $request->user();
+
+        if ($user instanceof \App\Models\Pegawai) { // ✅ ganti dari Pembeli ke Pegawai
+            $user->update(['fcm_pegawai' => $request->fcm_token]);
+            return response()->json(['message' => 'Token FCM pegawai disimpan']);
+        }
+
+        return response()->json(['message' => 'Bukan user pegawai'], 403);
+    });
+
+    Route::post('/logout-mobile', function (Request $request) {
+        $user = $request->user();
+        $user->update(['fcm_pegawai' => null]);
+        $user->currentAccessToken()->delete();
+        return response()->json(['message' => 'Logout pegawai berhasil']);
+    });
+});
+
+Route::prefix('kurir')->middleware('auth:sanctum')->group(function () {
+    Route::post('/simpan-token', function (Request $request) {
+        $request->validate(['fcm_token' => 'required|string']); // ✅ PERBAIKI DI SINI
+
+        $user = $request->user();
+
+        if ($user instanceof \App\Models\Pegawai) { // ✅ ganti dari Pembeli ke Pegawai
+            $user->update(['fcm_pegawai' => $request->fcm_token]);
+            return response()->json(['message' => 'Token FCM pegawai disimpan']);
+        }
+
+        return response()->json(['message' => 'Bukan user pegawai'], 403);
+    });
+
+    Route::post('/logout-mobile', function (Request $request) {
+        $user = $request->user();
+        $user->update(['fcm_pegawai' => null]);
+        $user->currentAccessToken()->delete();
+        return response()->json(['message' => 'Logout pegawai berhasil']);
+    });
+});
+
+Route::get('/barang', function () {
+    return Barang::with('images')->orderByDesc('id_barang')->get();
+});
+
+Route::get('/kategori', function () {
+    return Kategori::all();
+});
 
 // Endpoint untuk menyimpan token FCM
 // Route::middleware('auth:sanctum')->post('/simpan-token', [PenitipController::class, 'saveFcmToken']);

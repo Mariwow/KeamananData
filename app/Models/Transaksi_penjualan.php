@@ -49,4 +49,10 @@ class Transaksi_penjualan extends Model
     {
         return $this->hasMany(Detail_transaksi::class, 'id_transaksi');
     }
+
+    public function kurir()
+    {
+        return $this->belongsTo(Pegawai::class, 'id_kurir');
+    }
+
 }

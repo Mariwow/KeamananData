@@ -14,6 +14,27 @@ class KlaimMerchandiseController extends Controller
         return response()->json($klaim);
     }
 
+    public function viewKlaim()
+    {
+        $klaim = Klaim_merchandise::with(['pembeli', 'merchandise'])->get();
+        return view('klaimMerchandise', compact('klaim'));
+    }
+
+    public function isiTanggalAmbil(Request $request, $id)
+    {
+        $request->validate([
+            'tanggal_ambil' => 'required|date',
+        ]);
+
+        $klaim = Klaim_merchandise::findOrFail($id);
+        $klaim->tanggal_ambil = $request->tanggal_ambil;
+        $klaim->status_klaim = 'diambil';
+        $klaim->save();
+
+        return redirect()->route('klaimMerchandise.index')->with('success', 'Tanggal ambil berhasil disimpan');
+    }
+
+
     // Store a newly created klaim merchandise
     public function store(Request $request)
     {

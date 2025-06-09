@@ -19,6 +19,7 @@ class Klaim_merchandise extends Model
         'tanggal_klaim',
         'jumlah_klaim',
         'tanggal_ambil',
+        'status_klaim',
     ];
 
     public function pembeli()
