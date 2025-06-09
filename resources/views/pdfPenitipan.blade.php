@@ -18,12 +18,12 @@
     </div>
 
     <div class="info">No Nota : {{ $nota }}</div>
-    <div class="info">Tanggal penitipan : {{ $barangList->first()->tanggal_masuk }} {{ now()->format('H:i:s') }}</div>
-    <div class="info">Masa penitipan sampai: {{ $barangList->first()->tanggal_akhir }}</div>
+    <div class="info">Tanggal penitipan : {{ \Carbon\Carbon::parse($barangList->first()->tanggal_masuk)->format('d/m/Y') }}</div>
+    <div class="info">Masa penitipan sampai: {{ \Carbon\Carbon::parse($barangList->first()->tanggal_akhir)->format('d/m/Y') }}</div>
 
     <div class="info" style="margin-top:10px;">
         <strong>Penitip : {{ $penitip->id_penitip }}/ {{ $penitip->nama_penitip }}</strong><br>
-        {{ $penitip->alamat }}<br>
+        {{ $penitip->alamat_penitip }}<br>
         Delivery: Kurir ReUseMart ({{ $transaksi->pegawai->nama_pegawai ?? '-' }})
     </div>
 
@@ -44,7 +44,7 @@
     <div style="margin-top: 40px;">
         Diterima dan QC oleh:
         <br><br>
-        P{{ $transaksi->pegawai->id_pegawai ?? '-' }} - {{ $transaksi->pegawai->nama_pegawai ?? '-' }}
+        {{ $transaksi->pegawai->id_pegawai ?? '-' }} - {{ $transaksi->pegawai->nama_pegawai ?? '-' }}
     </div>
 </body>
 </html>

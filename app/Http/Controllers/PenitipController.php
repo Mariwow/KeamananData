@@ -13,32 +13,32 @@ use Carbon\Carbon;
 
 class PenitipController extends Controller
 {
-    // public function index(Request $request)
-    // {
-    //     if (session('id_jabatan') !== 2) {
-    //         return redirect('/home');
-    //     }
+    public function index(Request $request)
+    {
+        if (session('id_jabatan') !== 2) {
+            return redirect('/home');
+        }
 
-    //     $searchTerm = $request->input('search');
+        $searchTerm = $request->input('search');
 
-    //     if ($searchTerm) {
-    //         $penitipList = Penitip::where(function ($query) use ($searchTerm) {
-    //             $query->where('id_penitip', 'like', '%' . $searchTerm . '%')
-    //                 ->orWhere('nama_penitip', 'like', '%' . $searchTerm . '%')
-    //                 ->orWhere('email_penitip', 'like', '%' . $searchTerm . '%')
-    //                 ->orWhere('telp_penitip', 'like', '%' . $searchTerm . '%')
-    //                 ->orWhere('rating_penitip', 'like', '%' . $searchTerm . '%')
-    //                 ->orWhere('poin_penitip', 'like', '%' . $searchTerm . '%')
-    //                 ->orWhere('badge_penitip', 'like', '%' . $searchTerm . '%')
-    //                 ->orWhere('no_ktp', 'like', '%' . $searchTerm . '%')
-    //                 ->orWhere('id_jabatan', 'like', '%' . $searchTerm . '%');
-    //         })->get();
-    //     } else {
-    //         $penitipList = Penitip::all();
-    //     }
+        if ($searchTerm) {
+            $penitipList = Penitip::where(function ($query) use ($searchTerm) {
+                $query->where('id_penitip', 'like', '%' . $searchTerm . '%')
+                    ->orWhere('nama_penitip', 'like', '%' . $searchTerm . '%')
+                    ->orWhere('email_penitip', 'like', '%' . $searchTerm . '%')
+                    ->orWhere('telp_penitip', 'like', '%' . $searchTerm . '%')
+                    ->orWhere('rating_penitip', 'like', '%' . $searchTerm . '%')
+                    ->orWhere('poin_penitip', 'like', '%' . $searchTerm . '%')
+                    ->orWhere('badge_penitip', 'like', '%' . $searchTerm . '%')
+                    ->orWhere('no_ktp', 'like', '%' . $searchTerm . '%')
+                    ->orWhere('id_jabatan', 'like', '%' . $searchTerm . '%');
+            })->get();
+        } else {
+            $penitipList = Penitip::all();
+        }
 
-    //     return view('kelolaPenitip', compact('penitipList'));
-    // }
+        return view('kelolaPenitip', compact('penitipList'));
+    }
     public function saveFcmToken(Request $request)
     {
         $request->validate([
@@ -52,39 +52,39 @@ class PenitipController extends Controller
         return response()->json(['message' => 'Token FCM disimpan']);
     }
 
-    public function index(Request $request)
-    {
-        if (session('id_jabatan') !== 2) {
-            return redirect('/home');
-        }
+    // public function index(Request $request)
+    // {
+    //     if (session('id_jabatan') !== 2) {
+    //         return redirect('/home');
+    //     }
 
-        $searchTerm = $request->input('search');
+    //     $searchTerm = $request->input('search');
 
-        $penitipQuery = Penitip::whereHas('barang', function ($barangQuery) {
-            $barangQuery->where('status_barang', 'donasi')
-                ->whereHas('donasi', function ($donasiQuery) {
-                    $donasiQuery->whereMonth('tanggal_donasi', 5);
-                });
-        });
+    //     $penitipQuery = Penitip::whereHas('barang', function ($barangQuery) {
+    //         $barangQuery->where('status_barang', 'donasi')
+    //             ->whereHas('donasi', function ($donasiQuery) {
+    //                 $donasiQuery->whereMonth('tanggal_donasi', 5);
+    //             });
+    //     });
 
-        if ($searchTerm) {
-            $penitipQuery->where(function ($query) use ($searchTerm) {
-                $query->where('id_penitip', 'like', '%' . $searchTerm . '%')
-                    ->orWhere('nama_penitip', 'like', '%' . $searchTerm . '%')
-                    ->orWhere('email_penitip', 'like', '%' . $searchTerm . '%')
-                    ->orWhere('telp_penitip', 'like', '%' . $searchTerm . '%')
-                    ->orWhere('rating_penitip', 'like', '%' . $searchTerm . '%')
-                    ->orWhere('poin_penitip', 'like', '%' . $searchTerm . '%')
-                    ->orWhere('badge_penitip', 'like', '%' . $searchTerm . '%')
-                    ->orWhere('no_ktp', 'like', '%' . $searchTerm . '%')
-                    ->orWhere('id_jabatan', 'like', '%' . $searchTerm . '%');
-            });
-        }
+    //     if ($searchTerm) {
+    //         $penitipQuery->where(function ($query) use ($searchTerm) {
+    //             $query->where('id_penitip', 'like', '%' . $searchTerm . '%')
+    //                 ->orWhere('nama_penitip', 'like', '%' . $searchTerm . '%')
+    //                 ->orWhere('email_penitip', 'like', '%' . $searchTerm . '%')
+    //                 ->orWhere('telp_penitip', 'like', '%' . $searchTerm . '%')
+    //                 ->orWhere('rating_penitip', 'like', '%' . $searchTerm . '%')
+    //                 ->orWhere('poin_penitip', 'like', '%' . $searchTerm . '%')
+    //                 ->orWhere('badge_penitip', 'like', '%' . $searchTerm . '%')
+    //                 ->orWhere('no_ktp', 'like', '%' . $searchTerm . '%')
+    //                 ->orWhere('id_jabatan', 'like', '%' . $searchTerm . '%');
+    //         });
+    //     }
 
-        $penitipList = $penitipQuery->get();
+    //     $penitipList = $penitipQuery->get();
 
-        return view('kelolaPenitip', compact('penitipList'));
-    }
+    //     return view('kelolaPenitip', compact('penitipList'));
+    // }
 
     public function register(Request $request)
     {
@@ -102,6 +102,7 @@ class PenitipController extends Controller
             'telp_penitip' => ['required', 'string', 'regex:/^\d{12}$/'],
             'no_ktp' => ['required', 'string', 'regex:/^\d{16}$/', 'unique:penitip,no_ktp'],
             'foto_ktp' => 'required|file|mimes:jpg,jpeg,png|max:2048',
+            'alamat_penitip' => 'required|string|max:255',
         ], [
             'email_penitip.regex' => 'Format email harus menggunakan @ dan diakhiri dengan .com.',
             'telp_penitip.regex' => 'No. Telp harus terdiri dari tepat 12 digit angka.',
@@ -128,6 +129,7 @@ class PenitipController extends Controller
             'foto_ktp' => $fotoKtpPath,
             'id_jabatan' => '10',
             'saldo' => '0',
+            'alamat_penitip' => $request->alamat_penitip,
         ]);
 
        return redirect()->back()->with('success', 'Penitip berhasil Ditambahkan!');

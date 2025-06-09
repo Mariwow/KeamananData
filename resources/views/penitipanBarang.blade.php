@@ -6,6 +6,7 @@
   <title>Penitipan Barang</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-SgOJa3DmI69IUzQ2PVdRZhwQ+dy64/BUtbMJw1MZ8t5HZApcHrRKUc4W0kG879m7" crossorigin="anonymous">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <style>
     body, html {
       margin: 0;
@@ -261,20 +262,27 @@
                         </div>
                         <div class="text-end">
                             <div class="text-muted">Status: {{ $item->status_barang }}</div>
-                            <div class="text-muted">Tanggal Garansi: {{ $item->id_kategori == '1' ? $item->garansi : '-' }}</div>
-                            <div class="text-muted">Tanggal Masuk: {{ $item->tanggal_masuk }}</div>
-                            <div class="text-muted">Tanggal Akhir: {{ $item->tanggal_akhir }}</div>
+                            <div class="text-muted">Tanggal Garansi: {{ $item->id_kategori == '1' && $item->garansi ? \Carbon\Carbon::parse($item->garansi)->format('d/m/Y') : '-' }}</div>
+                            <div class="text-muted">Tanggal Masuk: {{ \Carbon\Carbon::parse($item->tanggal_masuk)->format('d/m/Y') }}</div>
+                            <div class="text-muted">Tanggal Akhir: {{ \Carbon\Carbon::parse($item->tanggal_akhir)->format('d/m/Y') }}</div>
                             <div class="text-muted">QC: {{ $item->transaksiPenitipan->pegawai->nama_pegawai ?? '-' }}</div>
                         </div>
                         <div style="display: flex; flex-direction: column; align-items: center;">
                             <div class="d-flex align-items-center gap-2">
-                                <a href="{{ route('detail.barang', ['id' => $item->id_barang]) }}" class="btn btn-outline-success"><i class="bi bi-eye"></i></a>
-                                <a href="{{ route('penitipan.nota', ['nota' => $item->detailPenitipan->nota_penitipan]) }}" class="btn btn-outline-info">
-                                    <i class="bi bi-download"></i>
-                                </a>
-                                <a href="{{ route('barang.edit', ['id' => $item->id_barang]) }}" class="btn btn-outline-primary">
-                                    <i class="bi bi-pencil"></i>
-                                </a>
+                                <!-- Detail -->
+                            <button class="btn btn-outline-success btn-detail" data-url="{{ route('detail.barang', ['id' => $item->id_barang]) }}">
+                                <i class="bi bi-eye"></i>
+                            </button>
+
+                            <!-- Download -->
+                            <button class="btn btn-outline-info btn-download" data-url="{{ route('penitipan.nota', ['nota' => $item->detailPenitipan->nota_penitipan]) }}">
+                                <i class="bi bi-download"></i>
+                            </button>
+
+                            <!-- Edit -->
+                            <button class="btn btn-outline-primary btn-edit" data-url="{{ route('barang.edit', ['id' => $item->id_barang]) }}">
+                                <i class="bi bi-pencil"></i>
+                            </button>
                             </div>
                             <div class="text-muted">Nomor Nota: {{ $item->detailPenitipan->nota_penitipan ?? '-' }}</div>
                             @if ($item->status_barang == 'diambil')
@@ -378,6 +386,62 @@
             document.getElementById("tab-pengiriman").classList.add("active");
         }
     </script>
+    <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // Untuk Detail
+    document.querySelectorAll('.btn-detail').forEach(button => {
+      button.addEventListener('click', () => {
+        Swal.fire({
+          title: 'Lihat Detail Barang?',
+          icon: 'question',
+          showCancelButton: true,
+          confirmButtonText: 'Ya, lihat!',
+          cancelButtonText: 'Batal'
+        }).then((result) => {
+          if (result.isConfirmed) {
+            window.location.href = button.dataset.url;
+          }
+        });
+      });
+    });
+
+    // Untuk Download
+    document.querySelectorAll('.btn-download').forEach(button => {
+      button.addEventListener('click', () => {
+        Swal.fire({
+          title: 'Unduh Nota Titipan?',
+          icon: 'info',
+          showCancelButton: true,
+          confirmButtonText: 'Unduh',
+          cancelButtonText: 'Batal'
+        }).then((result) => {
+          if (result.isConfirmed) {
+            window.location.href = button.dataset.url;
+          }
+        });
+      });
+    });
+
+    // Untuk Edit
+    document.querySelectorAll('.btn-edit').forEach(button => {
+      button.addEventListener('click', () => {
+        Swal.fire({
+          title: 'Edit Barang Ini?',
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonText: 'Edit',
+          cancelButtonText: 'Batal'
+        }).then((result) => {
+          if (result.isConfirmed) {
+            window.location.href = button.dataset.url;
+          }
+        });
+      });
+    });
+  });
+</script>
+
+
 </div>
 </body>
 </html>

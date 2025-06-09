@@ -17,6 +17,7 @@ use App\Http\Controllers\DonasiController;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\ForgotPasswordController;
 use App\Http\Controllers\DetailPenitipanController;
+use App\Http\Controllers\KlaimMerchandiseController;
 use App\Http\Controllers\LaporanPenjualanController;
 
 Route::get('/tampilPdfKategori', [LaporanPenjualanController::class, 'tampilPdfKategori'])->name('tampilPdfKategori');
@@ -39,6 +40,13 @@ Route::get('/lupaPassword', function () {
 Route::get('/lupa-password', [ForgotPasswordController::class, 'showForm'])->name('password.request');
 Route::post('/lupa-password', [ForgotPasswordController::class, 'sendReset'])->name('password.email');
 
+Route::get('/klaimMerchandise', function () {
+    return view('klaimMerchandise'); // ✅ Benar
+});
+
+Route::get('/klaimMerchandise', [KlaimMerchandiseController::class, 'viewKlaim'])->name('klaimMerchandise.index');
+
+Route::put('/klaimMerchandise/{id}/isi-tanggal-ambil', [KlaimMerchandiseController::class, 'isiTanggalAmbil'])->name('klaimMerchandise.updateTanggal');
 
 Route::get('/register', function () {
     return view('register');
