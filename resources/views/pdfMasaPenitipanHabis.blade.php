@@ -2,7 +2,7 @@
 <html>
 <head>
     <meta charset="UTF-8">
-    <title>Laporan Barang yang Masa Penitipannya Sudah Habis</title>
+    <title>Laporan Barang yang Masa Penitipannya Sudah Habis </title>
     <style>
         body { font-family: Arial, sans-serif; font-size: 12px; }
         table { width: 100%; border-collapse: collapse; margin-top: 10px; }
