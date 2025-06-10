@@ -211,15 +211,23 @@
                         <div class="d-flex justify-content-between align-items-center border rounded px-3 py-2 mb-3">
                             <span>Laporan Donasi Barang</span>
                             <div>
-                                <button class="btn btn-outline-success me-2"><i class="bi bi-file-earmark-text me-1"></i> Tampilkan</button>
-                                <button class="btn btn-success"><i class="bi bi-download me-1"></i> Download</button>
+                                <a href="{{ route('laporan.donasi.preview') }}" target="_blank" class="btn btn-outline-success me-2">
+                                    <i class="bi bi-file-earmark-text me-1"></i> Tampilkan
+                                </a>
+                                <a href="{{ route('laporan.donasi') }}" class="btn btn-success text-white">
+                                    <strong><i class="bi bi-download me-1"></i> Download</strong>
+                                </a>
                             </div>
                         </div>
                         <div class="d-flex justify-content-between align-items-center border rounded px-3 py-2 mb-3">
                             <span>Laporan Request Donasi</span>
                             <div>
-                                <button class="btn btn-outline-success me-2"><i class="bi bi-file-earmark-text me-1"></i> Tampilkan</button>
-                                <button class="btn btn-success"><i class="bi bi-download me-1"></i> Download</button>
+                                <a href="{{ route('laporan.request.preview') }}" target="_blank" class="btn btn-outline-success me-2">
+                                    <i class="bi bi-file-earmark-text me-1"></i> Tampilkan
+                                </a>
+                                <a href="{{ route('laporan.request') }}" class="btn btn-success text-white">
+                                    <strong><i class="bi bi-download me-1"></i> Download</strong>
+                                </a>
                             </div>
                         </div>
                         <div class="d-flex justify-content-between align-items-center border rounded px-3 py-2">
