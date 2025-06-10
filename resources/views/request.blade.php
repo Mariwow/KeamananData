@@ -277,155 +277,139 @@
                         <i class="bi bi-search position-absolute" style="left: 20px; color: gray; font-size: 1.25rem;"></i>
                         <input name="q" class="form-control2 custom-search-input2 ps-5" type="search" placeholder="Cari request" aria-label="Search Request" value="{{ request('q') }}">
                     </form>
-
-                    <div class="d-flex fw-bold text-center px-3 py-2" style="gap: 20px;">
-                        <div style="margin-left: 50px;">Organisasi</div>
-                        <div style="margin-left: 200px;">Request</div>
-                        <div style="margin-left: 300px;">Tanggal Request</div>
-                        <div style="margin-left: 130px;">Status</div>
-                        <div style="margin-left: 250px;">Aksi</div>
-                    </div>
-
-                    </div>
+                </div>
                     <div class="align-items-center position-relative" role="search" style="width: 93%; justify-content: center; margin: 0 auto;">
                         @foreach ($requestList as $index => $req)
                             @php $modalId = $req->id_request; @endphp
                             <div class="d-flex justify-content-between align-items-center px-3 py-2 mb-3 request-item" style="gap: 20px;">
-                                <div style="min-width: 200px; display: flex; align-items: center;">
-                                    <img src="{{ asset('images/fotoprofil.png') }}" alt="profile" class="rounded-circle me-2" style="height: 40px;" />
-                                    <span style="font-weight: 500;">{{ $req->organisasi->nama_organisasi }}</span>
+                                <div style="min-width: 200px; text-align: center;">
+                                    <div style="font-weight: 500;"><strong>Organisasi</strong></div>
+                                    <div>{{ $req->organisasi->nama_organisasi }}</div>
                                 </div>
-                                <div style="min-width: 300px; word-break: break-word;">
+                                <div style="min-width: 200px; text-align: center;">
+                                    <div style="font-weight: 500;"><strong>Request</strong></div>
                                     {{ $req->barang_request }}
                                 </div>
-                                <div style="min-width: 150px;">
+                               <div style="min-width: 200px; text-align: center;">
+                                    <div style="font-weight: 500;"><strong>Tanggal Request</strong></div>
                                     {{ \Carbon\Carbon::parse($req->tgl_request)->format('d/m/Y') }}
                                 </div>
-                                <div style="min-width: 150px;">
+                                <div style="min-width: 200px; text-align: center;">
+                                    <div style="font-weight: 500;"><strong>Status</strong></div>
                                     {{ ucfirst($req->status_request) }}
                                 </div>
-                                <div style="min-width: 220px;" class="d-flex gap-2">
+                                <div style="min-width: 200px; text-align: center;">
+                                    <div style="font-weight: 500;"><strong>Aksi</strong></div>
                                     <form action="{{ route('request.delete', $req->id_request) }}" method="POST">
                                         @csrf
                                         @method('DELETE')
                                         <button class="btn btn-danger btn-sm"><strong>Hapus</strong></button>
                                     </form>
                                     <button class="btn btn-success btn-sm" style="color:white;" data-bs-toggle="modal" data-bs-target="#editRequest{{ $req->id_request }}">
-                                        <strong>Donasikan</strong>
+                                        <strong>Atur Donasi</strong>
                                     </button>
+                                    <div class="modal fade" id="editRequest{{ $req->id_request }}" tabindex="-1" aria-labelledby="editRequest{{ $req->id_request }}Label" aria-hidden="true">
+                                        <div class="modal-dialog modal-dialog-centered" style="max-width: 800px;">
+                                            <div class="modal-content rounded-4 p-4">
+                                                <form action="{{ url('/donasikanBarang') }}" method="POST">
+                                                    @csrf
+                                                    <input type="hidden" name="id_request" value="{{ $req->id_request }}">
+                                                    <input type="hidden" name="id_pegawai" value="{{ session('id_pegawai') }}">
+                                                    <div class="modal-body">
+                                                        <div style="display: flex; gap: 20px;">
+                                                            <!-- Kolom Kiri -->
+                                                            <div style="border: 1px solid #ccc; width: 300px; text-align: center; border-radius: 10px;">
+                                                                <img src="{{ asset('images/fotoprofil.png') }}" alt="Foto Profil" style="width: 200px; height: auto; margin: 20px auto 10px;" />
+                                                                <input type="text" class="form-control3" value="{{ $req->organisasi->nama_organisasi }}" readonly>
+                                                            </div>
 
-                                    <!-- Modal -->
-                                        <div class="modal fade" id="editRequest{{ $req->id_request }}" tabindex="-1" aria-labelledby="editRequest{{ $req->id_request }}Label" aria-hidden="true">
-                                            <div class="modal-dialog modal-dialog-centered" style="max-width: 800px;">
-                                                <div class="modal-content rounded-4 p-4">
-                                                    <form action="{{ route('donasi.store') }}" method="POST">
-                                                        @csrf
-                                                        <input type="hidden" name="id_request" value="{{ $req->id_request }}">
-                                                        <input type="hidden" name="id_pegawai" value="{{ session('id_pegawai') }}">
-
-                                                        <div class="modal-body">
-                                                            <div style="display: flex; gap: 20px;">
-                                                                <!-- Kolom Kiri -->
-                                                                <div style="border: 1px solid #ccc; width: 300px; text-align: center; border-radius: 10px;">
-                                                                    <img src="{{ asset('images/fotoprofil.png') }}" alt="Foto Profil" style="width: 200px; height: auto; margin: 20px auto 10px;" />
-                                                                    <input type="text" class="form-control3" value="{{ $req->organisasi->nama_organisasi }}" readonly>
+                                                            <!-- Kolom Kanan -->
+                                                            <div style="flex: 1;">
+                                                                <div class="mb-2">
+                                                                    <label class="form-label"><strong>Request</strong></label>
+                                                                    <input type="text" class="form-control" value="{{ $req->barang_request }}" readonly>
                                                                 </div>
 
-                                                                <!-- Kolom Kanan -->
-                                                                <div style="flex: 1;">
-                                                                    <div class="mb-2">
-                                                                        <label class="form-label"><strong>Request</strong></label>
-                                                                        <input type="text" class="form-control" value="{{ $req->barang_request }}" readonly>
-                                                                    </div>
+                                                                <div class="mb-3">
+                                                                <label class="form-label"><strong>Riwayat Request</strong></label>
+                                                                <div style="height: 230px; overflow-y: auto; border: 1px solid #ccc; border-radius: 10px; padding: 10px;">
+                                                                    @php
+                                                                        $historiOrganisasi = $historiDonasi->where('id_organisasi', $req->organisasi->id_organisasi);
+                                                                    @endphp
 
-                                                                    <div class="mb-3">
-                                                                    <label class="form-label"><strong>Riwayat Request</strong></label>
-                                                                    <div style="height: 230px; overflow-y: auto; border: 1px solid #ccc; border-radius: 10px; padding: 10px;">
-                                                                        @php
-                                                                            $historiOrganisasi = $historiDonasi->where('id_organisasi', $req->organisasi->id_organisasi);
-                                                                        @endphp
-
-                                                                        @foreach ($historiOrganisasi as $donasi)
-                                                                            <div style="display: flex; align-items: center; margin-bottom: 10px; border: 1px solid #ddd; padding: 6px 10px; border-radius: 8px;">
-                                                                                <img src="{{ asset('images/fotoprofil.png') }}" alt="foto" style="width: 40px; height: 40px; object-fit: cover; border-radius: 5px; margin-right: 10px;">
-                                                                                <div>
-                                                                                    <strong style="font-size: 14px;">{{ $donasi->barang_request }}</strong><br>
-                                                                                    <span style="font-size: 12px; color: gray;">{{ \Carbon\Carbon::parse($donasi->tgl_request)->format('d M Y') }}</span>
-                                                                                </div>
+                                                                    @foreach ($historiOrganisasi as $donasi)
+                                                                        <div style="display: flex; align-items: center; margin-bottom: 10px; border: 1px solid #ddd; padding: 6px 10px; border-radius: 8px;">
+                                                                            <img src="{{ asset('images/fotoprofil.png') }}" alt="foto" style="width: 40px; height: 40px; object-fit: cover; border-radius: 5px; margin-right: 10px;">
+                                                                            <div>
+                                                                                <strong style="font-size: 14px;">{{ $donasi->barang_request }}</strong><br>
+                                                                                <span style="font-size: 12px; color: gray;">{{ \Carbon\Carbon::parse($donasi->tgl_request)->format('d M Y') }}</span>
                                                                             </div>
-                                                                        @endforeach
-                                                                    </div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-
-                                                            <div class="my-2"><strong>Barang Donasi</strong></div>
-
-                                                            <div class="mb-3">
-                                                                <label class="form-label"><strong>Pilih Barang</strong></label>
-                                                                <select class="form-select" name="id_barang" id="selectBarang{{ $modalId }}" required>
-                                                                    <option value="" disabled selected>-- Pilih Barang --</option>
-                                                                    @foreach ($barangDonasi as $barang)
-                                                                        <option value="{{ $barang->id_barang }}"
-                                                                            data-img="{{ asset('gambarBarang/' . $barang->images->first()->directory) }}"
-                                                                            data-price="Rp{{ number_format($barang->harga_barang, 0, ',', '.') }}">
-                                                                            {{ $barang->nama_barang }}
-                                                                        </option>
+                                                                        </div>
                                                                     @endforeach
-                                                                </select>
-                                                            </div>
-
-                                                            <div id="previewBarang{{ $modalId }}" class="d-flex align-items-center gap-3 mt-2" style="display: none;">
-                                                                <img id="barangPreviewImg{{ $modalId }}" src="" style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px;">
-                                                                <div>
-                                                                    <div id="barangPreviewName{{ $modalId }}" class="fw-bold"></div>
-                                                                    <div id="barangPreviewPrice{{ $modalId }}" style="color: gray;"></div>
                                                                 </div>
-                                                            </div>
-
-                                                            <script>
-                                                                document.addEventListener('DOMContentLoaded', function () {
-                                                                    const select{{ $modalId }} = document.getElementById('selectBarang{{ $modalId }}');
-                                                                    const preview{{ $modalId }} = document.getElementById('previewBarang{{ $modalId }}');
-                                                                    const img{{ $modalId }} = document.getElementById('barangPreviewImg{{ $modalId }}');
-                                                                    const name{{ $modalId }} = document.getElementById('barangPreviewName{{ $modalId }}');
-                                                                    const price{{ $modalId }} = document.getElementById('barangPreviewPrice{{ $modalId }}');
-
-                                                                    if (select{{ $modalId }}) {
-                                                                        select{{ $modalId }}.addEventListener('change', function () {
-                                                                            const selected = this.options[this.selectedIndex];
-                                                                            img{{ $modalId }}.src = selected.dataset.img;
-                                                                            name{{ $modalId }}.textContent = selected.textContent;
-                                                                            price{{ $modalId }}.textContent = selected.dataset.price;
-                                                                            preview{{ $modalId }}.style.display = 'flex';
-                                                                        });
-                                                                    }
-                                                                });
-                                                            </script>
-
-                                                            <div class="row mt-4">
-                                                                <div class="col-md-6">
-                                                                    <label class="form-label"><strong>Tanggal Diterima</strong></label>
-                                                                    <input type="date" class="form-control" name="tanggal_donasi" required>
                                                                 </div>
-                                                                <div class="col-md-6">
-                                                                    <label class="form-label"><strong>Nama Penerima</strong></label>
-                                                                    <input type="text" class="form-control" name="nama_penerima" required>
-                                                                </div>
-                                                            </div>
-
-                                                            <div class="d-flex justify-content-end mt-4">
-                                                                <button type="button" class="btn btn-outline-success me-2" data-bs-dismiss="modal" style="font-weight: bold;">BATAL</button>
-                                                                <button type="submit" class="btn btn-success" style="width:200px; background-color:#016839; color:white;">
-                                                                    <strong>Donasikan</strong>
-                                                                </button>
                                                             </div>
                                                         </div>
-                                                    </form>
-                                                </div>
+                                                        <div class="my-2"><strong>Barang Donasi</strong></div>
+                                                        <select class="form-select" name="id_barang" id="selectBarang{{ $modalId }}" required>
+                                                            <option value="" disabled selected>-- Pilih Barang --</option>
+                                                            @foreach ($barangDonasi as $barang)
+                                                                <option value="{{ $barang->id_barang }}"
+                                                                    data-img="{{ asset('gambarBarang/' . $barang->images->first()->directory) }}"
+                                                                    data-price="Rp{{ number_format($barang->harga_barang, 0, ',', '.') }}">
+                                                                    {{ $barang->nama_barang }}
+                                                                </option>
+                                                            @endforeach
+                                                        </select>
+                                                        <div id="previewBarang{{ $modalId }}" class="d-flex align-items-center gap-3 mt-2" style="display: none;">
+                                                            <img id="barangPreviewImg{{ $modalId }}" src="" style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px;">
+                                                            <div>
+                                                                <div id="barangPreviewName{{ $modalId }}" class="fw-bold"></div>
+                                                                <div id="barangPreviewPrice{{ $modalId }}" style="color: gray;"></div>
+                                                            </div>
+                                                        </div>
+                                                        <script>
+                                                            document.addEventListener('DOMContentLoaded', function () {
+                                                                const select{{ $modalId }} = document.getElementById('selectBarang{{ $modalId }}');
+                                                                const preview{{ $modalId }} = document.getElementById('previewBarang{{ $modalId }}');
+                                                                const img{{ $modalId }} = document.getElementById('barangPreviewImg{{ $modalId }}');
+                                                                const name{{ $modalId }} = document.getElementById('barangPreviewName{{ $modalId }}');
+                                                                // const price{{ $modalId }} = document.getElementById('barangPreviewPrice{{ $modalId }}');
+
+                                                                if (select{{ $modalId }}) {
+                                                                    select{{ $modalId }}.addEventListener('change', function () {
+                                                                        const selected = this.options[this.selectedIndex];
+                                                                        img{{ $modalId }}.src = selected.dataset.img;
+                                                                        name{{ $modalId }}.textContent = selected.textContent;
+                                                                        price{{ $modalId }}.textContent = selected.dataset.price;
+                                                                        preview{{ $modalId }}.style.display = 'flex';
+                                                                    });
+                                                                }
+                                                            });
+                                                        </script>
+
+                                                        <div class="row mt-4">
+                                                            <div class="col-md-6">
+                                                                <label class="form-label"><strong>Tanggal Diterima</strong></label>
+                                                                <input type="date" class="form-control" name="tanggal_donasi" required>
+                                                            </div>
+                                                            <div class="col-md-6">
+                                                                <label class="form-label"><strong>Nama Penerima</strong></label>
+                                                                <input type="text" class="form-control" name="nama_penerima" required>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="d-flex justify-content-end mt-4">
+                                                            <button type="button" class="btn btn-outline-success me-2" data-bs-dismiss="modal" style="font-weight: bold;">BATAL</button>
+                                                            <button type="submit" class="btn btn-success" style="width:200px; background-color:#016839; color:white;">
+                                                                <strong>Donasikan</strong>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </form>
                                             </div>
                                         </div>
-
+                                    </div>
                                 </div>
                             </div>
                         @endforeach

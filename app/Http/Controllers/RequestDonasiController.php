@@ -141,7 +141,7 @@ class RequestDonasiController extends Controller
         $orgBelumRequest1Bulan = Organisasi::whereNotIn('id_organisasi', $orgSudahRequest)->get();
 
         $barangDonasi = Barang::with('images')
-            ->where('status_barang', 'didonasikan')
+            ->where('status_barang', 'Barang Untuk Donasi')
             ->get();
 
         $historiDonasi = Request_donasi::with('organisasi')
@@ -155,5 +155,76 @@ class RequestDonasiController extends Controller
             'orgBelumRequest1Bulan' 
         ));
     }
+
+    private function sendFCMToPenitip($penitip, $title, $body)
+    {
+        if (!$penitip || !$penitip->fcm_token) return;
+
+        $token = $penitip->fcm_token;
+
+        $credentialsPath = storage_path('app/firebase-service-account.json');
+
+        $client = new \Google_Client();
+        $client->setAuthConfig($credentialsPath);
+        $client->addScope('https://www.googleapis.com/auth/firebase.messaging');
+
+        $accessToken = $client->fetchAccessTokenWithAssertion();
+        $projectId = json_decode(file_get_contents($credentialsPath), true)['project_id'];
+
+        $payload = [
+            'message' => [
+                'token' => $token,
+                'notification' => compact('title', 'body'),
+                'data' => compact('title', 'body'),
+                'android' => [
+                    'priority' => 'HIGH',
+                    'notification' => [
+                        'channel_id' => 'high_importance_channel',
+                        'click_action' => 'FLUTTER_NOTIFICATION_CLICK',
+                        'sound' => 'default',
+                        'default_sound' => true,
+                        'visibility' => 'public',
+                    ],
+                ],
+            ]
+        ];
+
+        $response = \Illuminate\Support\Facades\Http::withToken($accessToken['access_token'])
+            ->post("https://fcm.googleapis.com/v1/projects/{$projectId}/messages:send", $payload);
+
+        \Log::info("📩 Notifikasi penitip FCM: " . $response->body());
+    }
+
+    public function donasikanBarang(Request $request)
+    {
+        $validated = $request->validate([
+            'id_request' => 'required|exists:request_donasi,id_request',
+            'id_pegawai' => 'required|exists:pegawai,id_pegawai',
+            'id_barang' => 'required|exists:barang,id_barang',
+            'tanggal_donasi' => 'required|date',
+            'nama_penerima' => 'required|string|max:255',
+        ]);
+
+        // Simpan data donasi
+        $donasi = \App\Models\Donasi::create($validated);
+
+        // Update status request menjadi 'didonasikan'
+        Request_donasi::where('id_request', $request->id_request)
+            ->update(['status_request' => 'didonasikan']);
+
+        // Ambil penitip dari barang yang didonasikan
+        $barang = Barang::with('penitip')->find($request->id_barang);
+        $penitip = $barang->penitip;
+
+        // Kirim notifikasi FCM ke penitip
+        $this->sendFCMToPenitip(
+            $penitip,
+            'Barang Anda Telah Didonasikan',
+            "Barang \"{$barang->nama_barang}\" sudah disalurkan pada {$request->tanggal_donasi}."
+        );
+
+        return redirect()->back()->with('success', 'Barang berhasil didonasikan dan notifikasi dikirim ke penitip.');
+    }
+
 
 }

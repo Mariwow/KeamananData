@@ -287,7 +287,7 @@
                         <strong>Tanggal Ambil</strong><br>
                         <span style="color: #016839; font-weight: bold;">
                             {{
-                                (!empty($item->tanggal_ambil) && $item->tanggal_ambil !== '0000-00-00')
+                                (!empty($item->tanggal_ambil) && $item->tanggal_ambil !== '0000-00-00 00:00:00')
                                     ? \Carbon\Carbon::parse($item->tanggal_ambil)->translatedFormat('d M Y')
                                     : '-'
                             }}
@@ -295,7 +295,11 @@
                     </div>
                     <div class="col">
                         <div class="d-flex flex-column gap-2">
-                            @if ($item->status_barang !== 'terjual' && $item->status_barang !== 'diambil' && $item->status_barang !== 'Diambil Kembali')
+                            @if (
+                                strtolower($item->status_barang) !== 'terjual' &&
+                                strtolower($item->status_barang) !== 'diambil' &&
+                                strtolower($item->status_barang) !== 'diambil kembali'
+                            )
                                 @if($item->status_perpanjangan !== 'ya')
                                     <!-- Tombol Perpanjang -->
                                     <button type="button" class="btn btn-success text-white" data-bs-toggle="modal" data-bs-target="#perpanjangModal{{ $item->id_barang }}">

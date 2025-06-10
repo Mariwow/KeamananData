@@ -18,6 +18,14 @@ use App\Http\Controllers\LaporanController;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\ForgotPasswordController;
 use App\Http\Controllers\DetailPenitipanController;
+use App\Http\Controllers\KlaimMerchandiseController;
+use App\Http\Controllers\LaporanPenjualanController;
+
+Route::get('/tampilPdfKategori', [LaporanPenjualanController::class, 'tampilPdfKategori'])->name('tampilPdfKategori');
+Route::get('/cetakPdfKategori', [LaporanPenjualanController::class, 'cetakPdfKategori'])->name('cetakPdfKategori');
+
+Route::get('/tampilPdfPenitipanHabis', [LaporanPenjualanController::class, 'tampilPdfPenitipanHabis'])->name('tampilPdfPenitipanHabis');
+Route::get('/downloadPdfPenitipanHabis', [LaporanPenjualanController::class, 'downloadPdfPenitipanHabis'])->name('downloadPdfPenitipanHabis');
 
 Route::get('/', [BarangController::class, 'index2'])->name('umum');
 Route::get('/filter-barang/{id_kategori}', [BarangController::class, 'filterByKategori']);
@@ -33,6 +41,13 @@ Route::get('/lupaPassword', function () {
 Route::get('/lupa-password', [ForgotPasswordController::class, 'showForm'])->name('password.request');
 Route::post('/lupa-password', [ForgotPasswordController::class, 'sendReset'])->name('password.email');
 
+Route::get('/klaimMerchandise', function () {
+    return view('klaimMerchandise'); // ✅ Benar
+});
+
+Route::get('/klaimMerchandise', [KlaimMerchandiseController::class, 'viewKlaim'])->name('klaimMerchandise.index');
+
+Route::put('/klaimMerchandise/{id}/isi-tanggal-ambil', [KlaimMerchandiseController::class, 'isiTanggalAmbil'])->name('klaimMerchandise.updateTanggal');
 
 Route::get('/register', function () {
     return view('register');
@@ -216,11 +231,6 @@ Route::get('/cetakNotaKurir/{id_transaksi}', [TransaksiPenjualanController::clas
 Route::put('/transaksi/kirim/{id}', [TransaksiPenjualanController::class, 'kirimBarang'])->name('transaksi.kirim');
 Route::get('/cetakNotaPembeli/{id_transaksi}', [TransaksiPenjualanController::class, 'cetakNotaPembeli'])->name('cetakNotaPembeli');
 
-Route::get('/testpdf', function () {
-    $pdf = Pdf::loadHTML('<h1>Test PDF GD Extension</h1><p>Ini tes generate PDF</p>');
-    return $pdf->stream('test.pdf');
-});
-
 Route::post('/aturJadwal/{id_transaksi}/atur-jadwal', [TransaksiPenjualanController::class, 'aturJadwal'])->name('atur.jadwal');
 
 Route::post('/update-status/{id_transaksi}', [TransaksiPenjualanController::class, 'updateStatus'])->name('update.status');
@@ -289,3 +299,4 @@ Route::get('/test-log', function () {
     return 'Log berhasil';
 });
 
+Route::post('/donasikanBarang', [RequestDonasiController::class, 'donasikanBarang'])->name('donasikanBarang.store');
