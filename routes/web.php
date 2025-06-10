@@ -14,6 +14,7 @@ use App\Http\Controllers\KategoriController;
 use App\Http\Controllers\RequestDonasiController;
 use App\Http\Controllers\TransaksiPenjualanController;
 use App\Http\Controllers\DonasiController;
+use App\Http\Controllers\LaporanController;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\ForgotPasswordController;
 use App\Http\Controllers\DetailPenitipanController;
@@ -267,6 +268,15 @@ Route::post('/cart/mass-remove', [BarangController::class, 'massRemove'])->name(
 
 Route::patch('/transaksi/expire/{id}', [TransaksiPenjualanController::class, 'expire'])->name('transaksi.expire');
 
+
+Route::get('/laporan-donasi-pdf', [LaporanController::class, 'donasiPDF'])->name('laporan.donasi');
+
+Route::get('/laporan-donasi-preview', [LaporanController::class, 'previewPDFDonasi'])->name('laporan.donasi.preview');
+
+Route::get('/laporan-request-pdf', [LaporanController::class, 'requestPDF'])->name('laporan.request');
+
+Route::get('/laporan-request-preview', [LaporanController::class, 'previewPDFRequest'])->name('laporan.request.preview');
+
 Route::any('{any}', function () {
     Log::info('Fallback route triggered', ['url' => request()->url(), 'method' => request()->method()]);
     abort(404, 'Route fallback triggered');
@@ -278,3 +288,4 @@ Route::get('/test-log', function () {
     \Illuminate\Support\Facades\Log::info('🔧 Ini log test manual.');
     return 'Log berhasil';
 });
+

@@ -715,7 +715,23 @@ class TransaksiPenjualanController extends Controller
         $transaksi->save();
         \Log::info("🔁 Proses transaksi ID: {$id}, status: {$status}");
 
+        if($status == 'gagal'){
+            $idPembeli = $transaksi->pembeli->id_pembeli;
+            $potonganPoin = $transaksi->potongan_poin;
 
+            if($potonganPoin > 0){
+                $pembeli = Pembeli::find($idPembeli);
+                if ($pembeli) {
+                    $pembeli->poin_pembeli += $potonganPoin;
+                    $pembeli->save();
+
+                    $transaksi->potongan_poin = 0; // Reset potongan poin
+                    $transaksi->save();
+                    \Log::info("💳 Poin berhasil dikembalikan ke pembeli ID: {$idPembeli}, jumlah: {$potonganPoin}");
+                }
+            }
+
+        }
         $barangList = DB::table('detail_transaksi')
             ->join('barang', 'detail_transaksi.id_barang', '=', 'barang.id_barang')
             ->leftJoin('penitip', 'barang.id_penitip', '=', 'penitip.id_penitip')

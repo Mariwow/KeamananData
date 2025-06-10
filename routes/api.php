@@ -6,6 +6,7 @@ use App\Http\Controllers\Auth\MobileLoginController;
 use App\Http\Controllers\PenitipController;
 use App\Http\Controllers\PembeliController;
 use App\Http\Controllers\PegawaiController;
+use App\Models\Transaksi_penjualan;
 use App\Models\Pegawai;
 use App\Models\Penitip;
 use App\Models\pembeli;
@@ -84,6 +85,33 @@ Route::prefix('pembeli')->middleware('auth:sanctum')->group(function () {
     });
 });
 
+Route::middleware('auth:sanctum')->get('/kurir/me', function (Request $request) {
+    return response()->json($request->user());
+});
 
+Route::middleware('auth:sanctum')->get('/kurir/pengiriman', function (Request $request) {
+    $kurir = $request->user();
+    if (!$kurir || $kurir->id_jabatan != 6) {
+        return response()->json(['message' => 'Unauthorized'], 403);
+    }
+
+    $transaksis = Transaksi_penjualan::with(['Detail_transaksi.barang', 'pembeli'])
+        ->where('id_pegawai', $kurir->id_pegawai)
+        ->whereIn('status_transaksi', ['disiapkan', 'dikirim', 'selesai'])
+        ->orderByDesc('tanggal_pesan')
+        ->get();
+
+    return response()->json($transaksis);
+});
+
+Route::middleware('auth:sanctum')->patch('/kurir/pengiriman/{id}/status', function ($id, Request $request) {
+    $request->validate(['status' => 'required|string']);
+
+    $transaksi = \App\Models\Transaksi_penjualan::findOrFail($id);
+    $transaksi->status_transaksi = $request->status;
+    $transaksi->save();
+
+    return response()->json(['message' => 'Status transaksi diperbarui']);
+});
 // Endpoint untuk menyimpan token FCM
 // Route::middleware('auth:sanctum')->post('/simpan-token', [PenitipController::class, 'saveFcmToken']);
