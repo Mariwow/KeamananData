@@ -17,9 +17,16 @@ Route::post('/login', [MobileLoginController::class, 'loginMobile']);
 
 // Middleware untuk mendapatkan informasi pengguna yang terautentikasi
 Route::middleware('auth:sanctum')->get('/me', function (Request $request) {
+    $user = $request->user();
+
+    // Jika pembeli, ambil juga alamat
+    if ($user instanceof \App\Models\Pembeli) {
+        $user->load('alamat');
+    }
+
     return response()->json([
-        'user' => $request->user(),
-        'role' => class_basename(get_class($request->user()))
+        'user' => $user,
+        'role' => class_basename(get_class($user))
     ]);
 });
 
@@ -136,6 +143,15 @@ Route::get('/barang', function () {
 
 Route::get('/kategori', function () {
     return Kategori::all();
+});
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/pembeli/transaksi', function (Request $request) {
+        return \App\Models\Transaksi_penjualan::with('detail_transaksi.barang')
+            ->where('id_pembeli', $request->user()->id_pembeli)
+            ->orderByDesc('tanggal_pesan')
+            ->get();
+    });
 });
 
 // Endpoint untuk menyimpan token FCM
