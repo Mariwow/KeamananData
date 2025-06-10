@@ -85,4 +85,9 @@ class Barang extends Model
         );
     }
 
+    public function komisi()
+    {
+        return $this->hasOne(Komisi::class, 'id_barang', 'id_barang');
+    }
+
 }

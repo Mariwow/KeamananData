@@ -6,12 +6,14 @@ use App\Http\Controllers\Auth\MobileLoginController;
 use App\Http\Controllers\PenitipController;
 use App\Http\Controllers\PembeliController;
 use App\Http\Controllers\PegawaiController;
+use App\Http\Controllers\MerchandiseController;
 use App\Models\Transaksi_penjualan;
 use App\Models\Pegawai;
 use App\Models\Penitip;
 use App\Models\pembeli;
 use App\Models\Barang;
 use App\Models\Kategori;
+use App\Models\Merchandise;
 
 // Endpoint untuk login
 Route::post('/login', [MobileLoginController::class, 'loginMobile']);
@@ -23,6 +25,10 @@ Route::middleware('auth:sanctum')->get('/me', function (Request $request) {
     // Jika pembeli, ambil juga alamat
     if ($user instanceof \App\Models\Pembeli) {
         $user->load('alamat');
+    }
+
+    if ($user instanceof \App\Models\Pegawai) {
+        $user->load('jabatan'); // 
     }
 
     return response()->json([
@@ -182,6 +188,18 @@ Route::middleware('auth:sanctum')->group(function () {
             ->get();
     });
 });
+
+Route::middleware('auth:sanctum')->get('/me/komisi', function (Request $request) {
+    $pegawai = $request->user();
+    $komisi = \App\Models\Komisi::where('id_pegawai', $pegawai->id_pegawai)->sum('komisi_pegawai');
+    return response()->json(['komisi_pegawai' => $komisi]);
+});
+
+Route::middleware('auth:sanctum')->get('/transaksiHunter', [KomisiController::class, 'transaksiUntukHunter']);
+
+Route::get('/merchandise', [MerchandiseController::class, 'index']);
+Route::post('/tukar-poin', [MerchandiseController::class, 'tukarPoin']);
+
 
 
 // Endpoint untuk menyimpan token FCM
