@@ -13,6 +13,8 @@ use App\Models\Penitip;
 use App\Models\pembeli;
 use App\Models\Barang;
 use App\Models\Kategori;
+use App\Http\Controllers\TopSellerController;
+use App\Models\Top_seller;
 use App\Models\Merchandise;
 
 // Endpoint untuk login
@@ -57,6 +59,26 @@ Route::prefix('penitip')->middleware('auth:sanctum')->group(function () {
         }
 
         return response()->json($notifikasi);
+    });
+
+    Route::get('/transaksi', function (Request $request) {
+        $penitip = $request->user();
+        
+        // Ambil transaksi penitipan milik penitip yang sedang login
+        // Eager load relasi yang dibutuhkan di frontend
+        $transaksi = \App\Models\Transaksi_penitipan::with([
+                'detailPenitipan.barang.images' // detail -> barang -> images
+            ])
+            ->where('id_penitip', $penitip->id_penitip)
+            ->orderBy('id_transaksi_penitipan', 'desc') // Urutkan berdasarkan terbaru
+            ->get();
+
+        // Tambahkan atribut custom ke setiap transaksi
+        $transaksi->each(function ($item) {
+            $item->append('tanggal_transaksi', 'status', 'total_harga');
+        });
+
+        return response()->json($transaksi);
     });
 
 
@@ -110,8 +132,8 @@ Route::middleware('auth:sanctum')->get('/kurir/pengiriman', function (Request $r
         return response()->json(['message' => 'Unauthorized'], 403);
     }
 
-    $transaksis = Transaksi_penjualan::with(['Detail_transaksi.barang', 'pembeli'])
-        ->where('id_pegawai', $kurir->id_pegawai)
+    $transaksis = Transaksi_penjualan::with(['Detail_transaksi.barang.images', 'pembeli']) // ✅ tambahkan images
+        ->where('id_kurir', $kurir->id_pegawai)
         ->whereIn('status_transaksi', ['disiapkan', 'dikirim', 'selesai'])
         ->orderByDesc('tanggal_pesan')
         ->get();
@@ -121,9 +143,52 @@ Route::middleware('auth:sanctum')->get('/kurir/pengiriman', function (Request $r
 
 Route::middleware('auth:sanctum')->patch('/kurir/pengiriman/{id}/status', function ($id, Request $request) {
     $request->validate(['status' => 'required|string']);
-     $transaksi = \App\Models\Transaksi_penjualan::findOrFail($id);
-    $transaksi->status_transaksi = $request->status;
+    $transaksi = Transaksi_penjualan::findOrFail($id);
+
+    // Dapatkan status transaksi sebelumnya
+    $oldStatus = $transaksi->status_transaksi;
+    $newStatus = $request->status;
+
+    $transaksi->status_transaksi = $newStatus;
     $transaksi->save();
+
+    // Logika pengiriman notifikasi FCM
+    if ($oldStatus != $newStatus && $newStatus == 'selesai') {
+        try {
+            $pembeli = Pembeli::find($transaksi->id_pembeli);
+
+            if ($pembeli && $pembeli->fcm_pembeli) {
+                $factory = (new Factory)
+                    ->withServiceAccount(storage_path('app/firebase-service-account.json')); // Menggunakan path dari GOOGLE_APPLICATION_CREDENTIALS
+
+                $messaging = $factory->createMessaging();
+
+                $message = CloudMessage::withTarget('token', $pembeli->fcm_pembeli)
+                    ->withNotification(
+                        \Kreait\Firebase\Messaging\Notification::create(
+                            'Pesanan Anda Telah Tiba!',
+                            'Barang pesanan Anda (No. Transaksi: ' . $transaksi->id_transaksi . ') telah berhasil dikirim.'
+                        )
+                    )
+                    ->withData([
+                        'transaction_id' => (string)$transaksi->id_transaksi,
+                        'status' => $newStatus,
+                        'title' => 'Pesanan Anda Telah Tiba!',
+                        'body' => 'Barang pesanan Anda telah berhasil dikirim.'
+                    ]);
+
+                $messaging->send($message);
+                \Log::info('FCM notification sent successfully for transaction: ' . $transaksi->id_transaksi);
+            } else {
+                \Log::warning('FCM token not found or pembeli not found for transaction: ' . $transaksi->id_transaksi);
+            }
+        } catch (FirebaseException $e) {
+            \Log::error('Firebase FCM Error for transaction ' . $transaksi->id_transaksi . ': ' . $e->getMessage());
+            // Anda bisa memilih untuk mengabaikan error notifikasi atau mengirimkan respons error juga
+        } catch (\Exception $e) {
+            \Log::error('General error sending notification for transaction ' . $transaksi->id_transaksi . ': ' . $e->getMessage());
+        }
+    }
 
     return response()->json(['message' => 'Status transaksi diperbarui']);
 });
@@ -182,12 +247,15 @@ Route::get('/kategori', function () {
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/pembeli/transaksi', function (Request $request) {
-        return \App\Models\Transaksi_penjualan::with('detail_transaksi.barang')
+        // PERBAIKAN: Tambahkan .images untuk memuat relasi gambar dari barang
+        return \App\Models\Transaksi_penjualan::with('detail_transaksi.barang.images') 
             ->where('id_pembeli', $request->user()->id_pembeli)
             ->orderByDesc('tanggal_pesan')
             ->get();
     });
 });
+
+Route::get('/top-sellers', [TopSellerController::class, 'index']);
 
 Route::middleware('auth:sanctum')->get('/me/komisi', function (Request $request) {
     $pegawai = $request->user();

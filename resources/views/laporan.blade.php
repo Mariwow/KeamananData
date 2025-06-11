@@ -167,23 +167,68 @@
                     <div class="list-group" style="width: 95%; justify-content: center; margin: 0 auto;">
                         <div class="d-flex justify-content-between align-items-center border rounded px-3 py-2 mb-3">
                             <span>Penjualan Bulanan Keseluruhan</span>
-                            <div>
-                                <button class="btn btn-outline-success me-2"><i class="bi bi-file-earmark-text me-1"></i> Tampilkan</button>
-                                <button class="btn btn-success"><i class="bi bi-download me-1"></i> Download</button>
-                            </div>
+                            <form action="{{ route('laporan.penjualan.bulanan') }}" method="POST" target="_blank">
+                                @csrf
+                                <div class="d-flex align-items-center">
+                                    <select class="form-select me-2" name="tahun" required>
+                                        <option value="" disabled selected>Pilih Tahun</option>
+                                        @foreach ($tahunTersedia as $t)
+                                            <option value="{{ $t }}">{{ $t }}</option>
+                                        @endforeach
+                                    </select>
+                                    <button type="submit" name="action" value="tampilkan" class="btn btn-outline-success me-2">
+                                        <i class="bi bi-file-earmark-text me-1"></i> Tampilkan
+                                    </button>
+                                    <button type="submit" name="action" value="download" class="btn btn-success">
+                                        <i class="bi bi-download me-1"></i> Download
+                                    </button>
+                                </div>
+                            </form>
                         </div>
-                        <div class="d-flex justify-content-between align-items-center border rounded px-3 py-2 mb-3">
-                            <span>Laporan Komisi Bulanan per Produk</span>
-                            <div>
-                                <button class="btn btn-outline-success me-2"><i class="bi bi-file-earmark-text me-1"></i> Tampilkan</button>
-                                <button class="btn btn-success"><i class="bi bi-download me-1"></i> Download</button>
+                        <form action="{{ route('laporan.komisi.generate') }}" method="POST" target="_blank">
+                            @csrf
+                            <div class="d-flex justify-content-between align-items-center border rounded px-3 py-2 mb-3">
+                                <span>Laporan Komisi Bulanan per Produk</span>
+                                <div class="d-flex align-items-center">
+                                    <select class="form-select me-2" name="bulan" required>
+                                        <option value="" disabled selected>Pilih Bulan</option>
+                                        @foreach ([
+                                            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+                                            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+                                            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
+                                        ] as $key => $nama)
+                                            <option value="{{ $key }}">{{ $nama }}</option>
+                                        @endforeach
+                                    </select>
+
+                                    <select class="form-select me-2" name="tahun" required>
+                                        <option value="" disabled selected>Pilih Tahun</option>
+                                        @foreach ($tahunTersedia as $tahun)
+                                            <option value="{{ $tahun }}">{{ $tahun }}</option>
+                                        @endforeach
+                                    </select>
+
+                                    <button type="submit" name="action" value="tampilkan" class="btn btn-outline-success me-2">
+                                        <i class="bi bi-file-earmark-text me-1"></i> Tampilkan
+                                    </button>
+
+                                    <button type="submit" name="action" value="download" class="btn btn-success">
+                                        <i class="bi bi-download me-1"></i> Download
+                                    </button>
+                                </div>
                             </div>
-                        </div>
+                        </form>
                         <div class="d-flex justify-content-between align-items-center border rounded px-3 py-2 mb-3">
                             <span>Laporan Stok Gudang</span>
                             <div>
-                                <button class="btn btn-outline-success me-2"><i class="bi bi-file-earmark-text me-1"></i> Tampilkan</button>
-                                <button class="btn btn-success"><i class="bi bi-download me-1"></i> Download</button>
+                                {{-- Tombol Tampilkan mengarah ke route 'laporan.stok.tampilkan' dan membuka di tab baru --}}
+                                <a href="{{ route('laporan.stok.tampilkan') }}" target="_blank" class="btn btn-outline-success me-2">
+                                    <i class="bi bi-file-earmark-text me-1"></i> Tampilkan
+                                </a>
+                                {{-- Tombol Download mengarah ke route 'laporan.stok.download' --}}
+                                <a href="{{ route('laporan.stok.download') }}" class="btn btn-success">
+                                    <i class="bi bi-download me-1"></i> Download
+                                </a>
                             </div>
                         </div>
                         <div class="d-flex justify-content-between align-items-center border rounded px-3 py-2 mb-3">
@@ -230,12 +275,20 @@
                                 </a>
                             </div>
                         </div>
-                        <div class="d-flex justify-content-between align-items-center border rounded px-3 py-2">
+                        <div class="d-flex justify-content-between align-items-center border rounded px-3 py-2 mb-3">
                             <span>Laporan Transaksi Penitip</span>
-                            <div>
-                                <button class="btn btn-outline-success me-2"><i class="bi bi-file-earmark-text me-1"></i> Tampilkan</button>
-                                <button class="btn btn-success"><i class="bi bi-download me-1"></i> Download</button>
-                            </div>
+                            <form action="" method="GET" id="laporanForm">
+                                <div class="d-flex align-items-center gap-3">
+                                    <select class="form-select" name="id_penitip" id="id_penitip" style="width: 300px;">
+                                        <option value="">-- Pilih Nama Penitip --</option>
+                                        @foreach($penitips as $penitip)
+                                            <option value="{{ $penitip->id_penitip }}">{{ $penitip->nama_penitip }}</option>
+                                        @endforeach
+                                    </select>
+                                    <button type="button" class="btn btn-outline-success" onclick="tampilkanPDF()"><i class="bi bi-file-earmark-text me-1"></i> Tampilkan</button>
+                                    <button type="button" class="btn btn-success text-white" onclick="downloadPDF()"><strong><i class="bi bi-download me-1"></i> Download</strong></button>
+                                </div>
+                            </form>
                         </div>
                     </div>
                 </div>
@@ -312,6 +365,21 @@
                     this.classList.toggle('fa-eye-slash');
                 });
             });
+        </script>
+        <script>
+        function tampilkanPDF() {
+            let id = document.getElementById('id_penitip').value;
+            if (id) {
+                window.open(`/laporan-transaksi-penitip/${id}?mode=preview`, '_blank');
+            }
+        }
+
+        function downloadPDF() {
+            let id = document.getElementById('id_penitip').value;
+            if (id) {
+                window.open(`/laporan-transaksi-penitip/${id}?mode=download`, '_blank');
+            }
+        }
         </script>
     </div>
 </body>

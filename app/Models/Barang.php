@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Models\Image;
 use App\Models\Diskusi;
 use App\Models\DetailPenitipan;
+use App\Models\Detail_transaksi;
+use App\Models\Komisi;
 
 class Barang extends Model
 {
@@ -63,6 +65,7 @@ class Barang extends Model
     {
         return $this->hasMany(Image::class, 'barang_id', 'id_barang');
     }
+    
     public function diskusiProduk()
     {
         return $this->hasMany(Diskusi::class, 'id_barang', 'id_barang');
@@ -72,6 +75,17 @@ class Barang extends Model
     {
         return $this->hasOne(DetailPenitipan::class, 'id_barang', 'id_barang');
     }
+
+    public function detailTransaksi()
+    {
+        return $this->hasOne(Detail_transaksi::class, 'id_barang');
+    }
+
+    public function komisi()
+    {
+        return $this->hasOne(Komisi::class, 'id_barang');
+    }
+
 
     public function transaksiPenitipan()
     {

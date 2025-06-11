@@ -21,6 +21,14 @@ use App\Http\Controllers\DetailPenitipanController;
 use App\Http\Controllers\KlaimMerchandiseController;
 use App\Http\Controllers\LaporanPenjualanController;
 
+Route::get('/laporan-penjualan', [LaporanPenjualanController::class, 'showDropdownTahun'])->name('laporan.penjualan');
+Route::post('/laporan-penjualan/bulanan', [LaporanPenjualanController::class, 'tampilLaporanBulanan'])->name('laporan.penjualan.bulanan');
+
+Route::get('/laporan/stok-gudang/tampilkan', [LaporanController::class, 'tampilkanStokGudang'])->name('laporan.stok.tampilkan');
+Route::get('/laporan/stok-gudang/download', [LaporanController::class, 'downloadStokGudangPdf'])->name('laporan.stok.download');
+
+Route::post('/laporan/komisi', [LaporanController::class, 'generateLaporanKomisi'])->name('laporan.komisi.generate');
+
 Route::get('/tampilPdfKategori', [LaporanPenjualanController::class, 'tampilPdfKategori'])->name('tampilPdfKategori');
 Route::get('/cetakPdfKategori', [LaporanPenjualanController::class, 'cetakPdfKategori'])->name('cetakPdfKategori');
 
@@ -105,9 +113,7 @@ Route::get('/kelolaPenitip', function () {
 
 Route::post('/login/login', [loginController::class, 'login']);
 
-Route::get('/laporan', function () {
-    return view('laporan');
-})->name('laporan');
+Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan');
 
 Route::get('/request', function () {
     return view('request');
@@ -286,6 +292,10 @@ Route::get('/laporan-donasi-preview', [LaporanController::class, 'previewPDFDona
 Route::get('/laporan-request-pdf', [LaporanController::class, 'requestPDF'])->name('laporan.request');
 
 Route::get('/laporan-request-preview', [LaporanController::class, 'previewPDFRequest'])->name('laporan.request.preview');
+
+Route::get('/laporan', [LaporanController::class, 'formLaporanPenitip'])->name('laporan');
+
+Route::get('/laporan-transaksi-penitip/{id}', [LaporanController::class, 'cetakLaporanPenitip'])->name('laporan.penitip.pdf');
 
 Route::any('{any}', function () {
     Log::info('Fallback route triggered', ['url' => request()->url(), 'method' => request()->method()]);

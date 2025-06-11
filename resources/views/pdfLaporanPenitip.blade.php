@@ -15,8 +15,8 @@
     <p>Jl. Green Eco Park No. 456 Yogyakarta</p>
 
     <h4><u>LAPORAN TRANSAKSI PENITIP</u></h4>
-    <P>ID Penitip: {{ $p->id_penitip }}</P>
-    <p>Nama Penitip: {{ $p->nama_penitip }}</p>
+    <P>ID Penitip: {{ $penitip->id_penitip }}</P>
+    <p>Nama Penitip: {{ $penitip->nama_penitip }}</p>
     <p>Bulan : {{ $bulan }}</p>
     <p>Tahun : {{ $tahun }}</p>
     <p>Tanggal cetak: {{ $tanggalCetak }}</p>
@@ -33,12 +33,24 @@
             </tr>
         </thead>
         <tbody>
-            @foreach ($request as $r)
+            @foreach ($barangList as $barang)
                 <tr>
-                    <td>{{ $r->organisasi->id_organisasi ?? '-' }}</td>
-                    <td>{{ $r->organisasi->nama_organisasi ?? '-' }}</td>
-                    <td>{{ $r->organisasi->alamat_organisasi ?? '-' }}</td>
-                    <td>{{ $r->barang_request ?? '-' }}</td>
+                    <td>{{ $barang->id_barang }}</td>
+                    <td>{{ $barang->nama_barang }}</td>
+                    <td>{{ \Carbon\Carbon::parse($barang->tanggal_masuk)->format('d-m-Y') }}</td>
+                    <td>
+                        {{ $barang->detailTransaksi && $barang->detailTransaksi->transaksi && $barang->detailTransaksi->transaksi->tanggal_lunas 
+                            ? \Carbon\Carbon::parse($barang->detailTransaksi->transaksi->tanggal_lunas)->format('d-m-Y')
+                            : '-' 
+                        }}
+                    </td>
+                    <td>-</td>
+                    <td>
+                        <p>-</p>
+                    </td>
+                    <td>
+                        Rp{{ number_format(optional($barang->komisi)->komisi_penitip ?? 0, 0, ',', '.') }}
+                    </td>
                 </tr>
             @endforeach
         </tbody>

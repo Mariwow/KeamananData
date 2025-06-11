@@ -9,6 +9,10 @@ use App\Models\Organisasi;
 use App\Models\Request_donasi;
 use App\Http\Controllers\controller;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
+use App\Models\Komisi;
+use App\Models\Transaksi_penjualan;
+use Illuminate\Support\Facades\DB;
 
 use Illuminate\Http\Request;
 
@@ -52,5 +56,103 @@ class LaporanController extends Controller
 
         $pdf = Pdf::loadView('pdfLaporanRequestDonasi', compact('request', 'tanggalCetak'));
         return $pdf->stream('laporan_request_barang.pdf');
+    }
+
+    private function getBarangTersedia()
+    {
+        // Mengambil data barang dengan status 'Tersedia'
+        // Eager load relasi 'penitip' dan 'pegawai' untuk optimasi query (menghindari N+1 problem)
+        return Barang::with(['penitip', 'pegawai'])
+                     ->where('status_barang', 'Tersedia')
+                     ->get();
+    }
+
+    public function tampilkanStokGudang()
+    {
+        $barangTersedia = $this->getBarangTersedia();
+        $tanggalCetak = Carbon::now();
+
+        // Mengirim data ke view
+        // View ini akan digunakan untuk tampilan HTML dan juga dasar untuk PDF
+        return view('stok_gudang_pdf', compact('barangTersedia', 'tanggalCetak'));
+    }
+
+    public function downloadStokGudangPdf()
+    {
+        $barangTersedia = $this->getBarangTersedia();
+        $tanggalCetak = Carbon::now();
+
+        // Membuat PDF dari view
+        $pdf = PDF::loadView('stok_gudang_pdf', compact('barangTersedia', 'tanggalCetak'));
+        
+        // Atur orientasi kertas menjadi landscape agar tabel muat
+        $pdf->setPaper('a4', 'landscape');
+
+        // Unduh file PDF dengan nama dinamis
+        return $pdf->download('laporan-stok-gudang-' . $tanggalCetak->format('Y-m-d') . '.pdf');
+    }
+
+    public function generateLaporanKomisi(Request $request)
+    {
+        $bulan = $request->bulan;
+        $tahun = $request->tahun;
+        $tanggalCetak = Carbon::now()->format('d F Y');
+
+        $komisiList = Komisi::with(['barang'])
+            ->whereHas('barang', function ($query) use ($bulan, $tahun) {
+                $query->whereMonth('tanggal_ambil', $bulan)
+                    ->whereYear('tanggal_ambil', $tahun);
+            })
+            ->get();
+
+        $namaBulan = Carbon::createFromDate($tahun, $bulan, 1)->translatedFormat('F');
+
+        $view = view('pdfLaporanKomisiBulanan', compact('komisiList', 'bulan', 'tahun', 'namaBulan', 'tanggalCetak'));
+
+        if ($request->action === 'tampilkan') {
+            return Pdf::loadHTML($view)->stream('laporan-komisi.pdf');
+        } else {
+            return Pdf::loadHTML($view)->download("laporan_komisi_{$bulan}_{$tahun}.pdf");
+        }
+    }
+
+    public function index()
+    {
+        $tahunTersedia = DB::table('transaksi_penjualan')
+            ->select(DB::raw('YEAR(tanggal_pesan) as tahun'))
+            ->distinct()
+            ->orderBy('tahun', 'desc')
+            ->pluck('tahun');
+
+        return view('laporan', compact('tahunTersedia'));
+    }
+
+    public function formLaporanPenitip()
+    {
+        $penitips = Penitip::orderBy('nama_penitip')->get();
+        return view('laporan', compact('penitips'));
+    }
+
+    public function cetakLaporanPenitip($id, Request $request)
+    {
+        $penitip = Penitip::findOrFail($id);
+
+        // Ambil barang dari penitip ini yang sudah masuk transaksi penjualan BERHASIL
+        $barangList = Barang::with(['detailTransaksi.transaksi'])
+            ->where('id_penitip', $id)
+            ->whereHas('detailTransaksi.transaksi', function ($query) {
+                $query->where('status_transaksi', 'selesai'); // atau 'berhasil' sesuai sistem Anda
+            })
+            ->get();
+
+        $bulan = now()->translatedFormat('F');
+        $tahun = now()->year;
+        $tanggalCetak = now()->translatedFormat('d F Y');
+
+        $pdf = Pdf::loadView('pdfLaporanPenitip', compact('penitip', 'barangList', 'bulan', 'tahun', 'tanggalCetak'));
+
+        return $request->mode === 'preview'
+            ? $pdf->stream('laporan_penitip.pdf')
+            : $pdf->download('laporan_penitip.pdf');
     }
 }
