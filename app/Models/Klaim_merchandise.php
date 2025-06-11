@@ -13,7 +13,6 @@ class Klaim_merchandise extends Model
     public $timestamps = false;
 
     protected $fillable = [
-        'id_klaim',
         'id_pembeli',
         'id_merchandise',
         'tanggal_klaim',
