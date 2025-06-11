@@ -97,6 +97,4 @@ class Barang extends Model
     {
         return $this->hasOne(Detail_transaksi::class, 'id_barang', 'id_barang');
     }
-
-
 }

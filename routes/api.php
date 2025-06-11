@@ -238,7 +238,7 @@ Route::prefix('kurir')->middleware('auth:sanctum')->group(function () {
 });
 
 Route::get('/barang', function () {
-    return Barang::with('images')->orderByDesc('id_barang')->get();
+    return Barang::with(['images', 'penitip'])->orderByDesc('id_barang')->get();
 });
 
 Route::get('/kategori', function () {
