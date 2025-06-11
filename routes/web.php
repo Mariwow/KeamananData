@@ -293,6 +293,10 @@ Route::get('/laporan-request-pdf', [LaporanController::class, 'requestPDF'])->na
 
 Route::get('/laporan-request-preview', [LaporanController::class, 'previewPDFRequest'])->name('laporan.request.preview');
 
+Route::get('/laporan', [LaporanController::class, 'formLaporanPenitip'])->name('laporan');
+
+Route::get('/laporan-transaksi-penitip/{id}', [LaporanController::class, 'cetakLaporanPenitip'])->name('laporan.penitip.pdf');
+
 Route::any('{any}', function () {
     Log::info('Fallback route triggered', ['url' => request()->url(), 'method' => request()->method()]);
     abort(404, 'Route fallback triggered');

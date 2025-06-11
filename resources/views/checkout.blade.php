@@ -108,7 +108,7 @@
           <label for="ambil-sendiri">Ambil Sendiri</label>
         </div>
         <div>
-          <input type="radio" name="pengiriman" value="Kurir">
+          <input type="radio" name="pengiriman" value="antar kurir">
           <label for="jasa-pengiriman">Kurir</label>
         </div>
       </div>
@@ -178,7 +178,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // Hitung ongkir dinamis
         let ongkir = 0;
-        if (pengiriman === 'Kurir' && totalBarang < 1500000) {
+        if (pengiriman === 'antar kurir' && totalBarang < 1500000) {
             ongkir = 100000;
         }
 
@@ -209,8 +209,8 @@ document.addEventListener('DOMContentLoaded', function () {
         totalBarangHidden.value = totalBarang; 
 
         // Enable/disable alamat
-        alamatSelect.disabled = pengiriman !== 'Kurir';
-        if (pengiriman !== 'Kurir') {
+        alamatSelect.disabled = pengiriman !== 'antar kurir';
+        if (pengiriman !== 'antar kurir') {
             alamatSelect.selectedIndex = 0;
         } else {
             // otomatis pilih alamat pertama yang tersedia (indeks pertama setelah placeholder)

@@ -5,7 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-
+use App\Models\Transaksi_penjualan;
+use App\Models\Barang;
 class Detail_transaksi extends Model
 {
     protected $table = 'detail_transaksi';
