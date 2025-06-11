@@ -12,9 +12,13 @@ use Carbon\Carbon;
 use App\Models\Komisi;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
+use App\Traits\TopSellerCalculation;
+use App\Models\Top_seller;
 
 class TransaksiPenjualanController extends Controller
 {
+    use TopSellerCalculation;
+
     public function index()
     {
         $idPembeli = session('id_pembeli');
@@ -461,6 +465,8 @@ class TransaksiPenjualanController extends Controller
                 'Transaksi Selesai',
                 'Terima kasih! Transaksi Anda telah selesai.'
             );
+
+            $this->checkAndUpdateTopSeller($transaksi->fresh());
 
             // ✅ Kirim notifikasi ke setiap penitip barang
             foreach ($transaksi->detail_transaksi as $detail) {
@@ -915,6 +921,26 @@ class TransaksiPenjualanController extends Controller
             'success' => true,
             'message' => 'Barang berhasil dikirim dan notifikasi sudah dikirim.'
         ]);
+    }
+
+    private function checkAndUpdateTopSeller(Transaksi_penjualan $transaksi)
+    {
+        // Ambil periode dari transaksi yang baru saja selesai
+        $periodeTransaksi = Carbon::parse($transaksi->tanggal_pesan);
+
+        // Hitung ulang siapa Top Seller untuk bulan tersebut
+        $currentTopSeller = $this->calculateTopSellerForPeriod($periodeTransaksi);
+
+        if ($currentTopSeller && $currentTopSeller->total_penjualan > 0) {
+            // Gunakan updateOrCreate untuk membuat atau memperbarui data Top Seller bulan ini
+            Top_seller::updateOrCreate(
+                ['periode' => $periodeTransaksi->format('Y-m-01')],
+                [
+                    'nama_seller' => $currentTopSeller->nama_penitip,
+                    'id_penitip' => $currentTopSeller->id_penitip,
+                ]
+            );
+        }
     }
 
 }

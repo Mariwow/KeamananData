@@ -63,6 +63,7 @@ class Barang extends Model
     {
         return $this->hasMany(Image::class, 'barang_id', 'id_barang');
     }
+    
     public function diskusiProduk()
     {
         return $this->hasMany(Diskusi::class, 'id_barang', 'id_barang');
