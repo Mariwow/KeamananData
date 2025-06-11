@@ -76,17 +76,6 @@ class Barang extends Model
         return $this->hasOne(DetailPenitipan::class, 'id_barang', 'id_barang');
     }
 
-    public function detailTransaksi()
-    {
-        return $this->hasOne(Detail_transaksi::class, 'id_barang');
-    }
-
-    public function komisi()
-    {
-        return $this->hasOne(Komisi::class, 'id_barang');
-    }
-
-
     public function transaksiPenitipan()
     {
         return $this->hasOneThrough(
@@ -108,6 +97,4 @@ class Barang extends Model
     {
         return $this->hasOne(Detail_transaksi::class, 'id_barang', 'id_barang');
     }
-
-
 }
