@@ -5,12 +5,13 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Detail_transaksi;
 use App\Models\Barang;
-use App\Models\Komisi; // Import model Komisi
-use Illuminate\Support\Facades\Auth; 
+use App\Models\Komisi;
+use App\Models\Transaksi_penjualan; // Pastikan ini diimport
+use Illuminate\Support\Facades\Auth;
 
 class KomisiController extends Controller
 {
-    // List all komisi entries with related data
+    // List all komisi entries with related data (for admin/general view)
     public function index()
     {
         $komisi = Komisi::with(['barang', 'pegawai', 'penitip'])->get();
@@ -34,7 +35,7 @@ class KomisiController extends Controller
         return response()->json($komisi, 201);
     }
 
-    // Show a specific komisi entry
+    // Show a specific komisi entry (for admin/general view)
     public function show($id)
     {
         $komisi = Komisi::with(['barang', 'pegawai', 'penitip'])->findOrFail($id);
@@ -67,6 +68,7 @@ class KomisiController extends Controller
         return response()->json(['message' => 'Komisi deleted successfully']);
     }
 
+    // Existing: Get total commission for a specific employee (for profile)
     public function getKomisiPegawai($id_pegawai)
     {
         $totalKomisi = Komisi::where('id_pegawai', $id_pegawai)->sum('komisi_pegawai');
@@ -76,18 +78,68 @@ class KomisiController extends Controller
         ]);
     }
 
-    public function transaksiUntukHunter(Request $request)
+    public function getKomisiHunterList()
     {
-        $user = $request->user();
+        $user = Auth::user();
 
-        if (!$user) {
-            return response()->json(['error' => 'User not authenticated'], 401);
+        // Keamanan: Pastikan user adalah Pegawai dan memiliki role 'Hunter'
+        // Pengecekan ini sangat penting untuk otorisasi.
+        if (!$user instanceof \App\Models\Pegawai || ($user->jabatan->role ?? null) !== 'Hunter') {
+            return response()->json(['message' => 'Akses ditolak.'], 403);
         }
 
-        $komisis = Komisi::where('id_pegawai', $user->id_pegawai)->get();
+        // Ambil data komisi milik user yang login
+        $komisiList = Komisi::where('id_pegawai', $user->id_pegawai)
+            ->with('barang:id_barang,nama_barang') // Optimasi: Hanya ambil kolom yg perlu dari relasi barang
+            ->orderBy('id_komisi', 'desc') // Urutkan dari yang terbaru
+            ->get()
+            ->map(function ($komisi) {
+                // Transformasi data agar sesuai dengan yang dibutuhkan di Flutter
+                return [
+                    'id_komisi' => $komisi->id_komisi,
+                    // PERBAIKAN: Menggunakan optional() untuk mencegah error jika barang tidak ditemukan (null)
+                    'nama_barang' => optional($komisi->barang)->nama_barang ?? 'Barang Tidak Ditemukan',
+                    'komisi_pegawai' => $komisi->komisi_pegawai,
+                ];
+            });
 
-        return response()->json($komisis);
+        return response()->json($komisiList);
     }
 
+    /**
+     * Mengambil detail spesifik dari sebuah komisi untuk Hunter yang login.
+     * Endpoint: GET /api/komisi-hunter/{id_komisi}
+     */
+    public function getKomisiHunterDetail($id_komisi)
+    {
+        $user = Auth::user();
 
+        // Keamanan: Verifikasi role user
+        if (!$user instanceof \App\Models\Pegawai || ($user->jabatan->role ?? null) !== 'Hunter') {
+             return response()->json(['message' => 'Akses ditolak.'], 403);
+        }
+
+        // Keamanan: Ambil komisi berdasarkan ID DAN id_pegawai user yang login.
+        // Ini mencegah seorang hunter melihat detail komisi milik hunter lain.
+        $komisi = Komisi::where('id_komisi', $id_komisi)
+                        ->where('id_pegawai', $user->id_pegawai)
+                        ->with('barang.penitip') // Eager load relasi yang dibutuhkan untuk detail
+                        ->first();
+        
+        // Jika komisi tidak ditemukan atau bukan milik user ini
+        if (!$komisi) {
+            return response()->json(['message' => 'Komisi tidak ditemukan.'], 404);
+        }
+
+        // Siapkan data detail untuk dikirim ke Flutter
+        $data = [
+            'id_komisi' => $komisi->id_komisi,
+            'nama_barang' => optional($komisi->barang)->nama_barang ?? 'N/A',
+            'nama_penitip' => optional($komisi->barang->penitip)->nama_penitip ?? 'N/A',
+            'tanggal_masuk' => optional($komisi->barang)->tanggal_masuk ?? 'N/A',
+            'komisi_pegawai' => $komisi->komisi_pegawai,
+        ];
+
+        return response()->json($data);
+    }
 }

@@ -7,6 +7,7 @@ use App\Http\Controllers\PenitipController;
 use App\Http\Controllers\PembeliController;
 use App\Http\Controllers\PegawaiController;
 use App\Http\Controllers\MerchandiseController;
+use App\Http\Controllers\KomisiController;
 use App\Models\Transaksi_penjualan;
 use App\Models\Pegawai;
 use App\Models\Penitip;
@@ -184,7 +185,6 @@ Route::middleware('auth:sanctum')->patch('/kurir/pengiriman/{id}/status', functi
             }
         } catch (FirebaseException $e) {
             \Log::error('Firebase FCM Error for transaction ' . $transaksi->id_transaksi . ': ' . $e->getMessage());
-            // Anda bisa memilih untuk mengabaikan error notifikasi atau mengirimkan respons error juga
         } catch (\Exception $e) {
             \Log::error('General error sending notification for transaction ' . $transaksi->id_transaksi . ': ' . $e->getMessage());
         }
@@ -264,7 +264,19 @@ Route::middleware('auth:sanctum')->get('/me/komisi', function (Request $request)
 });
 
 Route::get('/merchandise', [MerchandiseController::class, 'index']);
-Route::middleware('auth:sanctum')->get('/transaksi-hunter', [KomisiController::class, 'transaksiUntukHunter']);
+Route::middleware('auth:sanctum')->group(function () {
+    // ... (route lainnya)
+
+    // Route untuk daftar komisi hunter
+    Route::get('/komisi-hunter', [KomisiController::class, 'getKomisiHunterList']);
+    // Route untuk detail komisi hunter
+    Route::get('/komisi-hunter/{id_komisi}', [KomisiController::class, 'getKomisiHunterDetail']);
+
+    // Jika Anda ingin mempertahankan route KomisiController lainnya, biarkan saja
+    // Route::apiResource('komisi', KomisiController::class); // Contoh route resource jika Anda menggunakannya
+    // Route::get('/komisi-pegawai/{id_pegawai}', [KomisiController::class, 'getKomisiPegawai']);
+});
+
 
 // Endpoint untuk menyimpan token FCM
 // Route::middleware('auth:sanctum')->post('/simpan-token', [PenitipController::class, 'saveFcmToken']);

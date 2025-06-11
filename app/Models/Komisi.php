@@ -36,4 +36,29 @@ class Komisi extends Model
     {
         return $this->belongsTo(Penitip::class, 'id_penitip');
     }
+
+    public function detailTransaksi()
+    {
+        return $this->hasOneThrough(
+            Detail_transaksi::class,
+            Barang::class,
+            'id_barang', // Foreign key on Barang table
+            'id_barang', // Foreign key on Detail_transaksi table
+            'id_barang', // Local key on Komisi table
+            'id_barang'  // Local key on Barang table
+        );
+    }
+
+    // New relationship: Through Barang and Detail_transaksi to Transaksi_penjualan
+    public function transaksiPenjualan()
+    {
+        return $this->hasOneThrough(
+            Transaksi_penjualan::class,
+            Detail_transaksi::class,
+            'id_barang', // Foreign key on Detail_transaksi
+            'id_transaksi', // Foreign key on Transaksi_penjualan
+            'id_transaksi', // Local key on Komisi (assuming id_barang is foreign key on Komisi)
+            'id_transaksi' // Local key on Detail_transaksi
+        );
+    }
 }
