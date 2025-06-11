@@ -32,7 +32,13 @@
         <tbody>
             @foreach ($donasi as $d)
                 <tr>
-                    <td>{{ $d->barang->id_barang ?? '-' }}</td>
+                    <td>
+                        @php
+                            $inisial = $d->barang->nama_barang ? strtoupper(substr($d->barang->nama_barang, 0, 1)) : '-';
+                            $idBarang = $d->barang->id_barang ?? '-';
+                        @endphp
+                        {{ $inisial !== '-' ? $inisial . $idBarang : $idBarang }}
+                    </td>
                     <td>{{ $d->barang->nama_barang ?? '-' }}</td>
                     <td>{{ $d->penitip->id_penitip ?? '-' }}</td>
                     <td>{{ $d->penitip->nama_penitip ?? '-' }}</td>

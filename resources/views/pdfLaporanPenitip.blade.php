@@ -34,23 +34,30 @@
         </thead>
         <tbody>
             @foreach ($barangList as $barang)
+                @php
+                    $inisial = $barang->nama_barang ? strtoupper(substr($barang->nama_barang, 0, 1)) : '-';
+                    $idBarang = $barang->id_barang ?? '-';
+                    $komisi = optional($barang->komisi)->komisi_penitip ?? 0;
+
+                    $tanggalMasuk = \Carbon\Carbon::parse($barang->tanggal_masuk);
+                    $tanggalLunas = optional($barang->detailTransaksi->transaksi)->tanggal_lunas;
+                    $tanggalLunasCarbon = $tanggalLunas ? \Carbon\Carbon::parse($tanggalLunas) : null;
+
+                    $selisihHari = $tanggalLunasCarbon ? $tanggalMasuk->diffInDays($tanggalLunasCarbon) : null;
+
+                    $komisiReusemart = optional($barang->komisi)->komisi_reusemart ?? 0;
+                    $bonus = ($selisihHari !== null && $selisihHari <= 7) ? round(0.1 * $komisiReusemart) : 0;
+
+                    $pendapatan = $komisi + $bonus;
+                @endphp
                 <tr>
-                    <td>{{ $barang->id_barang }}</td>
+                    <td>{{ $inisial . $idBarang }}</td>
                     <td>{{ $barang->nama_barang }}</td>
-                    <td>{{ \Carbon\Carbon::parse($barang->tanggal_masuk)->format('d-m-Y') }}</td>
-                    <td>
-                        {{ $barang->detailTransaksi && $barang->detailTransaksi->transaksi && $barang->detailTransaksi->transaksi->tanggal_lunas 
-                            ? \Carbon\Carbon::parse($barang->detailTransaksi->transaksi->tanggal_lunas)->format('d-m-Y')
-                            : '-' 
-                        }}
-                    </td>
-                    <td>-</td>
-                    <td>
-                        <p>-</p>
-                    </td>
-                    <td>
-                        Rp{{ number_format(optional($barang->komisi)->komisi_penitip ?? 0, 0, ',', '.') }}
-                    </td>
+                    <td>{{ $tanggalMasuk->format('d-m-Y') }}</td>
+                    <td>{{ $tanggalLunasCarbon ? $tanggalLunasCarbon->format('d-m-Y') : '-' }}</td>
+                    <td>Rp{{ number_format($komisi, 0, ',', '.') }}</td>
+                    <td>Rp{{ number_format($bonus, 0, ',', '.') }}</td>
+                    <td>Rp{{ number_format($pendapatan, 0, ',', '.') }}</td>
                 </tr>
             @endforeach
         </tbody>

@@ -135,7 +135,7 @@ Route::middleware('auth:sanctum')->get('/kurir/pengiriman', function (Request $r
 
     $transaksis = Transaksi_penjualan::with(['Detail_transaksi.barang.images', 'pembeli']) // ✅ tambahkan images
         ->where('id_kurir', $kurir->id_pegawai)
-        ->whereIn('status_transaksi', ['disiapkan', 'dikirim', 'selesai'])
+        ->whereIn('status_transaksi', ['disiapkan', 'dikirim', 'Selesai'])
         ->orderByDesc('tanggal_pesan')
         ->get();
 
@@ -154,7 +154,7 @@ Route::middleware('auth:sanctum')->patch('/kurir/pengiriman/{id}/status', functi
     $transaksi->save();
 
     // Logika pengiriman notifikasi FCM
-    if ($oldStatus != $newStatus && $newStatus == 'selesai') {
+    if ($oldStatus != $newStatus && $newStatus == 'Selesai') {
         try {
             $pembeli = Pembeli::find($transaksi->id_pembeli);
 
