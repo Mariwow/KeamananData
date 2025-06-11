@@ -942,5 +942,31 @@ class TransaksiPenjualanController extends Controller
             );
         }
     }
+    public function updateStatusTransaksi(Request $request, $id)
+    {
+        $transaksi = Transaksi_penjualan::with(['pembeli', 'detail_transaksi.barang.penitip'])->findOrFail($id);
+
+        $statusBaru = $request->input('status_transaksi');
+        $transaksi->status_transaksi = $statusBaru;
+        $transaksi->tanggal_lunas = now();
+        $transaksi->save();
+
+        if ($statusBaru === 'Selesai') {
+            $fcm = new Fcmchannel();
+
+            // Kirim ke pembeli
+            $tokenPembeli = $transaksi->pembeli->fcm_token ?? null;
+            $fcm->sendNotification($tokenPembeli, 'Pesanan Selesai', 'Transaksi Anda telah selesai.');
+
+            // Kirim ke semua penitip barang yang terlibat
+            foreach ($transaksi->detail_transaksi as $detail) {
+                $penitip = $detail->barang->penitip;
+                $tokenPenitip = $penitip->fcm_token ?? null;
+                $fcm->sendNotification($tokenPenitip, 'Barang Terjual', 'Barang Anda telah berhasil terjual.');
+            }
+        }
+
+        return back()->with('success', 'Status transaksi diperbarui.');
+    }
 
 }
