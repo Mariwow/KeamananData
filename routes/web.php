@@ -113,7 +113,8 @@ Route::get('/kelolaPenitip', function () {
 
 Route::post('/login/login', [loginController::class, 'login']);
 
-Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan');
+// Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan');
+Route::get('/laporan', [LaporanController::class, 'formLaporanPenitip'])->name('laporan');
 
 Route::get('/request', function () {
     return view('request');
@@ -292,8 +293,6 @@ Route::get('/laporan-donasi-preview', [LaporanController::class, 'previewPDFDona
 Route::get('/laporan-request-pdf', [LaporanController::class, 'requestPDF'])->name('laporan.request');
 
 Route::get('/laporan-request-preview', [LaporanController::class, 'previewPDFRequest'])->name('laporan.request.preview');
-
-Route::get('/laporan', [LaporanController::class, 'formLaporanPenitip'])->name('laporan');
 
 Route::get('/laporan-transaksi-penitip/{id}', [LaporanController::class, 'cetakLaporanPenitip'])->name('laporan.penitip.pdf');
 
