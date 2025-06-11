@@ -12,6 +12,8 @@ use App\Models\Penitip;
 use App\Models\pembeli;
 use App\Models\Barang;
 use App\Models\Kategori;
+use App\Http\Controllers\TopSellerController;
+use App\Models\Top_seller;
 
 // Endpoint untuk login
 Route::post('/login', [MobileLoginController::class, 'loginMobile']);
@@ -51,6 +53,26 @@ Route::prefix('penitip')->middleware('auth:sanctum')->group(function () {
         }
 
         return response()->json($notifikasi);
+    });
+
+    Route::get('/transaksi', function (Request $request) {
+        $penitip = $request->user();
+        
+        // Ambil transaksi penitipan milik penitip yang sedang login
+        // Eager load relasi yang dibutuhkan di frontend
+        $transaksi = \App\Models\Transaksi_penitipan::with([
+                'detailPenitipan.barang.images' // detail -> barang -> images
+            ])
+            ->where('id_penitip', $penitip->id_penitip)
+            ->orderBy('id_transaksi_penitipan', 'desc') // Urutkan berdasarkan terbaru
+            ->get();
+
+        // Tambahkan atribut custom ke setiap transaksi
+        $transaksi->each(function ($item) {
+            $item->append('tanggal_transaksi', 'status', 'total_harga');
+        });
+
+        return response()->json($transaksi);
     });
 
 
@@ -219,12 +241,15 @@ Route::get('/kategori', function () {
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/pembeli/transaksi', function (Request $request) {
-        return \App\Models\Transaksi_penjualan::with('detail_transaksi.barang')
+        // PERBAIKAN: Tambahkan .images untuk memuat relasi gambar dari barang
+        return \App\Models\Transaksi_penjualan::with('detail_transaksi.barang.images') 
             ->where('id_pembeli', $request->user()->id_pembeli)
             ->orderByDesc('tanggal_pesan')
             ->get();
     });
 });
+
+Route::get('/top-sellers', [TopSellerController::class, 'index']);
 
 
 // Endpoint untuk menyimpan token FCM

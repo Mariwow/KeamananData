@@ -8,7 +8,8 @@ use App\Models\Kategori;
 use Illuminate\Support\Carbon;
 use App\Models\Barang;
 use App\Models\Penitip;
-
+use App\Models\Transaksi_penjualan;
+use Illuminate\Support\Facades\DB;
 
 class LaporanPenjualanController extends Controller
 {
@@ -142,4 +143,54 @@ class LaporanPenjualanController extends Controller
             ->download("laporan-penitipan-habis.pdf");
     }
 
+    public function tampilLaporanBulanan(Request $request)
+    {
+        $tahun = $request->input('tahun', now()->year);
+
+        $dataBulanan = Transaksi_penjualan::whereYear('tanggal_pesan', $tahun)
+            ->where('status_transaksi', 'Selesai') // hanya transaksi yang selesai
+            ->select(
+                DB::raw('MONTH(tanggal_pesan) as bulan'),
+                DB::raw('COUNT(DISTINCT detail_transaksi.id_barang) as jumlah_barang'),
+                DB::raw('SUM(transaksi_penjualan.total_setelah_poin) as jumlah_penjualan')
+            )
+            ->leftJoin('detail_transaksi', 'transaksi_penjualan.id_transaksi', '=', 'detail_transaksi.id_transaksi')
+            ->groupBy(DB::raw('MONTH(tanggal_pesan)'))
+            ->orderBy(DB::raw('MONTH(tanggal_pesan)'))
+            ->get();
+
+        $bulanLabels = [
+            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April', 5 => 'Mei',
+            6 => 'Juni', 7 => 'Juli', 8 => 'Agustus', 9 => 'September',
+            10 => 'Oktober', 11 => 'November', 12 => 'Desember'
+        ];
+
+        $grafikData = array_fill(1, 12, 0);
+        foreach ($dataBulanan as $item) {
+            $grafikData[$item->bulan] = (int)$item->jumlah_penjualan;
+        }
+
+        $chartData = json_encode(array_values($grafikData));
+
+        $tanggalCetak = Carbon::now()->format('d F Y');
+
+        $pdf = Pdf::loadView('pdfLaporanPenjualanBulanan', compact('dataBulanan', 'tahun', 'tanggalCetak', 'bulanLabels', 'chartData'))
+                 ->setPaper('A4', 'portrait');
+
+        if ($request->action === 'download') {
+            return $pdf->download("laporan_penjualan_bulanan_{$tahun}.pdf");
+        }
+
+        return $pdf->stream('laporan_penjualan_bulanan.pdf');
+    }
+
+    public function showDropdownTahun()
+    {
+        $tahunTersedia = Transaksi_penjualan::select(DB::raw('YEAR(tanggal_pesan) as tahun'))
+            ->distinct()
+            ->orderByDesc('tahun')
+            ->pluck('tahun');
+
+        return view('laporan', compact('tahunTersedia'));
+    }
 }
