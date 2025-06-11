@@ -116,21 +116,16 @@ class LaporanController extends Controller
         }
     }
 
-    public function index()
-    {
-        $tahunTersedia = DB::table('transaksi_penjualan')
-            ->select(DB::raw('YEAR(tanggal_pesan) as tahun'))
-            ->distinct()
-            ->orderBy('tahun', 'desc')
-            ->pluck('tahun');
-
-        return view('laporan', compact('tahunTersedia'));
-    }
-
     public function formLaporanPenitip()
     {
         $penitips = Penitip::orderBy('nama_penitip')->get();
-        return view('laporan', compact('penitips'));
+        $tahunTersedia = DB::table('transaksi_penjualan')
+            ->select(DB::raw('YEAR(tanggal_pesan) as tahun'))
+            ->distinct()
+            ->orderByDesc('tahun')
+            ->pluck('tahun');
+
+        return view('laporan', compact('penitips', 'tahunTersedia'));
     }
 
     public function cetakLaporanPenitip($id, Request $request)

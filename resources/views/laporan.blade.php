@@ -176,10 +176,12 @@
                                             <option value="{{ $t }}">{{ $t }}</option>
                                         @endforeach
                                     </select>
-                                    <button type="submit" name="action" value="tampilkan" class="btn btn-outline-success me-2">
+
+                                    <button type="submit" name="action" value="tampilkan" class="btn btn-outline-success me-2 d-flex align-items-center">
                                         <i class="bi bi-file-earmark-text me-1"></i> Tampilkan
                                     </button>
-                                    <button type="submit" name="action" value="download" class="btn btn-success">
+
+                                    <button type="submit" name="action" value="download" class="btn btn-success d-flex align-items-center">
                                         <i class="bi bi-download me-1"></i> Download
                                     </button>
                                 </div>
@@ -192,11 +194,9 @@
                                 <div class="d-flex align-items-center">
                                     <select class="form-select me-2" name="bulan" required>
                                         <option value="" disabled selected>Pilih Bulan</option>
-                                        @foreach ([
-                                            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
-                                            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
-                                            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
-                                        ] as $key => $nama)
+                                        @foreach ([1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+                                                5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+                                                9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'] as $key => $nama)
                                             <option value="{{ $key }}">{{ $nama }}</option>
                                         @endforeach
                                     </select>
@@ -208,11 +208,11 @@
                                         @endforeach
                                     </select>
 
-                                    <button type="submit" name="action" value="tampilkan" class="btn btn-outline-success me-2">
+                                    <button type="submit" name="action" value="tampilkan" class="btn btn-outline-success me-2 d-flex align-items-center">
                                         <i class="bi bi-file-earmark-text me-1"></i> Tampilkan
                                     </button>
 
-                                    <button type="submit" name="action" value="download" class="btn btn-success">
+                                    <button type="submit" name="action" value="download" class="btn btn-success d-flex align-items-center">
                                         <i class="bi bi-download me-1"></i> Download
                                     </button>
                                 </div>
