@@ -195,12 +195,8 @@ Route::middleware('auth:sanctum')->get('/me/komisi', function (Request $request)
     return response()->json(['komisi_pegawai' => $komisi]);
 });
 
-Route::middleware('auth:sanctum')->get('/transaksiHunter', [KomisiController::class, 'transaksiUntukHunter']);
-
 Route::get('/merchandise', [MerchandiseController::class, 'index']);
-Route::post('/tukar-poin', [MerchandiseController::class, 'tukarPoin']);
-
-
+Route::middleware('auth:sanctum')->get('/transaksi-hunter', [KomisiController::class, 'transaksiUntukHunter']);
 
 // Endpoint untuk menyimpan token FCM
 // Route::middleware('auth:sanctum')->post('/simpan-token', [PenitipController::class, 'saveFcmToken']);

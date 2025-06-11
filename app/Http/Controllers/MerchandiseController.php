@@ -139,7 +139,7 @@ class MerchandiseController extends Controller
             'tanggal_klaim' => now()->format('Y-m-d'),
             'jumlah_klaim' => $jumlahKlaim,
             'tanggal_ambil' => null,
-            'status_klaim' => null,
+            'status_klaim' => 'Berhasil Tukar Poin',
         ]);
 
         if (!$inserted) {
