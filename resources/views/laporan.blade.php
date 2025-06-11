@@ -230,12 +230,20 @@
                                 </a>
                             </div>
                         </div>
-                        <div class="d-flex justify-content-between align-items-center border rounded px-3 py-2">
+                        <div class="d-flex justify-content-between align-items-center border rounded px-3 py-2 mb-3">
                             <span>Laporan Transaksi Penitip</span>
-                            <div>
-                                <button class="btn btn-outline-success me-2"><i class="bi bi-file-earmark-text me-1"></i> Tampilkan</button>
-                                <button class="btn btn-success"><i class="bi bi-download me-1"></i> Download</button>
-                            </div>
+                            <form action="" method="GET" id="laporanForm">
+                                <div class="d-flex align-items-center gap-3">
+                                    <select class="form-select" name="id_penitip" id="id_penitip" style="width: 300px;">
+                                        <option value="">-- Pilih Nama Penitip --</option>
+                                        @foreach($penitips as $penitip)
+                                            <option value="{{ $penitip->id_penitip }}">{{ $penitip->nama_penitip }}</option>
+                                        @endforeach
+                                    </select>
+                                    <button type="button" class="btn btn-outline-success" onclick="tampilkanPDF()"><i class="bi bi-file-earmark-text me-1"></i> Tampilkan</button>
+                                    <button type="button" class="btn btn-success text-white" onclick="downloadPDF()"><strong><i class="bi bi-download me-1"></i> Download</strong></button>
+                                </div>
+                            </form>
                         </div>
                     </div>
                 </div>
@@ -312,6 +320,21 @@
                     this.classList.toggle('fa-eye-slash');
                 });
             });
+        </script>
+        <script>
+        function tampilkanPDF() {
+            let id = document.getElementById('id_penitip').value;
+            if (id) {
+                window.open(`/laporan-transaksi-penitip/${id}?mode=preview`, '_blank');
+            }
+        }
+
+        function downloadPDF() {
+            let id = document.getElementById('id_penitip').value;
+            if (id) {
+                window.open(`/laporan-transaksi-penitip/${id}?mode=download`, '_blank');
+            }
+        }
         </script>
     </div>
 </body>
