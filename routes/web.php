@@ -10,6 +10,7 @@ use App\Http\Controllers\BarangController;
 use App\Http\Controllers\loginController;
 use App\Http\Controllers\OrganisasiController;
 use App\Http\Controllers\PembeliController;
+use App\Http\Controllers\KomisiController;
 use App\Http\Controllers\KategoriController;
 use App\Http\Controllers\RequestDonasiController;
 use App\Http\Controllers\TransaksiPenjualanController;
@@ -21,6 +22,9 @@ use App\Http\Controllers\DetailPenitipanController;
 use App\Http\Controllers\KlaimMerchandiseController;
 use App\Http\Controllers\LaporanPenjualanController;
 
+Route::get('/showKomisiHunterView', [KomisiController::class, 'showKomisiHunterView']);
+Route::post('/donasikanBarang', [RequestDonasiController::class, 'donasikanBarang'])->name('donasikanBarang.store');
+
 Route::get('/laporan-penjualan', [LaporanPenjualanController::class, 'showDropdownTahun'])->name('laporan.penjualan');
 Route::post('/laporan-penjualan/bulanan', [LaporanPenjualanController::class, 'tampilLaporanBulanan'])->name('laporan.penjualan.bulanan');
 
@@ -29,8 +33,8 @@ Route::get('/laporan/stok-gudang/download', [LaporanController::class, 'download
 
 Route::post('/laporan/komisi', [LaporanController::class, 'generateLaporanKomisi'])->name('laporan.komisi.generate');
 
-Route::get('/tampilPdfKategori', [LaporanPenjualanController::class, 'tampilPdfKategori'])->name('tampilPdfKategori');
-Route::get('/cetakPdfKategori', [LaporanPenjualanController::class, 'cetakPdfKategori'])->name('cetakPdfKategori');
+Route::post('/tampilPdfKategori', [LaporanPenjualanController::class, 'tampilPdfKategori'])->name('tampilPdfKategori');
+Route::post('/cetakPdfKategori', [LaporanPenjualanController::class, 'cetakPdfKategori'])->name('cetakPdfKategori');
 
 Route::get('/tampilPdfPenitipanHabis', [LaporanPenjualanController::class, 'tampilPdfPenitipanHabis'])->name('tampilPdfPenitipanHabis');
 Route::get('/downloadPdfPenitipanHabis', [LaporanPenjualanController::class, 'downloadPdfPenitipanHabis'])->name('downloadPdfPenitipanHabis');

@@ -277,6 +277,8 @@ Route::middleware('auth:sanctum')->group(function () {
     // Route::get('/komisi-pegawai/{id_pegawai}', [KomisiController::class, 'getKomisiPegawai']);
 });
 
+Route::middleware('auth:sanctum')->post('/tukar-poin', [MerchandiseController::class, 'tukarPoin']);
+
 
 // Endpoint untuk menyimpan token FCM
 // Route::middleware('auth:sanctum')->post('/simpan-token', [PenitipController::class, 'saveFcmToken']);
