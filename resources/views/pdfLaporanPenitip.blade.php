@@ -32,6 +32,11 @@
                 <th>Pendapatan</th>
             </tr>
         </thead>
+         @if($barangList->isEmpty())
+                <tr>
+                    <td colspan="7" style="text-align: center;">Tidak ada data transaksi</td>
+                </tr>
+            @else
         <tbody>
             @foreach ($barangList as $barang)
                 @php
@@ -61,6 +66,7 @@
                 </tr>
             @endforeach
         </tbody>
+        @endif
     </table>
 </body>
 </html>

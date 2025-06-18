@@ -251,17 +251,25 @@
                                 <a  href="{{ route('downloadPdfPenitipanHabis') }}" class="btn btn-success">
                                     <i class="bi bi-download me-1"></i> Download
                                 </a>
-                            </div>
+                         </div>
                         </div>
                         <div class="d-flex justify-content-between align-items-center border rounded px-3 py-2 mb-3">
                             <span>Laporan Donasi Barang</span>
                             <div>
-                                <a href="{{ route('laporan.donasi.preview') }}" target="_blank" class="btn btn-outline-success me-2">
-                                    <i class="bi bi-file-earmark-text me-1"></i> Tampilkan
-                                </a>
-                                <a href="{{ route('laporan.donasi') }}" class="btn btn-success text-white">
-                                    <strong><i class="bi bi-download me-1"></i> Download</strong>
-                                </a>
+                                <form class="d-flex align-items-center mb-3" method="GET" action="{{ route('laporan.donasi.preview') }}" target="_blank">
+                                    <label class="me-2 mb-0">Pilih Tahun:</label>
+                                    <select name="tahun" class="form-select me-2" style="width: 150px;">
+                                        @for ($i = now()->year; $i >= 2022; $i--)
+                                            <option value="{{ $i }}" {{ request('tahun') == $i ? 'selected' : '' }}>{{ $i }}</option>
+                                        @endfor
+                                    </select>
+                                    <button type="submit" class="btn btn-outline-success me-2">
+                                        <i class="bi bi-file-earmark-text me-1"></i> Tampilkan
+                                    </button>
+                                            <button type="submit" formaction="{{ route('laporan.donasi') }}" class="btn btn-success text-white" name="action" value="download">
+                                                <strong><i class="bi bi-download me-1"></i> Download</strong>
+                                            </button>
+                                </form>
                             </div>
                         </div>
                         <div class="d-flex justify-content-between align-items-center border rounded px-3 py-2 mb-3">
@@ -290,16 +298,18 @@
                                 </div>
                             </form>
                         </div>
-                        <div class="d-flex justify-content-between align-items-center border rounded px-3 py-2 mb-3">
-                            <span>Laporan Transaksi Penitipan</span>
-                            <div>
-                                <a href="{{ route('laporan.penitip.tertentu.tampilkan') }}" target="_blank" class="btn btn-outline-success me-2">
-                                    <i class="bi bi-file-earmark-text me-1"></i> Tampilkan
-                                </a>
-                                <a href="{{ route('laporan.penitip.tertentu.download') }}" class="btn btn-success text-white">
-                                    <strong><i class="bi bi-download me-1"></i> Download</strong>
-                                </a>
-                            </div>
+                         <div class="d-flex justify-content-between align-items-center border rounded px-3 py-2 mb-3">
+                            <span>Laporan Pengiriman Kurir</span>
+                            <form action="{{ route('laporan.kurir') }}" method="GET" id="laporanForm">
+                                <div class="d-flex align-items-center gap-3">
+                                    <button type="submit" name="mode" value="preview" class="btn btn-outline-success">
+                                        <i class="bi bi-file-earmark-text me-1"></i> Tampilkan
+                                    </button>
+                                    <button type="submit" name="mode" value="download" class="btn btn-success text-white">
+                                        <strong><i class="bi bi-download me-1"></i> Download</strong>
+                                    </button>
+                                </div>
+                            </form>
                         </div>
                     </div>
                 </div>

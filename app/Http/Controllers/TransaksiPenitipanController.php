@@ -23,7 +23,7 @@ class TransaksiPenitipanController extends Controller
             'id_pegawai' => $request->id_qc
         ]);
 
-        return response()->json($transaksiPenitipan, 201);
+        return response()->json($request, 201);
     }
 
     // Display a specific transaksi penitipan
