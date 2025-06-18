@@ -98,10 +98,14 @@ class LaporanController extends Controller
         $tahun = $request->tahun;
         $tanggalCetak = Carbon::now()->format('d F Y');
 
-        $komisiList = Komisi::with(['barang'])
-            ->whereHas('barang', function ($query) use ($bulan, $tahun) {
-                $query->whereMonth('tanggal_ambil', $bulan)
-                    ->whereYear('tanggal_ambil', $tahun);
+        // CORRECTED QUERY:
+        // This query now filters by the transaction date ('tanggal_pesan')
+        // instead of 'tanggal_ambil'.
+        $komisiList = Komisi::with(['barang', 'barang.detailTransaksi.transaksi'])
+            ->whereHas('barang.detailTransaksi.transaksi', function ($query) use ($bulan, $tahun) {
+                $query->where('status_transaksi', 'selesai') // Ensure the transaction was successful
+                    ->whereMonth('tanggal_pesan', $bulan)
+                    ->whereYear('tanggal_pesan', $tahun);
             })
             ->get();
 
@@ -149,5 +153,32 @@ class LaporanController extends Controller
         return $request->mode === 'preview'
             ? $pdf->stream('laporan_penitip.pdf')
             : $pdf->download('laporan_penitip.pdf');
+    }
+
+    public function generateLaporanPenitipTertentu(Request $request)
+    {
+        $ids_penitip_tertentu = ['T21']; 
+
+        $tanggalSatuBulanLalu = Carbon::now()->subMonth();
+
+        $laporanBarang = Barang::with('penitip')
+                               ->whereIn('id_penitip', $ids_penitip_tertentu)
+                               ->where('tanggal_masuk', '>=', $tanggalSatuBulanLalu)
+                               ->get();
+
+        $data = [
+            'laporanBarang' => $laporanBarang,
+        ];
+
+        $routeName = $request->route()->getName();
+
+        if ($routeName == 'laporan.penitip.tertentu.tampilkan') {
+            return view('template_laporan_penitip_tertentu', $data);
+
+        } elseif ($routeName == 'laporan.penitip.tertentu.download') {
+            $pdf = PDF::loadView('template_laporan_penitip_tertentu', $data);
+            $namaFile = 'laporan-barang-penitip-terpilih-'.time().'.pdf';
+            return $pdf->download($namaFile);
+        }
     }
 }

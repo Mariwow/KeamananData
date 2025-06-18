@@ -155,42 +155,65 @@ class LaporanPenjualanController extends Controller
     {
         $tahun = $request->input('tahun', now()->year);
 
-        $dataBulanan = Transaksi_penjualan::whereYear('tanggal_pesan', $tahun)
-            ->where('status_transaksi', 'Selesai') // hanya transaksi yang selesai
+        $penjualanPerBulan = Transaksi_penjualan::whereYear('tanggal_pesan', $tahun)
+            ->where('status_transaksi', 'Selesai')
             ->select(
                 DB::raw('MONTH(tanggal_pesan) as bulan'),
-                DB::raw('COUNT(DISTINCT detail_transaksi.id_barang) as jumlah_barang'),
-                DB::raw('SUM(transaksi_penjualan.total_setelah_poin) as jumlah_penjualan')
+                DB::raw('SUM(total_setelah_poin) as jumlah_penjualan')
             )
-            ->leftJoin('detail_transaksi', 'transaksi_penjualan.id_transaksi', '=', 'detail_transaksi.id_transaksi')
             ->groupBy(DB::raw('MONTH(tanggal_pesan)'))
-            ->orderBy(DB::raw('MONTH(tanggal_pesan)'))
-            ->get();
+            ->get()
+            ->keyBy('bulan'); 
 
+        $barangPerBulan = Transaksi_penjualan::whereYear('transaksi_penjualan.tanggal_pesan', $tahun)
+            ->where('transaksi_penjualan.status_transaksi', 'Selesai')
+            ->join('detail_transaksi', 'transaksi_penjualan.id_transaksi', '=', 'detail_transaksi.id_transaksi')
+            ->select(
+                DB::raw('MONTH(transaksi_penjualan.tanggal_pesan) as bulan'),
+                DB::raw('COUNT(DISTINCT detail_transaksi.id_barang) as jumlah_barang')
+            )
+            ->groupBy(DB::raw('MONTH(transaksi_penjualan.tanggal_pesan)'))
+            ->get()
+            ->keyBy('bulan');
+
+        $dataBulanan = [];
         $bulanLabels = [
             1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April', 5 => 'Mei',
             6 => 'Juni', 7 => 'Juli', 8 => 'Agustus', 9 => 'September',
             10 => 'Oktober', 11 => 'November', 12 => 'Desember'
         ];
+        
+        $mergedData = [];
+        for ($i = 1; $i <= 12; $i++) {
+            $mergedData[$i] = (object)[
+                'bulan' => $i,
+                'nama_bulan' => $bulanLabels[$i],
+                'jumlah_barang' => $barangPerBulan->has($i) ? $barangPerBulan[$i]->jumlah_barang : 0,
+                'jumlah_penjualan' => $penjualanPerBulan->has($i) ? $penjualanPerBulan[$i]->jumlah_penjualan : 0,
+            ];
+        }
+        
+        $dataBulanan = collect($mergedData)->filter(function($item) {
+            return $item->jumlah_penjualan > 0 || $item->jumlah_barang > 0;
+        });
 
         $grafikData = array_fill(1, 12, 0);
-        foreach ($dataBulanan as $item) {
+        foreach ($penjualanPerBulan as $item) {
             $grafikData[$item->bulan] = (int)$item->jumlah_penjualan;
         }
 
         $chartData = json_encode(array_values($grafikData));
-
         $tanggalCetak = Carbon::now()->format('d F Y');
 
         $pdf = Pdf::loadView('pdfLaporanPenjualanBulanan', compact('dataBulanan', 'tahun', 'tanggalCetak', 'bulanLabels', 'chartData'))
-                 ->setPaper('A4', 'portrait');
+                ->setPaper('A4', 'portrait');
 
         if ($request->action === 'download') {
             return $pdf->download("laporan_penjualan_bulanan_{$tahun}.pdf");
         }
 
         return $pdf->stream('laporan_penjualan_bulanan.pdf');
-    }
+    }   
 
     public function showDropdownTahun()
     {

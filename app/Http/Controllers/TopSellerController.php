@@ -24,8 +24,8 @@ class TopSellerController extends Controller
             ->join('barang', 'detail_transaksi.id_barang', '=', 'barang.id_barang')
             
             // ✅ PERBAIKAN 1: Menggunakan status yang benar
-            ->whereIn('transaksi_penjualan.status_transaksi', ['Selesai', 'berhasil', 'dikirim'])
-            
+            ->whereIn('transaksi_penjualan.status_transaksi', ['Selesai'])
+            // ->whereIn('transaksi_penjualan.status_transaksi', ['Selesai', 'berhasil', 'dikirim'])
             // ✅ PERBAIKAN 2: Menggunakan tanggal_pesan yang lebih andal
             ->whereYear('transaksi_penjualan.tanggal_pesan', $year)
             ->whereMonth('transaksi_penjualan.tanggal_pesan', $month)

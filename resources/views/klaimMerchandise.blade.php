@@ -189,19 +189,19 @@
 <div class="backgroundHome" style="margin-top: 50px;">
   <div class="container-kelola1" style="flex-direction: column; align-items: stretch; cursor:pointer;">
     <div>
-    <ul class="nav nav-underline custom-tabs" style="margin-top: -30px; margin-left: -20px;">
-            <li class="nav-item" style="margin-right: 20px;">
-                <a class="nav-link" id="tab-penitip" onclick="window.location.href='/kelolaPenitip';"><strong>Penitip</strong></a>
-            </li>
-            <li class="nav-item" style="margin-right: 20px;">
-                <a class="nav-link" id="tab-merchandise"><strong>Pesan</strong></a>
-            </li>
-            <li class="nav-item" style="margin-right: 20px;">
-                <a class="nav-link" id="tab-pegawai" onclick="window.location.href='/pembayaran';"><strong>Pembayaran</strong></a>
-            </li>
-            <li class="nav-item" style="margin-right: 20px;">
-                <a class="nav-link" id="tab-pegawai" onclick="window.location.href='/klaimMerchandise';"><strong>Klaim Merchandise</strong></a>
-            </li>
+      <ul class="nav nav-underline custom-tabs" style="margin-top: -30px; margin-left: -20px;">
+          <li class="nav-item" style="margin-right: 20px;">
+              <a class="nav-link" id="tab-penitip" onclick="window.location.href='/kelolaPenitip';"><strong>Penitip</strong></a>
+          </li>
+          <li class="nav-item" style="margin-right: 20px;">
+              <a class="nav-link" id="tab-merchandise"><strong>Pesan</strong></a>
+          </li>
+          <li class="nav-item" style="margin-right: 20px;">
+              <a class="nav-link" id="tab-pegawai" onclick="window.location.href='/pembayaran';"><strong>Pembayaran</strong></a>
+          </li>
+          <li class="nav-item" style="margin-right: 20px;">
+              <a class="nav-link" id="tab-pegawai" onclick="window.location.href='/klaimMerchandise';"><strong>Klaim Merchandise</strong></a>
+          </li>
         </ul>
     </div>
     <div class="container text-center" style="margin-top: -20px;">
