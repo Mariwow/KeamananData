@@ -187,7 +187,9 @@
               <hr style="border: 1px solid #ccc; width: 100%; margin: 20px auto;">
               <p style="color: #016839; cursor: pointer;" onclick="window.location.href='/';"><strong>Kelola Pesan</strong></p>
               <hr style="border: 1px solid #ccc; width: 100%; margin: 20px auto;">
-              <p style="color: #016839; cursor: pointer;" onclick="window.location.href='/';"><strong>Kelola Pembayaran</strong></p>
+              <p style="color: #016839; cursor: pointer;" onclick="window.location.href='/pembayaran';"><strong>Kelola Pembayaran</strong></p>
+              <hr style="border: 1px solid #ccc; width: 100%; margin: 20px auto;">
+              <p style="color: #016839; cursor: pointer;" onclick="window.location.href='/klaimMerchandise';"><strong>Klaim Merchandise</strong></p>
               <div class="d-flex justify-content-end">
                 <form id="logoutForm" method="POST" action="{{ route('logout') }}">
                   @csrf

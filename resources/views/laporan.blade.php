@@ -290,6 +290,17 @@
                                 </div>
                             </form>
                         </div>
+                        <div class="d-flex justify-content-between align-items-center border rounded px-3 py-2 mb-3">
+                            <span>Laporan Transaksi Penitipan</span>
+                            <div>
+                                <a href="{{ route('laporan.penitip.tertentu.tampilkan') }}" target="_blank" class="btn btn-outline-success me-2">
+                                    <i class="bi bi-file-earmark-text me-1"></i> Tampilkan
+                                </a>
+                                <a href="{{ route('laporan.penitip.tertentu.download') }}" class="btn btn-success text-white">
+                                    <strong><i class="bi bi-download me-1"></i> Download</strong>
+                                </a>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

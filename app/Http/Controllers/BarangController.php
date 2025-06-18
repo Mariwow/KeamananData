@@ -18,10 +18,10 @@ class BarangController extends Controller
     public function index()
     {
         $kategori = Kategori::all();
-        $barang = Barang::with(['pegawai', 'penitip', 'kategori', 'images'])->get();
-        // $barang = Barang::with(['pegawai', 'penitip', 'kategori', 'images'])
-        // ->where('status_barang', 'Tersedia')
-        // ->get();
+        // $barang = Barang::with(['pegawai', 'penitip', 'kategori', 'images'])->get();
+        $barang = Barang::with(['pegawai', 'penitip', 'kategori', 'images'])
+        ->where('status_barang', 'Tersedia')
+        ->get();
         return view('home', compact('barang', 'kategori'));
 
     }

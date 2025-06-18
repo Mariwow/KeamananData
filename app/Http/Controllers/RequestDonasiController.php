@@ -205,26 +205,30 @@ class RequestDonasiController extends Controller
             'nama_penerima' => 'required|string|max:255',
         ]);
 
+        // Ambil barang dan relasi penitip
+        $barang = Barang::with('penitip')->findOrFail($validated['id_barang']);
+        $penitip = $barang->penitip;
+
+        // Tambahkan id_penitip ke data validasi
+        $validated['id_penitip'] = $penitip->id_penitip;
+
         // Simpan data donasi
-        $donasi = \App\Models\Donasi::create($validated);
+        \App\Models\Donasi::create($validated);
 
         // Update status request menjadi 'didonasikan'
-        Request_donasi::where('id_request', $request->id_request)
+        Request_donasi::where('id_request', $validated['id_request'])
             ->update(['status_request' => 'didonasikan']);
 
-        // Ambil penitip dari barang yang didonasikan
-        $barang = Barang::with('penitip')->find($request->id_barang);
-        $penitip = $barang->penitip;
+        // Update status barang menjadi 'didonasikan'
+        $barang->update(['status_barang' => 'didonasikan']);
 
         // Kirim notifikasi FCM ke penitip
         $this->sendFCMToPenitip(
             $penitip,
             'Barang Anda Telah Didonasikan',
-            "Barang \"{$barang->nama_barang}\" sudah disalurkan pada {$request->tanggal_donasi}."
+            "Barang \"{$barang->nama_barang}\" sudah disalurkan pada {$validated['tanggal_donasi']}."
         );
 
-        return redirect()->back()->with('success', 'Barang berhasil didonasikan dan notifikasi dikirim ke penitip.');
+        return redirect()->back()->with('success', 'Barang berhasil didonasikan, status diperbarui, dan notifikasi dikirim.');
     }
-
-
 }
