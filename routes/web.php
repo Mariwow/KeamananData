@@ -53,6 +53,8 @@ Route::get('/klaimMerchandise', function () {
     return view('klaimMerchandise'); // ✅ Benar
 });
 
+Route::post('/donasikanBarang', [RequestDonasiController::class, 'donasikanBarang'])->name('donasikanBarang.store');
+
 Route::get('/klaimMerchandise', [KlaimMerchandiseController::class, 'viewKlaim'])->name('klaimMerchandise.index');
 
 Route::put('/klaimMerchandise/{id}/isi-tanggal-ambil', [KlaimMerchandiseController::class, 'isiTanggalAmbil'])->name('klaimMerchandise.updateTanggal');
@@ -263,6 +265,11 @@ Route::get('/cart', [barangController::class, 'indexCart'])->name('barang.indexC
 Route::post('/cart/add', [barangController::class, 'addCart'])->name('barang.addCart');
 Route::delete('/cart/{id}', [barangController::class, 'remove'])->name('barang.remove');
 
+Route::get('/laporan/penitip-tertentu/tampilkan', [LaporanController::class, 'generateLaporanPenitipTertentu'])
+     ->name('laporan.penitip.tertentu.tampilkan');
+     
+Route::get('/laporan/penitip-tertentu/download', [LaporanController::class, 'generateLaporanPenitipTertentu'])
+     ->name('laporan.penitip.tertentu.download');
 
 Route::post('/checkout', [TransaksiPenjualanController::class, 'checkout'])->name('Transaksi_penjualan.checkout');
 

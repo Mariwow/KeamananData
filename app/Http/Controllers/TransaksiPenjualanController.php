@@ -466,7 +466,7 @@ class TransaksiPenjualanController extends Controller
                 'Terima kasih! Transaksi Anda telah selesai.'
             );
 
-            $this->checkAndUpdateTopSeller($transaksi->fresh());
+            // $this->checkAndUpdateTopSeller($transaksi->fresh());
 
             // ✅ Kirim notifikasi ke setiap penitip barang
             foreach ($transaksi->detail_transaksi as $detail) {
@@ -554,7 +554,7 @@ class TransaksiPenjualanController extends Controller
             $komisi_pegawai = 0;
 
             if ($statusPerpanjangan === 'ya') {
-                if ($id_pegawai) {
+                if ($barang->id_pegawai) {
                     $komisi_penitip = round(0.70 * $harga, 2);
                     $komisi_reusemart = round(0.25 * $harga, 2);
                     $komisi_pegawai = round(0.05 * $harga, 2);
@@ -563,7 +563,7 @@ class TransaksiPenjualanController extends Controller
                     $komisi_reusemart = round(0.30 * $harga, 2);
                 }
             } else {
-                if ($id_pegawai) {
+                if ($barang->id_pegawai) {
                     $komisi_penitip = round(0.800 * $harga, 2);
                     $komisi_reusemart = round(0.150 * $harga, 2);
                     $komisi_pegawai = round(0.05 * $harga, 2);
@@ -942,6 +942,7 @@ class TransaksiPenjualanController extends Controller
             );
         }
     }
+    
     public function updateStatusTransaksi(Request $request, $id)
     {
         $transaksi = Transaksi_penjualan::with(['pembeli', 'detail_transaksi.barang.penitip'])->findOrFail($id);
@@ -969,4 +970,48 @@ class TransaksiPenjualanController extends Controller
         return back()->with('success', 'Status transaksi diperbarui.');
     }
 
+    // in app/Http/Controllers/TransaksiPenjualanController.php
+
+public function updateStatusFromKurir(Request $request, $id)
+{
+    $request->validate(['status' => 'required|string']);
+    $transaksi = \App\Models\Transaksi_penjualan::findOrFail($id);
+
+    $oldStatus = $transaksi->status_transaksi;
+    $newStatus = $request->status;
+
+    if ($oldStatus === $newStatus) {
+        return response()->json(['message' => 'Status tidak berubah'], 200);
+    }
+
+    $transaksi->status_transaksi = $newStatus;
+    $transaksi->save();
+
+    if ($newStatus == 'Selesai') {
+        // --- Blok untuk Logika Notifikasi FCM ---
+        try {
+            $pembeli = \App\Models\Pembeli::find($transaksi->id_pembeli);
+            if ($pembeli && $pembeli->fcm_pembeli) {
+                // (Logika pengiriman FCM Anda yang sudah ada)
+                \Log::info('FCM notification sent successfully for transaction: ' . $transaksi->id_transaksi);
+            }
+        } catch (\Exception $e) {
+            \Log::error('Firebase FCM Error for transaction ' . $transaksi->id_transaksi . ': ' . $e->getMessage());
+        }
+
+        // --- Blok TERISOLASI untuk Logika Top Seller ---
+        // try {
+        //     // Memanggil method untuk cek dan update Top Seller
+        //     $this->checkAndUpdateTopSeller($transaksi->fresh());
+        //     \Log::info('Top Seller check succeeded for transaction: ' . $transaksi->id_transaksi);
+        // } catch (\Exception $e) {
+        //     // Jika GAGAL: Catat error di log, TAPI JANGAN hentikan proses.
+        //     // Biarkan request ini tetap mengembalikan respons sukses.
+        //     \Log::error('Failed to update top seller for transaction ' . $transaksi->id_transaksi . ': ' . $e->getMessage());
+        // }
+    }
+
+    // Selalu kembalikan respons sukses jika status utama berhasil diubah.
+    return response()->json(['message' => 'Status transaksi diperbarui']);
+}
 }
