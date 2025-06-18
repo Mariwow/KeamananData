@@ -18,30 +18,47 @@ use Illuminate\Http\Request;
 
 class LaporanController extends Controller
 {
-    public function donasiPDF()
+    public function donasiPDF(Request $request)
     {
-        $donasi = Donasi::with(['barang', 'penitip', 'pegawai', 'request', 'request.organisasi'])->get();
+        $tahunInput = $request->query('tahun'); // ambil dari ?tahun=xxxx
 
-        $tahun = now()->year;
+        $donasi = Donasi::with(['barang', 'penitip', 'pegawai', 'request', 'request.organisasi'])
+            ->when($tahunInput, function ($query, $tahunInput) {
+                $query->whereYear('tanggal_donasi', $tahunInput);
+            })
+            ->get();
+
+        $tahun = $tahunInput ?? now()->year;
         $tanggalCetak = now()->format('d F Y');
 
-        $pdf = PDF::loadView('pdfLaporanDonasi', compact('donasi', 'tahun', 'tanggalCetak'))->setPaper('A4', 'portrait');
+        $pdf = PDF::loadView('pdfLaporanDonasi', compact('donasi', 'tahun', 'tanggalCetak'))
+            ->setPaper('A4', 'portrait');
+
         return $pdf->download('laporan_donasi_barang.pdf');
     }
-    public function previewPDFDonasi()
-    {
-        $donasi = Donasi::with(['barang', 'penitip', 'pegawai', 'request', 'request.organisasi'])->get();
 
-        $tahun = now()->year;
+    public function previewPDFDonasi(Request $request)
+    {
+        $tahunInput = $request->query('tahun');
+
+        $donasi = Donasi::with(['barang', 'penitip', 'pegawai', 'request', 'request.organisasi'])
+            ->when($tahunInput, function ($query, $tahunInput) {
+                $query->whereYear('tanggal_donasi', $tahunInput);
+            })
+            ->get();
+
+        $tahun = $tahunInput ?? now()->year;
         $tanggalCetak = now()->format('d F Y');
 
-        $pdf = Pdf::loadView('pdfLaporanDonasi', compact('donasi', 'tahun', 'tanggalCetak'));
+        $pdf = PDF::loadView('pdfLaporanDonasi', compact('donasi', 'tahun', 'tanggalCetak'));
+
         return $pdf->stream('laporan_donasi_barang.pdf');
     }
 
+
     public function requestPDF()
     {
-        $request = Request_donasi::with('organsiasi')->get();
+        $request = Request_donasi::with('organisasi')->get();
 
         $tanggalCetak = now()->format('d F Y');
 
