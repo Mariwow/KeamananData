@@ -30,6 +30,11 @@
             </tr>
         </thead>
         <tbody>
+            @if($donasi->isEmpty())
+                <tr>
+                    <td colspan="7" style="text-align: center;">Tidak ada data donasi</td>
+                </tr>
+            @else
             @foreach ($donasi as $d)
                 <tr>
                     <td>
@@ -47,6 +52,7 @@
                     <td>{{ $d->nama_penerima ?? '-' }}</td>
                 </tr>
             @endforeach
+            @endif
         </tbody>
     </table>
 </body>

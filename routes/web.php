@@ -191,8 +191,6 @@ Route::get('/Penilaian1', [OrganisasiController::class, 'penilaian1A'])->name('P
 Route::put('/donasi/{id}', [DonasiController::class, 'update'])->name('donasi.update');
 Route::get('/Penilaian1', [OrganisasiController::class, 'penilaian1A'])->name('Penilaian1');
 
-Route::put('/donasi/{id}', [DonasiController::class, 'update'])->name('donasi.update');
-
 Route::get('/penitipanBarang', function () {
     return view('penitipanBarang');
 })->name('penitipanBarang');
@@ -307,10 +305,8 @@ Route::get('/laporan-request-preview', [LaporanController::class, 'previewPDFReq
 
 Route::get('/laporan-transaksi-penitip/{id}', [LaporanController::class, 'cetakLaporanPenitip'])->name('laporan.penitip.pdf');
 
-Route::any('{any}', function () {
-    Log::info('Fallback route triggered', ['url' => request()->url(), 'method' => request()->method()]);
-    abort(404, 'Route fallback triggered');
-})->where('any', '.*');
+Route::get('/laporan-kurir', [LaporanController::class, 'cetakLaporanKurir'])->name('laporan.kurir');
+
 
 Route::get('/penjualan/{id}', [BarangController::class, 'showPenjualan']);
 
@@ -319,3 +315,9 @@ Route::get('/test-log', function () {
     return 'Log berhasil';
 });
 
+Route::post('/donasikanBarang', [RequestDonasiController::class, 'donasikanBarang'])->name('donasikanBarang.store');
+
+Route::any('{any}', function () {
+    Log::info('Fallback route triggered', ['url' => request()->url(), 'method' => request()->method()]);
+    abort(404, 'Route fallback triggered');
+})->where('any', '.*');
