@@ -55,31 +55,39 @@
                 <th>Jumlah item gagal terjual</th>
             </tr>
         </thead>
-        <tbody>
-            @php
-                $totalTerjual = 0;
-                $totalGagal = 0;
+        @php
+                // Hitung total penjualan di awal untuk menentukan tampilan tabel
+                $totalTerjual = array_sum(array_column($data, 'terjual'));
+                $totalGagal = array_sum(array_column($data, 'gagal_terjual'));
             @endphp
 
-            @foreach($data as $item)
+            {{-- Cek apakah ada penjualan sama sekali --}}
+            @if ($totalTerjual == 0 && $totalGagal == 0)
+                {{-- JIKA TIDAK ADA PENJUALAN: Tampilkan satu baris pesan --}}
                 <tr>
-                    <td>{{ $item['nama'] }}</td>
-                    <td>{{ is_numeric($item['terjual']) ? $item['terjual'] : '....' }}</td>
-                    <td>{{ is_numeric($item['gagal_terjual']) ? $item['gagal_terjual'] : '....' }}</td>
+                    {{-- `colspan="3"` membuat sel ini memakai 3 kolom --}}
+                    <td colspan="3" class="no-data-cell" style="text-align: center;">
+                        Tidak ada penjualan pada tahun {{ $tahun }}
+                    </td>
                 </tr>
-                @php
-                    $totalTerjual += is_numeric($item['terjual']) ? $item['terjual'] : 0;
-                    $totalGagal += is_numeric($item['gagal_terjual']) ? $item['gagal_terjual'] : 0;
-                @endphp
-            @endforeach
+            @else
+                {{-- JIKA ADA PENJUALAN: Tampilkan data seperti biasa --}}
+                @foreach($data as $item)
+                    <tr>
+                        <td>{{ $item['nama'] }}</td>
+                        <td style="text-align: center;">{{ $item['terjual'] > 0 ? $item['terjual'] : '-' }}</td>
+                        <td style="text-align: center;">{{ $item['gagal_terjual'] > 0 ? $item['gagal_terjual'] : '-' }}</td>
+                    </tr>
+                @endforeach
 
-            <tr class="total-row">
-                <td>Total</td>
-                <td>{{ $totalTerjual > 0 ? $totalTerjual : '....' }}</td>
-                <td>{{ $totalGagal > 0 ? $totalGagal : '....' }}</td>
-            </tr>
+                {{-- Tampilkan baris total --}}
+                <tr class="total-row">
+                    <td>Total</td>
+                    <td>{{ $totalTerjual }}</td>
+                    <td>{{ $totalGagal }}</td>
+                </tr>
+            @endif
         </tbody>
     </table>
-
 </body>
 </html>

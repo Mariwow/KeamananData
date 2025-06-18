@@ -238,7 +238,7 @@ Route::prefix('kurir')->middleware('auth:sanctum')->group(function () {
 });
 
 Route::get('/barang', function () {
-    return Barang::with(['images', 'penitip'])->orderByDesc('id_barang')->get();
+    return Barang::with(['images', 'penitip'])->where('status_barang', 'Tersedia')->orderByDesc('id_barang')->get();
 });
 
 Route::get('/kategori', function () {
@@ -276,6 +276,8 @@ Route::middleware('auth:sanctum')->group(function () {
     // Route::apiResource('komisi', KomisiController::class); // Contoh route resource jika Anda menggunakannya
     // Route::get('/komisi-pegawai/{id_pegawai}', [KomisiController::class, 'getKomisiPegawai']);
 });
+
+Route::middleware('auth:sanctum')->post('/tukar-poin', [MerchandiseController::class, 'tukarPoin']);
 
 
 // Endpoint untuk menyimpan token FCM

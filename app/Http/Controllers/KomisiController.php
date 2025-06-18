@@ -8,6 +8,8 @@ use App\Models\Barang;
 use App\Models\Komisi;
 use App\Models\Transaksi_penjualan; // Pastikan ini diimport
 use Illuminate\Support\Facades\Auth;
+use Carbon\Carbon;
+
 
 class KomisiController extends Controller
 {
@@ -141,5 +143,24 @@ class KomisiController extends Controller
         ];
 
         return response()->json($data);
+    }
+
+    public function showKomisiHunterView()
+    {
+        $idHunter = 'P';
+        $oneMonthAgo = Carbon::now()->subMonth();
+
+        $komisiList = Komisi::where('id_pegawai', $idHunter)
+            ->whereHas('barang', function ($query) use ($oneMonthAgo) {
+                $query->where('tanggal_masuk', '>=', $oneMonthAgo);
+            })
+            ->with(['barang:id_barang,nama_barang,tanggal_masuk,status_barang', 'pegawai:id_pegawai,nama_pegawai'])
+            ->orderByDesc('id_komisi')
+            ->get();
+
+        return view('liveMinggu3', [
+            'komisiList' => $komisiList,
+            'hunterName' => optional($komisiList->first()->pegawai)->nama_pegawai ?? 'Hunter'
+        ]);
     }
 }

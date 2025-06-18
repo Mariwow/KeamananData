@@ -233,14 +233,30 @@
                         </div>
                         <div class="d-flex justify-content-between align-items-center border rounded px-3 py-2 mb-3">
                             <span>Laporan Penjualan per Kategori Barang</span>
-                            <div>
-                                <a href="{{ route('tampilPdfKategori') }}"  class="btn btn-outline-success me-2">
-                                    <i class="bi bi-file-earmark-text me-1"></i> Tampilkan
-                                </a>
-                                <a  href="{{ route('cetakPdfKategori') }}" class="btn btn-success">
-                                    <i class="bi bi-download me-1"></i> Download
-                                </a>
-                            </div>
+                            
+                            {{-- Satu form untuk kedua aksi, akan membuka hasil di tab baru --}}
+                            <form method="POST" target="_blank">
+                                @csrf
+                                <div class="d-flex align-items-center">
+                                    <select class="form-select me-2" name="tahun" required>
+                                        <option value="" disabled selected>Pilih Tahun</option>
+                                        {{-- Loop untuk menampilkan tahun dari 2022 hingga tahun saat ini --}}
+                                        @foreach (range(2022, date('Y')) as $t)
+                                            <option value="{{ $t }}">{{ $t }}</option>
+                                        @endforeach
+                                    </select>
+
+                                    {{-- TOMBOL TAMPILKAN: Mengirim form ke route 'tampilPdfKategori' --}}
+                                    <button type="submit" formaction="{{ route('tampilPdfKategori') }}" class="btn btn-outline-success me-2 d-flex align-items-center">
+                                        <i class="bi bi-file-earmark-text me-1"></i> Tampilkan
+                                    </button>
+
+                                    {{-- TOMBOL DOWNLOAD: Mengirim form ke route 'cetakPdfKategori' --}}
+                                    <button type="submit" formaction="{{ route('cetakPdfKategori') }}" class="btn btn-success d-flex align-items-center">
+                                        <i class="bi bi-download me-1"></i> Download
+                                    </button>
+                                </div>
+                            </form>
                         </div>
                         <div class="d-flex justify-content-between align-items-center border rounded px-3 py-2 mb-3">
                             <span>Laporan Barang yang Masa Penitipannya Sudah Habis</span>

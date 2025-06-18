@@ -13,24 +13,29 @@ use Illuminate\Support\Facades\DB;
 
 class LaporanPenjualanController extends Controller
 {
-    public function tampilPdfKategori()
+    public function tampilPdfKategori(Request $request)
     {
-        $tahun = 2025;
-        $data = $this->ambilDataKategori($tahun);
+        $request->validate(['tahun' => 'required|numeric|min:2022']);
+
+        $tahun = $request->input('tahun');
+        $data = $this->ambilDataKategori($tahun); // Perbaiki titik koma ganda
 
         $pdf = \PDF::loadView('pdfPenjualanPerKategori', compact('data', 'tahun'))
-                ->setPaper('a4'); // Ukuran A4
+                ->setPaper('a4');
 
         return $pdf->stream("laporan-kategori-{$tahun}.pdf");
     }
 
-    public function cetakPdfKategori()
+    // Tambahkan "Request $request" sebagai parameter
+    public function cetakPdfKategori(Request $request)
     {
-        $tahun = 2025;
+        $request->validate(['tahun' => 'required|numeric|min:2022']);
+
+        $tahun = $request->input('tahun');
         $data = $this->ambilDataKategori($tahun);
 
         $pdf = \PDF::loadView('pdfPenjualanPerKategori', compact('data', 'tahun'))
-                ->setPaper('a4'); // Ukuran A4
+                ->setPaper('a4');
 
         return $pdf->download("laporan-kategori-{$tahun}.pdf");
     }
@@ -65,7 +70,10 @@ class LaporanPenjualanController extends Controller
 
                 $gagalTerjual = Barang::where('id_kategori', $kategori->id_kategori)
                     ->whereYear('tanggal_masuk', $tahun)
-                    ->where('status_barang', 'Barang Untuk Donasi')
+                    ->where(function ($query) {
+                        $query->where('status_barang', 'Barang Untuk Donasi')
+                              ->orWhere('status_barang', 'didonasikan');
+                    })
                     ->count();
 
                 $data[] = [
@@ -76,8 +84,8 @@ class LaporanPenjualanController extends Controller
             } else {
                 $data[] = [
                     'nama' => $namaKategori,
-                    'terjual' => '...',
-                    'gagal_terjual' => '...',
+                    'terjual' => 0,
+                    'gagal_terjual' => 0,
                 ];
             }
         }
@@ -87,7 +95,7 @@ class LaporanPenjualanController extends Controller
 
     public function tampilPdfPenitipanHabis()
     {
-        $tanggalCetak = Carbon::now(); // misalnya 21 Maret 2025
+        $tanggalCetak = Carbon::now();
         $bulan = $tanggalCetak->month;
         $tahun = $tanggalCetak->year;
 
