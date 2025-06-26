@@ -219,6 +219,7 @@
               <div style="border-left: 1px solid #ccc; padding-left: 12px;">
                   <p style="margin: 0 0 8px 0; color: #333; cursor: pointer;" onclick="window.location.href='/profilePenitip';">Profil</p>
                   <p style="margin: 0 0 8px 0; color: #333; cursor: pointer;" onclick="window.location.href='/penjualan';">Penjualan</p>
+                  <p style="margin: 0 0 8px 0; color: #333; cursor: pointer;" onclick="window.location.href='/penarikan';">Penarikan</p>
                   <form id="logoutForm" method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="button" class="log-out" onclick="confirmLogout()">

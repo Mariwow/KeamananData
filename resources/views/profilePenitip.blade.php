@@ -228,6 +228,9 @@
               <li class="nav-item" style="margin-right: 20px;">
                   <a class="nav-link" id="tab-penjualan" onclick="window.location.href='/penjualan';"><strong>Penjualan</strong></a>
               </li>
+              <li class="nav-item" style="margin-right: 20px;">
+                  <a class="nav-link" id="tab-penarikan" onclick="window.location.href='/penarikan';"><strong>Penarikan</strong></a>
+              </li>
           </ul>
       </div>
       <div style="flex: 1; display: flex; flex-direction: row; gap: 20px; margin-top: -20px;">
@@ -413,6 +416,8 @@
         document.getElementById("tab-daftarBarang").classList.add("active");
     } else if (path.includes("penjualan")) {
         document.getElementById("tab-penjualan").classList.add("active");
+    } else if (path.includes("penarikan")) {
+        document.getElementById("tab-penarikan").classList.add("active");
     }
   </script>
 </div>

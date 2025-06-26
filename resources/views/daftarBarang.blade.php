@@ -228,6 +228,9 @@
                 <li class="nav-item" style="margin-right: 20px;">
                     <a class="nav-link" id="tab-penjualan" onclick="window.location.href='/penjualan';"><strong>Penjualan</strong></a>
                 </li>
+                <li class="nav-item" style="margin-right: 20px;">
+                    <a class="nav-link" id="tab-penarikan" onclick="window.location.href='/penarikan';"><strong>Penarikan</strong></a>
+                </li>
             </ul>
         </div>
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">

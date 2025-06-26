@@ -87,6 +87,10 @@ Route::get('/penjualan', function () {
     return view('penjualan');
 })->name('penjualan');
 
+Route::get('/penarikan', function () {
+    return view('penarikan');
+})->name('penarikan');
+
 Route::get('/pesanan', [TransaksiPenjualanController::class, 'index'])->name('pesanan');
 
 Route::get('/homeCs', function () {
@@ -149,11 +153,13 @@ Route::post('/pegawai/register', [PegawaiController::class, 'register'])->name('
 Route::post('/penitip/register', [PenitipController::class, 'register'])->name('penitip.register');
 Route::get('/kelolaPenitip', [PenitipController::class, 'index'])->name('penitip.index');
 Route::get('/profilePenitip', [PenitipController::class, 'showProfile'])->name('penitip.profile');
+Route::get('/penarikan', [PenitipController::class, 'showProfile2'])->name('penitip.profile');
 Route::get('/daftarBarang', [PenitipController::class, 'daftarBarang'])->name('daftarBarang');
 Route::put('/penitip/{id}', [PenitipController::class, 'update'])->name('penitip.update');
 Route::get('/penitip/search', [PenitipController::class, 'search'])->name('penitip.search');
 Route::post('/penitip/update/{id}', [PenitipController::class, 'update'])->name('penitip.update');
 Route::delete('/penitip/{id}', [PenitipController::class, 'delete'])->name('penitip.delete');
+Route::post('/penitip/{id}/tarik', [PenitipController::class, 'tarik'])->name('penarikan.tarik');
 
 Route::get('/alamat', [LoginController::class, 'alamat'])->name('alamat');
 

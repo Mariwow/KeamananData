@@ -114,28 +114,7 @@
         <div class="containerRegister">
             <p style="font-weight: bold; font-size: 20px; margin-top: 5px; color: #016839;">DAFTAR SEKARANG</p>
             <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-            <script>
-                @if ($errors->any())
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Gagal Mendaftar!',
-                        html: `{!! implode('<br>', $errors->all()) !!}`,
-                        confirmButtonColor: '#016839'
-                    });
-                @endif
-
-                @if (session('success'))
-                    Swal.fire({
-                        icon: 'success',
-                        title: 'Registrasi Berhasil!',
-                        text: '{{ session('success') }}',
-                        confirmButtonText: 'OK',
-                        confirmButtonColor: '#016839'
-                    }).then(() => {
-                        window.location.href = '/login';
-                    });
-                @endif
-            </script>
+            
             <form action="/pembeli/register" method="POST">
               @csrf 
               <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; width: 100%;">
@@ -177,6 +156,29 @@
               </div>
           </form>
           <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    @if ($errors->any())
+        Swal.fire({
+            icon: 'error',
+            title: 'Gagal Mendaftar!',
+            html: `{!! implode('<br>', $errors->all()) !!}`,
+            confirmButtonColor: '#016839'
+        });
+    @endif
+
+    @if (session('success'))
+        Swal.fire({
+            icon: 'success',
+            title: 'Registrasi Berhasil!',
+            text: '{{ session('success') }}',
+            confirmButtonText: 'OK',
+            confirmButtonColor: '#016839'
+        }).then(() => {
+            window.location.href = '/login';
+        });
+    @endif
+</script>
+
             </div>
         </div>
     </div>

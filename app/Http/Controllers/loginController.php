@@ -35,7 +35,7 @@ class loginController extends Controller
                 'id_jabatan' => 8,
             ]);
 
-            $path = $request->file('foto_pembeli')->store('foto_pembeli', 'public');
+            // $path = $request->file('foto_pembeli')->store('foto_pembeli', 'public');
 
             Alamat::create([
                 'id_pembeli' => $pembeli->id_pembeli,

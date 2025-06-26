@@ -31,7 +31,8 @@ class Penitip extends Model
         'id_jabatan',
         'saldo',
         'fcm_token',
-        'alamat_penitip'
+        'alamat_penitip',
+        'nominal',
     ];
 
     public function jabatan()

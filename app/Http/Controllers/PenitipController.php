@@ -157,6 +157,24 @@ class PenitipController extends Controller
         return redirect()->back()->with('success', 'Data penitip berhasil diperbarui.');
     }
 
+    public function tarik(Request $request, $id)
+    {
+        $penitip = Penitip::findOrFail($id);
+
+        if($request->nominal > $penitip->saldo){
+            return redirect()->back()->with('failed', 'Nominal melebihi saldo!');
+        }
+
+        $penitip->saldo = $penitip->saldo - $request->nominal;
+        $request->nominal = ($request->nominal * 0.95);
+        $penitip->update([
+            'saldo' => $penitip->saldo,
+            'nominal' => ($penitip->nominal += $request->nominal),
+        ]);
+
+        return redirect()->back()->with('success', 'Saldo berhasil ditarik.');
+    }
+
     public function delete($id)
     {
         $penitip = Penitip::findOrFail($id);
@@ -182,6 +200,20 @@ class PenitipController extends Controller
         $penitip = Penitip::findOrFail($id_penitip);
 
         return view('profilePenitip', compact('penitip'));
+    }
+
+    public function showProfile2()
+    {
+        // Cek apakah penitip sudah login
+        $id_penitip = session('id_penitip');
+
+        if (!$id_penitip) {
+            return redirect('/login'); // atau ke halaman lain
+        }
+
+        $penitip = Penitip::findOrFail($id_penitip);
+
+        return view('penarikan', compact('penitip'));
     }
 
     public function daftarBarang(Request $request)
