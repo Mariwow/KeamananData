@@ -759,8 +759,8 @@ class TransaksiPenjualanController extends Controller
         if ($request->hasFile('bukti_transfer')) {
             $file = $request->file('bukti_transfer');
             $filename = time() . '_' . $file->getClientOriginalName();
-            $file->move(public_path('bukti_transfer'), $filename);
-            $transaksi->bukti_transfer = $filename;
+            $path = $request->file('bukti_transfer')->store('public/bukti_transfer');
+            $transaksi->bukti_transfer = basename($path);
             $transaksi->status_transaksi = 'diproses';
             $transaksi->save();
         }
