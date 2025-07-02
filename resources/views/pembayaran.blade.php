@@ -258,7 +258,7 @@
                             </div>
                             <div class="modal-body">
                                 <p class="mb-2">Bukti Pembayaran</p>
-                                <img src="{{ asset('bukti_transfer/' . $transaksi->bukti_transfer) }}" alt="Bukti Pembayaran" class="img-fluid mb-3" style="max-width: 100%; height: auto; border-radius: 10px;">
+                                <img src="{{ asset('storage/bukti_transfer/' . $transaksi->bukti_transfer) }}" alt="Bukti Pembayaran" class="img-fluid mb-3" style="max-width: 100%; height: auto; border-radius: 10px;">
                                 <p>Total Harga: <strong>Rp{{ number_format($transaksi->total_setelah_poin, 0, ',', '.') }}</strong></p>
                                 <p>Barang yang dibeli</p>
                                 <ul>

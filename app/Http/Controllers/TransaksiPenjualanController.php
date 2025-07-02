@@ -757,9 +757,10 @@ class TransaksiPenjualanController extends Controller
 
         $transaksi = Transaksi_penjualan::findOrFail($id_transaksi);
         if ($request->hasFile('bukti_transfer')) {
-            $file = $request->file('bukti_transfer');
-            $filename = time() . '_' . $file->getClientOriginalName();
+            // Simpan file ke storage/app/public/bukti_transfer dan dapatkan path-nya
             $path = $request->file('bukti_transfer')->store('public/bukti_transfer');
+
+            // Simpan hanya nama filenya saja ke database
             $transaksi->bukti_transfer = basename($path);
             $transaksi->status_transaksi = 'diproses';
             $transaksi->save();
