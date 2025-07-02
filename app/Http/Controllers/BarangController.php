@@ -166,13 +166,13 @@ class BarangController extends Controller
             // Simpan gambar jika ada
             if ($request->hasFile("foto_barang_{$i}")) {
                  foreach ($files as $foto) {
-                    $filename = Str::random(10) . '_' . $foto->getClientOriginalName();
-                    $foto->move(public_path('gambarBarang'), $filename);
+                    $path = $foto->store('public/gambarBarang');
 
-                    Image::create([
-                        'barang_id' => $barang->id_barang,
-                        'directory' => $filename
-                    ]);
+            // 2. Simpan hanya nama file ke database
+                Image::create([
+                    'barang_id' => $barang->id_barang,
+                    'directory' => basename($path) // basename() untuk mengambil nama filenya saja
+                ]);
                 }
             }
         }
@@ -272,12 +272,12 @@ class BarangController extends Controller
 
         if ($request->hasFile("foto_barang")) {
             foreach ($request->file("foto_barang") as $foto) {
-                $filename = Str::random(10) . '_' . $foto->getClientOriginalName();
-                $foto->move(public_path('gambarBarang'), $filename);
+                $path = $foto->store('public/gambarBarang');
 
+                // 2. Simpan hanya nama file ke database
                 Image::create([
                     'barang_id' => $barang->id_barang,
-                    'directory' => $filename
+                    'directory' => basename($path) // basename() untuk mengambil nama filenya saja
                 ]);
             }
         }
