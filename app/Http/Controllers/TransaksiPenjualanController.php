@@ -317,127 +317,105 @@ class TransaksiPenjualanController extends Controller
         return back()->with('success', 'Jadwal berhasil disimpan');
     }
 
+    // ==========================================================================================
+    // == BLOK PERUBAHAN UNTUK FIREBASE NOTIFICATION (FCM)                                      ==
+    // ==========================================================================================
+
+    /**
+     * Metode utama untuk mengirim notifikasi FCM.
+     * Menggunakan kredensial dari environment variable, bukan dari file.
+     */
+    private function sendFcmNotification($token, $title, $body)
+    {
+        if (!$token) {
+            return; // Keluar jika tidak ada token FCM
+        }
+
+        // 1. Ambil kredensial JSON dari environment variable
+        $credentialsJson = env('FIREBASE_CREDENTIALS');
+        if (!$credentialsJson) {
+            \Log::error('FIREBASE_CREDENTIALS environment variable not set.');
+            return;
+        }
+
+        // 2. Ubah JSON menjadi array
+        $credentialsArray = json_decode($credentialsJson, true);
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            \Log::error('Failed to decode FIREBASE_CREDENTIALS JSON.');
+            return;
+        }
+
+        // 3. Inisialisasi Google Client dengan array kredensial
+        $client = new \Google_Client();
+        $client->setAuthConfig($credentialsArray);
+        $client->addScope('https://www.googleapis.com/auth/firebase.messaging');
+
+        // 4. Ambil access token dan Project ID
+        $accessToken = $client->fetchAccessTokenWithAssertion();
+        $projectId = $credentialsArray['project_id'] ?? null;
+        if (!$projectId) {
+            \Log::error('project_id not found in FIREBASE_CREDENTIALS.');
+            return;
+        }
+
+        // 5. Siapkan payload notifikasi
+        $payload = [
+            'message' => [
+                'token' => $token,
+                'notification' => compact('title', 'body'),
+                'data' => compact('title', 'body'),
+                'android' => [
+                    'priority' => 'HIGH',
+                    'notification' => [
+                        'channel_id' => 'high_importance_channel',
+                        'click_action' => 'FLUTTER_NOTIFICATION_CLICK',
+                        'sound' => 'default',
+                        'default_sound' => true,
+                        'visibility' => 'public',
+                    ],
+                ],
+            ]
+        ];
+
+        // 6. Kirim request ke FCM
+        $response = \Illuminate\Support\Facades\Http::withToken($accessToken['access_token'])
+            ->post("https://fcm.googleapis.com/v1/projects/{$projectId}/messages:send", $payload);
+
+        // 7. Catat respons ke log
+        \Log::info("FCM Response: " . $response->body());
+    }
+
+    /**
+     * Metode yang disederhanakan untuk mengirim notifikasi ke Pembeli.
+     */
     private function sendFCMToPembeli($pembeli, $title, $body)
     {
-        if (!$pembeli || !$pembeli->fcm_pembeli) return;
-
-        $token = $pembeli->fcm_pembeli;
-        $credentialsPath = storage_path('app/firebase-service-account.json');
-
-        $client = new \Google_Client();
-        $client->setAuthConfig($credentialsPath);
-        $client->addScope('https://www.googleapis.com/auth/firebase.messaging');
-
-        $accessToken = $client->fetchAccessTokenWithAssertion();
-        $projectId = json_decode(file_get_contents($credentialsPath), true)['project_id'];
-
-        $payload = [
-            'message' => [
-                'token' => $token,
-                'notification' => [
-                    'title' => $title,
-                    'body' => $body,
-                ],
-                'data' => [
-                    'title' => $title,
-                    'body' => $body,
-                ],
-                'android' => [
-                    'priority' => 'HIGH',
-                    'notification' => [
-                        'channel_id' => 'high_importance_channel',
-                        'click_action' => 'FLUTTER_NOTIFICATION_CLICK',
-                        'sound' => 'default',
-                        'default_sound' => true,
-                        'visibility' => 'public',
-                    ],
-                ],
-            ]
-        ];
-
-        $response = \Illuminate\Support\Facades\Http::withToken($accessToken['access_token'])
-            ->post("https://fcm.googleapis.com/v1/projects/{$projectId}/messages:send", $payload);
-
-        \Log::info("🔔 FCM ke pembeli: " . $response->body());
+        if (!$pembeli) return;
+        $this->sendFcmNotification($pembeli->fcm_pembeli, $title, $body);
     }
 
+    /**
+     * Metode yang disederhanakan untuk mengirim notifikasi ke Kurir.
+     */
     private function sendFCMToKurir($kurir, $title, $body)
     {
-        if (!$kurir || !$kurir->fcm_pegawai) return;
-
-        $token = $kurir->fcm_pegawai;
-        $credentialsPath = storage_path('app/firebase-service-account.json');
-
-        $client = new \Google_Client();
-        $client->setAuthConfig($credentialsPath);
-        $client->addScope('https://www.googleapis.com/auth/firebase.messaging');
-
-        $accessToken = $client->fetchAccessTokenWithAssertion();
-        $projectId = json_decode(file_get_contents($credentialsPath), true)['project_id'];
-
-        $payload = [
-            'message' => [
-                'token' => $token,
-                'notification' => compact('title', 'body'),
-                'data' => compact('title', 'body'),
-                'android' => [
-                    'priority' => 'HIGH',
-                    'notification' => [
-                        'channel_id' => 'high_importance_channel',
-                        'click_action' => 'FLUTTER_NOTIFICATION_CLICK',
-                        'sound' => 'default',
-                        'default_sound' => true,
-                        'visibility' => 'public',
-                    ],
-                ],
-            ]
-        ];
-
-        $response = \Illuminate\Support\Facades\Http::withToken($accessToken['access_token'])
-            ->post("https://fcm.googleapis.com/v1/projects/{$projectId}/messages:send", $payload);
-
-        \Log::info("🚚 Notifikasi ke kurir: " . $response->body());
+        if (!$kurir) return;
+        $this->sendFcmNotification($kurir->fcm_pegawai, $title, $body);
     }
 
-
+    /**
+     * Metode yang disederhanakan untuk mengirim notifikasi ke Penitip.
+     */
     private function sendFCMToPenitip($penitip, $title, $body)
     {
-        if (!$penitip || !$penitip->fcm_token) return;
-
-        $token = $penitip->fcm_token;
-
-        $credentialsPath = storage_path('app/firebase-service-account.json');
-
-        $client = new \Google_Client();
-        $client->setAuthConfig($credentialsPath);
-        $client->addScope('https://www.googleapis.com/auth/firebase.messaging');
-
-        $accessToken = $client->fetchAccessTokenWithAssertion();
-        $projectId = json_decode(file_get_contents($credentialsPath), true)['project_id'];
-
-        $payload = [
-            'message' => [
-                'token' => $token,
-                'notification' => compact('title', 'body'),
-                'data' => compact('title', 'body'),
-                'android' => [
-                    'priority' => 'HIGH',
-                    'notification' => [
-                        'channel_id' => 'high_importance_channel',
-                        'click_action' => 'FLUTTER_NOTIFICATION_CLICK',
-                        'sound' => 'default',
-                        'default_sound' => true,
-                        'visibility' => 'public',
-                    ],
-                ],
-            ]
-        ];
-
-        $response = \Illuminate\Support\Facades\Http::withToken($accessToken['access_token'])
-            ->post("https://fcm.googleapis.com/v1/projects/{$projectId}/messages:send", $payload);
-
-        \Log::info("📩 Notifikasi penitip FCM: " . $response->body());
+        if (!$penitip) return;
+        $this->sendFcmNotification($penitip->fcm_token, $title, $body);
     }
+
+    // ==========================================================================================
+    // == AKHIR BLOK PERUBAHAN                                                                 ==
+    // ==========================================================================================
+
 
     public function updateStatus(Request $request, $id_transaksi)
     {
@@ -576,7 +554,7 @@ class TransaksiPenjualanController extends Controller
             if (!$transaksi->tanggal_lunas) continue; // lewati jika belum lunas
 
             $tanggalLunas = \Carbon\Carbon::parse($transaksi->tanggal_lunas); // dari transaksi_penjualan
-            $tanggalMasuk = \Carbon\Carbon::parse($barang->tanggal_masuk);    // dari barang
+            $tanggalMasuk = \Carbon\Carbon::parse($barang->tanggal_masuk);     // dari barang
 
             if ($tanggalLunas->gte($tanggalMasuk)) {
                 $selisihHari = $tanggalMasuk->diffInDays($tanggalLunas);
@@ -654,7 +632,7 @@ class TransaksiPenjualanController extends Controller
         ])->findOrFail($id_transaksi);
 
         $pdf = PDF::loadView('pdfKurir', compact('notaKurir'))
-                ->setPaper('A4', 'portrait');
+                 ->setPaper('A4', 'portrait');
 
         $filename = 'nota_transaksi_' . $id_transaksi . '.pdf';
 
@@ -670,7 +648,7 @@ class TransaksiPenjualanController extends Controller
         ])->findOrFail($id_transaksi);
 
         $pdf = PDF::loadView('pdfPembeli', compact('notaPembeli'))
-                ->setPaper('A4', 'portrait');
+                 ->setPaper('A4', 'portrait');
 
         $filename = 'nota_transaksi_' . $id_transaksi . '.pdf';
     
@@ -686,7 +664,7 @@ class TransaksiPenjualanController extends Controller
     }
     public function indexCheckout()
 {
-       $id_pembeli = session('id_pembeli');
+        $id_pembeli = session('id_pembeli');
     if (!$id_pembeli) {
         return redirect('/login')->with('error', 'Silakan login terlebih dahulu.');
     }
@@ -827,7 +805,7 @@ class TransaksiPenjualanController extends Controller
             foreach ($barangList as $item) {
                 \Log::info("📌 Debug Token: " . json_encode($item));
                 if ($item->fcm_token) {
-                   
+                    
 
                     $judul = 'Barang Anda Terjual';
                     $pesan = "Barang '{$item->nama_barang}' telah dibeli dan sedang disiapkan untuk dikirim.";

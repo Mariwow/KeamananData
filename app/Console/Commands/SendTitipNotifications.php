@@ -17,8 +17,8 @@ class SendTitipNotifications extends Command
     {
         Log::info('🔔 Memulai pengecekan notifikasi penitip...');
 
-        $today = Carbon::today();              // Misalnya: 2025-06-04
-        $h3 = $today->copy()->addDays(3);      // Misalnya: 2025-06-07
+        $today = Carbon::today();           // Misalnya: 2025-07-03
+        $h3 = $today->copy()->addDays(3);    // Misalnya: 2025-07-06
 
         // Debug semua barang & tanggal akhir-nya
         Barang::all()->each(function ($barang) {
@@ -53,17 +53,40 @@ class SendTitipNotifications extends Command
         }
     }
 
+    // ==========================================================================================
+    // == BLOK PERUBAHAN UNTUK FIREBASE NOTIFICATION (FCM)                                      ==
+    // ==========================================================================================
+
     public static function sendNotification($token, $title, $body)
     {
-        $credentialsPath = storage_path('app/firebase-service-account.json');
+        // 1. Ambil kredensial dari environment variable
+        $credentialsJson = env('FIREBASE_CREDENTIALS');
+        if (!$credentialsJson) {
+            Log::error('FIREBASE_CREDENTIALS environment variable not set.');
+            return;
+        }
 
+        // 2. Ubah JSON menjadi array
+        $credentialsArray = json_decode($credentialsJson, true);
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            Log::error('Gagal decode JSON dari FIREBASE_CREDENTIALS.');
+            return;
+        }
+
+        // 3. Inisialisasi Google Client dengan array kredensial
         $client = new \Google_Client();
-        $client->setAuthConfig($credentialsPath);
+        $client->setAuthConfig($credentialsArray);
         $client->addScope('https://www.googleapis.com/auth/firebase.messaging');
 
+        // 4. Ambil access token dan Project ID
         $accessToken = $client->fetchAccessTokenWithAssertion();
-        $projectId = json_decode(file_get_contents($credentialsPath), true)['project_id'];
+        $projectId = $credentialsArray['project_id'] ?? null;
+        if (!$projectId) {
+            Log::error('project_id tidak ditemukan di dalam FIREBASE_CREDENTIALS.');
+            return;
+        }
 
+        // 5. Siapkan payload notifikasi
         $payload = [
             'message' => [
                 'token' => $token,
@@ -88,6 +111,7 @@ class SendTitipNotifications extends Command
             ]
         ];
 
+        // 6. Kirim request ke FCM
         $response = Http::withToken($accessToken['access_token'])
             ->post("https://fcm.googleapis.com/v1/projects/{$projectId}/messages:send", $payload);
 
@@ -99,4 +123,8 @@ class SendTitipNotifications extends Command
 
         return $response;
     }
+
+    // ==========================================================================================
+    // == AKHIR BLOK PERUBAHAN                                                                 ==
+    // ==========================================================================================
 }

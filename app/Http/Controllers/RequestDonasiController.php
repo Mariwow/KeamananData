@@ -156,24 +156,47 @@ class RequestDonasiController extends Controller
         ));
     }
 
+    // ==========================================================================================
+    // == BLOK PERUBAHAN UNTUK FIREBASE NOTIFICATION (FCM)                                      ==
+    // ==========================================================================================
+    
     private function sendFCMToPenitip($penitip, $title, $body)
     {
-        if (!$penitip || !$penitip->fcm_token) return;
-
-        $token = $penitip->fcm_token;
-
-        $credentialsPath = storage_path('app/firebase-service-account.json');
-
+        if (!$penitip || !$penitip->fcm_token) {
+            return; // Keluar jika penitip atau token tidak ada
+        }
+    
+        // 1. Ambil kredensial dari environment variable
+        $credentialsJson = env('FIREBASE_CREDENTIALS');
+        if (!$credentialsJson) {
+            \Log::error('FIREBASE_CREDENTIALS environment variable not set.');
+            return;
+        }
+    
+        // 2. Ubah JSON menjadi array
+        $credentialsArray = json_decode($credentialsJson, true);
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            \Log::error('Gagal decode JSON dari FIREBASE_CREDENTIALS.');
+            return;
+        }
+    
+        // 3. Inisialisasi Google Client dengan array kredensial
         $client = new \Google_Client();
-        $client->setAuthConfig($credentialsPath);
+        $client->setAuthConfig($credentialsArray);
         $client->addScope('https://www.googleapis.com/auth/firebase.messaging');
-
+    
+        // 4. Ambil access token dan Project ID
         $accessToken = $client->fetchAccessTokenWithAssertion();
-        $projectId = json_decode(file_get_contents($credentialsPath), true)['project_id'];
-
+        $projectId = $credentialsArray['project_id'] ?? null;
+        if (!$projectId) {
+            \Log::error('project_id tidak ditemukan di dalam FIREBASE_CREDENTIALS.');
+            return;
+        }
+    
+        // 5. Siapkan payload notifikasi
         $payload = [
             'message' => [
-                'token' => $token,
+                'token' => $penitip->fcm_token,
                 'notification' => compact('title', 'body'),
                 'data' => compact('title', 'body'),
                 'android' => [
@@ -182,18 +205,22 @@ class RequestDonasiController extends Controller
                         'channel_id' => 'high_importance_channel',
                         'click_action' => 'FLUTTER_NOTIFICATION_CLICK',
                         'sound' => 'default',
-                        'default_sound' => true,
-                        'visibility' => 'public',
                     ],
                 ],
             ]
         ];
-
+    
+        // 6. Kirim request ke FCM
         $response = \Illuminate\Support\Facades\Http::withToken($accessToken['access_token'])
             ->post("https://fcm.googleapis.com/v1/projects/{$projectId}/messages:send", $payload);
-
+    
+        // 7. Catat hasilnya ke log
         \Log::info("📩 Notifikasi penitip FCM: " . $response->body());
     }
+
+    // ==========================================================================================
+    // == AKHIR BLOK PERUBAHAN                                                                 ==
+    // ==========================================================================================
 
     public function donasikanBarang(Request $request)
     {
