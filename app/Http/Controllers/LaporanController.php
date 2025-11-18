@@ -12,7 +12,9 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use App\Models\Komisi;
 use App\Models\Transaksi_penjualan;
+use App\Models\ActivityLog;
 use Illuminate\Support\Facades\DB;
+
 
 use Illuminate\Http\Request;
 
@@ -197,5 +199,10 @@ class LaporanController extends Controller
             $namaFile = 'laporan-barang-penitip-terpilih-'.time().'.pdf';
             return $pdf->download($namaFile);
         }
+    }
+    public function index(Request $request)
+    {
+        $activities = ActivityLog::latest()->get();
+        return view('logmonitor', compact('activities'));
     }
 }

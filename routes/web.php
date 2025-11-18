@@ -21,6 +21,7 @@ use App\Http\Controllers\ForgotPasswordController;
 use App\Http\Controllers\DetailPenitipanController;
 use App\Http\Controllers\KlaimMerchandiseController;
 use App\Http\Controllers\LaporanPenjualanController;
+use App\Http\Controllers\AuthOtpController;
 
 Route::get('/showKomisiHunterView', [KomisiController::class, 'showKomisiHunterView']);
 Route::post('/donasikanBarang', [RequestDonasiController::class, 'donasikanBarang'])->name('donasikanBarang.store');
@@ -47,6 +48,10 @@ Route::get('/umum', [BarangController::class, 'umum'])->name('umum.search');
 Route::get('/login', function () {
     return view('login');
 })->name('login');
+
+Route::post('/send-otp', [AuthOtpController::class, 'sendOtp']);
+Route::post('/verify-login', [AuthOtpController::class, 'verifyLogin']);
+
 Route::get('/lupaPassword', function () {
     return view('lupaPassword');
 })->name('lupaPassword');
@@ -125,6 +130,10 @@ Route::post('/login/login', [loginController::class, 'login']);
 
 // Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan');
 Route::get('/laporan', [LaporanController::class, 'formLaporanPenitip'])->name('laporan');
+
+Route::get('/logmonitor', [LaporanController::class, 'index'])->name('logmonitor');
+
+
 
 Route::get('/request', function () {
     return view('request');

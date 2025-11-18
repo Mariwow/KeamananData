@@ -11,6 +11,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
+use App\Models\ActivityLog;
+
 
 class loginController extends Controller
 {
@@ -68,66 +70,148 @@ class loginController extends Controller
         $validated = $request->validate([
             'email' => 'required|email',
             'password' => 'required',
+            'otp_code' => 'nullable',
         ]);
-      
+
+        // ===================== PEMBELI =====================
         $user = Pembeli::where('email_pembeli', $request->email)->first();
         if ($user && Hash::check($request->password, $user->password_pembeli)) {
+
+            //kalau dia belom argon 
+            if (Hash::needsRehash($user->password_pembeli)) {
+                $user->update([
+                    'password_pembeli' => Hash::make($request->password_pembeli)
+                ]);
+            }
+
+            // Jika pembeli pakai OTP, cek dulu
+            if ($user->otp_code && $user->otp_expires_at) {
+                if ($user->otp_code != $request->otp_code) {
+                    ActivityLog::create([
+                        'user_email' => $request->email,
+                        'role' => 'pembeli',
+                        'activity' => 'Login Failed (OTP Salah)',
+                        'ip_address' => $request->ip(),
+                        'user_agent' => $request->userAgent(),
+                    ]);
+                    return back()->withErrors(['otp_code' => 'Kode OTP salah'])->withInput();
+                }
+
+                if (now()->gt($user->otp_expires_at)) {
+                    ActivityLog::create([
+                        'user_email' => $request->email,
+                        'role' => 'pembeli',
+                        'activity' => 'Login Failed (OTP Kedaluwarsa)',
+                        'ip_address' => $request->ip(),
+                        'user_agent' => $request->userAgent(),
+                    ]);
+                    return back()->withErrors(['otp_code' => 'Kode OTP sudah kedaluwarsa'])->withInput();
+                }
+
+                // Reset OTP setelah berhasil
+                $user->update(['otp_code' => null, 'otp_expires_at' => null]);
+            }
+
+            // Simpan session
             session([
                 'id_pembeli' => $user->id_pembeli,
                 'nama_pembeli' => $user->nama_pembeli,
                 'email_pembeli' => $user->email_pembeli,
-                'password_pembeli' => $user->password_pembeli,
                 'telp_pembeli' => $user->telp_pembeli,
                 'poin_pembeli' => $user->poin_pembeli,
                 'id_jabatan' => $user->id_jabatan,
             ]);
-            return redirect('home'); 
+
+            // Log berhasil
+            ActivityLog::create([
+                'user_email' => $request->email,
+                'role' => 'pembeli',
+                'activity' => 'Login Success',
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+            ]);
+
+            return redirect('home');
         }
 
+        // ===================== ORGANISASI =====================
         $user = Organisasi::where('email_organisasi', $request->email)->first();
         if ($user && Hash::check($request->password, $user->password_organisasi)) {
             session([
-                'id_organisasi'     => $user->id_organisasi,
-                'nama_organisasi'     => $user->nama_organisasi,
-                'email_organisasi'    => $user->email_organisasi,
-                'password_organisasi' => $user->password_organisasi,
-                'alamat_organisasi'   => $user->alamat_organisasi,
-                'telp_organisasi'     => $user->telp_organisasi,
-                'id_jabatan'          => $user->id_jabatan,
+                'id_organisasi' => $user->id_organisasi,
+                'nama_organisasi' => $user->nama_organisasi,
+                'email_organisasi' => $user->email_organisasi,
+                'id_jabatan' => $user->id_jabatan,
             ]);
-            return redirect('/home'); 
+
+            ActivityLog::create([
+                'user_email' => $request->email,
+                'role' => 'organisasi',
+                'activity' => 'Login Success',
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+            ]);
+
+            return redirect('/home');
         }
 
+        // ===================== PENITIP =====================
         $user = Penitip::where('email_penitip', $request->email)->first();
         if ($user && Hash::check($request->password, $user->password_penitip)) {
             session([
-                'id_penitip'      => $user->id_penitip,
-                'nama_penitip'    => $user->nama_penitip,
-                'email_penitip'   => $user->email_penitip,
-                'password_penitip'=> $user->password_penitip,
-                'telp_penitip'    => $user->telp_penitip,
-                'rating_penitip'  => $user->rating_penitip,
-                'poin_penitip'    => $user->poin_penitip,
-                'badge_penitip'   => $user->badge_penitip,
-                'foto_ktp'        => $user->foto_ktp,
-                'id_jabatan'      => $user->id_jabatan,
-                'saldo'      => $user->saldo,
+                'id_penitip' => $user->id_penitip,
+                'nama_penitip' => $user->nama_penitip,
+                'email_penitip' => $user->email_penitip,
+                'id_jabatan' => $user->id_jabatan,
             ]);
-            return redirect('/home'); 
-        }
 
-        $user = Pegawai::where('email_pegawai', $request->email)->first();
-        if ($user && Hash::check($request->password, $user->password_pegawai)) {
-            session([
-                'id_pegawai'       => $user->id_pegawai,
-                'nama_pegawai'     => $user->nama_pegawai,
-                'email_pegawai'    => $user->email_pegawai,
-                'password_pegawai' => $user->password_pegawai,
-                'telp_pegawai'     => $user->telp_pegawai,
-                'id_jabatan'       => $user->id_jabatan,
+            ActivityLog::create([
+                'user_email' => $request->email,
+                'role' => 'penitip',
+                'activity' => 'Login Success',
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
             ]);
+
             return redirect('/home');
         }
+
+        // ===================== PEGAWAI =====================
+        $user = Pegawai::where('email_pegawai', $request->email)->first();
+        if ($user && Hash::check($request->password, $user->password_pegawai)) {
+
+            //megubah ke argon kalau belum 
+            if (Hash::needsRehash($user->password_pegawai)) {
+                $user->update([
+                    'password_pegawai' => Hash::make($request->password)
+                ]);
+            }
+
+            session([
+                'id_pegawai' => $user->id_pegawai,
+                'nama_pegawai' => $user->nama_pegawai,
+                'email_pegawai' => $user->email_pegawai,
+                'id_jabatan' => $user->id_jabatan,
+            ]);
+
+            ActivityLog::create([
+                'user_email' => $request->email,
+                'role' => 'pegawai',
+                'activity' => 'Login Success',
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+            ]);
+
+            return redirect('/home');
+        }
+
+        // ===================== LOGIN GAGAL =====================
+        ActivityLog::create([
+            'user_email' => $request->email,
+            'activity' => 'Login Failed (Email/Password Salah)',
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+        ]);
 
         return back()->withErrors(['email' => 'Email atau password salah'])->withInput();
     }

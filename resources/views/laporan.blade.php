@@ -161,6 +161,9 @@
                     <li class="nav-item">
                         <a class="nav-link" style="color: #016839; font-size: 20px;" href="{{ route('Penilaian1') }}"><strong>Penilaian 1</strong></a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link" style="color: #016839; font-size: 20px;" href="{{ route('logmonitor') }}"><strong>Log Monitoring</strong></a>
+                    </li>
                 </ul>
                 <hr style="border: 2px solid #; width: 100%; margin-top: 10px;">
                 <div class="w-100 px-3 mt-4">

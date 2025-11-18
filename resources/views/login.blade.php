@@ -46,7 +46,7 @@
       align-items: center;
       justify-content: flex-start;
       gap: 10px;
-      height: 300px;
+      height: 400px;
       width: 300px;
     }
     .fox-img {
@@ -115,6 +115,15 @@
             <div style="align-self: flex-start; margin-top: -5px; margin-bottom: 10px;">
               <a href="/lupaPassword" style="font-weight: bold; font-family: 'Lato'; font-size: 14px; color: #016839; text-decoration: underline;">Lupa Password?</a>
             </div>
+            {{-- Tombol Kirim OTP --}}
+            <button type="button" id="sendOtpBtn" 
+              style="width: 300px; height: 30px; background-color: #707070ff; color: white; font-size: 14px; font-weight: bold; border: none; border-radius: 10px; cursor: pointer; margin-top: 10px; margin-bottom: 10px;">
+              Kirim OTP
+            </button>
+
+            {{-- Input OTP muncul setelah tombol diklik --}}
+              <input type="text" class="form-control" name="otp_code" placeholder="Masukkan Kode OTP">
+
 
               <div style="display: grid; gap: 10px;">
                 <button type="submit" style="width: 300px; height: 30px; background-color: #016839; color: white; font-size: 16px; font-weight: bold; border: none; border-radius: 10px; cursor: pointer;">
@@ -150,5 +159,38 @@
         </div>
       </footer>
   </div>
+  {{-- Script AJAX --}}
+  <script>
+    document.getElementById('sendOtpBtn').addEventListener('click', function() {
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+
+      if (!email || !password) {
+        alert('Isi email dan password terlebih dahulu!');
+        return;
+      }
+
+      fetch('/send-otp', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value
+        },
+        body: JSON.stringify({
+          email: email,
+          password: password 
+        })
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          alert('OTP telah dikirim ke email Anda!');
+        } else {
+          alert(data.message || 'Gagal mengirim OTP.');
+        }
+      })
+      .catch(error => console.error('Error:', error));
+    });
+    </script>
 </body>
 </html>
